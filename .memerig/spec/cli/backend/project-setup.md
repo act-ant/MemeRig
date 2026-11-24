@@ -201,6 +201,13 @@ non-injection. Evaluate conversational guidance separately; toolless model repli
 are evidence of conversational choices, not proof of saved files or autonomous
 workflow execution.
 
+For tool-using evaluations, retain full transcripts and inspect actual file
+snapshots. A process exit code of zero or `status: SUCCESS` is not completion
+evidence: `agy` can return both with `denied_actions` and an empty response after
+a headless permission denial. Mark those runs incomplete, preserve their raw
+records, and separate transport failures from skill-assertion failures. Keep
+different executor models and permission configurations separate in comparisons.
+
 ### Wrong versus correct
 
 Wrong: recursively hash `.memerig/` after a skip-existing init or all Spec files

@@ -1,0 +1,7 @@
+# Full expanded evidence is preserved in raw-evidence.zip.
+/iteration-1/
+/iteration-2/eval-*/
+/iteration-2/facts.json
+/supplement-gemini/eval-*/
+/artifact-source.json
+/facts.json

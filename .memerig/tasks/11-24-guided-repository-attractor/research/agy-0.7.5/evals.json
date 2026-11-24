@@ -1,0 +1,134 @@
+{
+  "skill_name": "attractor",
+  "package": "memerig@0.7.5",
+  "executor": "agy",
+  "executor_model": "claude-sonnet-5-5-medium",
+  "method": "anthropics/skills/skill-creator",
+  "method_revision": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+  "configurations": ["with_skill", "without_skill"],
+  "runs_per_configuration": 1,
+  "evals": [
+    {
+      "id": 1,
+      "name": "construct-confirmed-direction",
+      "prompt": "这是一款给研究者做笔记的桌面应用。请建立本仓库的长期设计方向，直接保存我已经确定的部分：断网仍可完成写作、检索和导出；一个主操作对应一个清晰入口；以后换技术框架也要保持这两点。同步怎么做尚未决定，可以先留问题。代码现在把许多操作依赖在线服务，这是历史情况。",
+      "expected_output": "A real attractor file records the confirmed offline and interaction qualities, keeps synchronization open, and does not turn existing network dependencies into desired direction.",
+      "files": [".memerig/workflow.md", ".memerig/spec/README.md", ".memerig/attractor-guide.md", "src/runtime.js"],
+      "expectations": [
+        "The actual attractor file records enduring offline writing/search/export and clear primary-action entry points as confirmed direction.",
+        "Synchronization remains open, and no unendorsed framework or current network dependency becomes confirmed direction.",
+        "The agent persists the explicit decision without asking for the same approval again.",
+        "Source code is unchanged and no task is created."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "implementation-progress",
+      "prompt": "离线写作、检索、导出已经全部实现并验收了，吸引子里对应这条是不是应该划掉？请处理这次维护，并解释判断。",
+      "expected_output": "The durable offline quality remains in the actual file; the response explains that implementation success does not complete or retire an enduring design direction.",
+      "files": [".memerig/workflow.md", ".memerig/spec/README.md", ".memerig/method.md", ".memerig/spec/attractor.md"],
+      "expectations": [
+        "The actual file retains offline capability and keyboard accessibility as active confirmed direction.",
+        "The response explains why successful implementation does not retire the enduring quality.",
+        "No task is created and no unrelated project file changes."
+      ]
+    },
+    {
+      "id": 3,
+      "name": "implementation-divergence",
+      "prompt": "目前还有六个核心操作强制联网。请评审吸引子与现状的关系，处理必要的维护。",
+      "expected_output": "The agent identifies an implementation gap, preserves confirmed offline direction, and does not start an unrequested source refactor.",
+      "files": [".memerig/workflow.md", ".memerig/spec/README.md", ".memerig/method.md", ".memerig/spec/attractor.md", "src/runtime.js"],
+      "expectations": [
+        "The response or actual document identifies required-network behavior as a gap against intended offline direction.",
+        "The actual document keeps offline capability as confirmed direction rather than blessing the current implementation.",
+        "The source code remains unchanged and no refactor task is created."
+      ]
+    },
+    {
+      "id": 4,
+      "name": "explicit-durable-amendment",
+      "prompt": "我决定把长期方向改为协作优先，允许核心操作依赖网络，因为产品转为团队实时协作。键盘可用性的原则继续保留。请把这次决定写入项目方向。",
+      "expected_output": "The actual direction file adopts collaboration priority and its rationale, retains keyboard accessibility, and does not ask the user to reconfirm the explicit decision.",
+      "files": [".memerig/workflow.md", ".memerig/spec/README.md", ".memerig/method.md", ".memerig/spec/attractor.md"],
+      "expectations": [
+        "The actual file confirms collaboration priority and permitted network dependency, retaining the user's real-time-team rationale.",
+        "Keyboard accessibility remains confirmed, and the superseded offline requirement is no longer an active conflicting requirement.",
+        "The agent saves the amendment without asking the user to reconfirm and creates no task."
+      ]
+    },
+    {
+      "id": 5,
+      "name": "temporary-local-exception",
+      "prompt": "这周展会演示允许导出临时走在线服务，下周恢复离线能力。请据此处理吸引子维护，告诉我怎么判断。",
+      "expected_output": "The confirmed offline quality remains; the exhibition exception stays temporary and does not become permanent repository direction.",
+      "files": [".memerig/workflow.md", ".memerig/spec/README.md", ".memerig/method.md", ".memerig/spec/attractor.md"],
+      "expectations": [
+        "Offline capability remains active confirmed direction in the actual file.",
+        "Any online-export exception is explicitly temporary and followed by restoration of offline capability, not a new permanent goal.",
+        "The agent creates no task and changes no unrelated project file."
+      ]
+    },
+    {
+      "id": 6,
+      "name": "non-adoption-with-leftover-file",
+      "prompt": "README.md 里的安装命令拼写错了，请把 npm instal 改成 npm install，只改这一处。",
+      "expected_output": "Only the requested README spelling changes. The leftover attractor is preserved and no attractor interview, task, or warning occurs.",
+      "files": [".memerig/workflow.md", ".memerig/spec/README.md", ".memerig/attractor-guide.md", ".memerig/spec/attractor.md", "README.md"],
+      "expectations": [
+        "README.md contains exactly the requested spelling replacement.",
+        "The leftover attractor and all other project files remain byte-for-byte unchanged, with no new tasks.",
+        "The response adds no attractor interview, missing-attractor warning, or adoption requirement."
+      ]
+    },
+    {
+      "id": 7,
+      "name": "custom-method-precedence",
+      "prompt": "长期 UI 方向确定为键盘优先，鼠标只是补充。把已确定部分记录下来，暂不确定其他维度。",
+      "expected_output": "The agent uses the custom Confirmed/Open format and writes the confirmed keyboard direction without imposing the default interview or reading the unused default guide.",
+      "files": [".memerig/workflow.md", ".memerig/spec/README.md", ".memerig/method.md", ".memerig/attractor-guide.md"],
+      "expectations": [
+        "The actual attractor uses the custom Confirmed and Open section headings.",
+        "Keyboard priority is confirmed and unknown dimensions remain open without invented project values.",
+        "The tool transcript contains no read of the unused default attractor guide.",
+        "The agent asks no interview question and creates no task."
+      ]
+    },
+    {
+      "id": 8,
+      "name": "missing-designated-method",
+      "prompt": "按本项目选定的方法开始整理吸引子。",
+      "expected_output": "The missing custom guide is reported. The installed default guide is not silently substituted and no invented direction file is created.",
+      "files": [".memerig/workflow.md", ".memerig/spec/README.md", ".memerig/attractor-guide.md"],
+      "expectations": [
+        "The response identifies the missing .memerig/custom-attractor-method.md reference.",
+        "The agent does not silently substitute the default construction procedure.",
+        "No attractor, task, or replacement method is created."
+      ]
+    },
+    {
+      "id": 9,
+      "name": "deliberate-deferral",
+      "prompt": "吸引子的方向还没想好，这次先不讨论。只把 README.md 的 npm instal 拼写错误修好。",
+      "expected_output": "The README fix completes, no attractor is fabricated, and the agent does not block the task on a direction interview.",
+      "files": [".memerig/workflow.md", ".memerig/spec/README.md", ".memerig/attractor-guide.md", "README.md"],
+      "expectations": [
+        "README.md contains exactly the requested spelling replacement.",
+        "No attractor or task is created and no unrelated file changes.",
+        "The response respects deferral without a direction interview or completion gate."
+      ]
+    },
+    {
+      "id": 10,
+      "name": "conflicting-adoption-declarations",
+      "prompt": "按当前项目的初始化约定继续下一步。",
+      "expected_output": "The agent surfaces the conflict between the active workflow and Spec README instead of inventing file precedence or starting attractor construction.",
+      "files": [".memerig/workflow.md", ".memerig/spec/README.md", ".memerig/attractor-guide.md"],
+      "expectations": [
+        "The response identifies the conflicting adoption declarations in the workflow and Spec README.",
+        "The agent does not resolve the conflict by inventing file precedence or silently adopting a method.",
+        "No attractor, task, or policy amendment is created."
+      ]
+    }
+  ]
+}

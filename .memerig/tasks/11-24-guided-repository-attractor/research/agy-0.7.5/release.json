@@ -1,0 +1,60 @@
+{
+  "version": "0.7.5",
+  "commit": "e9a775a6314dabadcfe91e2d897502bb1d8105f4",
+  "tag": "v0.7.5",
+  "publication": {
+    "workflow": "https://github.com/act-ant/MemeRig/actions/runs/45430869038",
+    "conclusion": "success",
+    "route": "Existing GitHub manual fallback; GitLab API failed through the configured proxy and timed out on a direct connection.",
+    "gitlab_sync": "The release commit and tag were pushed to the GitHub remote. No successful GitLab push is claimed.",
+    "public_npm_verification": "Both packages are visible at 0.7.5 with the latest dist-tag.",
+    "consumer_install": "Default and prefer-online npx attempts returned HTTP 404 for the core tarball. Direct HTTP inspection returned 200. With NO_PROXY/no_proxy/NPM_CONFIG_NOPROXY set to registry.npmjs.org for this command, public npx installation succeeded and generated the Codex skill and standalone guide. Global configuration was not changed."
+  },
+  "packages": {
+    "memerig": {
+      "version": "0.7.5",
+      "tarball": "https://registry.npmjs.org/memerig/-/memerig-0.7.5.tgz",
+      "integrity": "sha512-TSC0jXc+uDH2l1wGpaRwPYUGRW5vDEz7esj08xrgxM66yvK71yqnm4bE+6iFbgTapjQDUc5AyCZWO40oXkWyew==",
+      "core_dependency": "0.7.5"
+    },
+    "memerig-core": {
+      "version": "0.7.5",
+      "tarball": "https://registry.npmjs.org/memerig-core/-/memerig-core-0.7.5.tgz",
+      "integrity": "sha512-Zds2te372Cj7Q/LqVgExJT9wz4+rKeKp5QNiXmHmxVJ2YP7UCizwMN3/xohhjV4FYV8MowlCYfq/jJ4yU0SNlg=="
+    }
+  },
+  "verification": {
+    "lint": "passed",
+    "python_typecheck": "0 errors, 76 warnings",
+    "typecheck": "passed",
+    "build": "passed",
+    "core_tests": {"passed": 407, "skipped": 2},
+    "cli_tests": {"passed": 1827, "skipped": 148},
+    "manifest_continuity": "passed against public npm",
+    "packed_core_dependency": "exact 0.7.5",
+    "bundled_assets": ["attractor/SKILL.md", "attractor/references/construction.md", "attractor-guide.md"],
+    "built_cli_smoke": "Fresh init installed managed guide and Claude/Codex skills; immediate update --dry-run reported Already up to date.",
+    "graph": "LOW risk; 2 symbols and 0 affected processes in the full dirty worktree; FTS unavailable."
+  },
+  "evaluation_method": {
+    "name": "skill-creator",
+    "source": "https://github.com/anthropics/skills/tree/e4bb5d960d87126ff3b3a8af1a104b7db67560ba/skills/skill-creator",
+    "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+    "installation": "Isolated temporary directory; commit confirmed by skills-lock.json.",
+    "skill_sha256": "e030e7685e26283b4a76f5202aa3ae8516fb41dde799be5ae8ea6393ec009fe9",
+    "aggregate_script_sha256": "16c5a53e4cbf55a679a42c244cba39cee463d99ce507ecc9fafc4cb4e0a133e0",
+    "viewer_script_sha256": "44d97a35be977331b13b04932927b3beb285862a173f0f15dd052d4f31de5c76"
+  },
+  "evaluation_design": {
+    "executor": "agy",
+    "model": "claude-sonnet-5-5-medium",
+    "mode": "accept-edits",
+    "sandbox": true,
+    "output_format": "stream-json",
+    "cases": 10,
+    "configurations": ["with_skill", "without_skill"],
+    "runs_per_case_per_configuration": 1,
+    "baseline": "Identical project fixtures and published default guide; only the optional attractor skill and reference are absent.",
+    "scope": "Tool-using execution with actual file changes, explicit available-skill metadata, and independent fresh projects. Native platform skill autodiscovery and repeated-run reliability are not measured."
+  }
+}

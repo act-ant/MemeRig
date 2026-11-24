@@ -1,0 +1,12 @@
+{
+  "package": "memerig@0.7.5",
+  "installed": "C:/Users/Blackplume/AppData/Local/Temp/tmp.vs7noDRxar",
+  "skill_sha256": "9e34831004727470e2ba04a72aea6f07a46016e9f99ef68a8d45570e113caf8d",
+  "guide_sha256": "2cbc20763e2a9d5603406ac3997073dae7c519a8ab232a45e1e9261fbf4359d1",
+  "reference_sha256": "f50936b0c2ea2ea695f68562ee6defbf7f2178fe6da8f9f15c76eb1bf878a54e",
+  "executor": "C:\\Users\\Blackplume\\AppData\\Local\\agy\\bin\\agy.exe",
+  "model": "gemini-4-carbon-medium",
+  "created_at": "2026-11-24T16:13:03.410Z",
+  "baseline": "Same published default guide and identical project fixtures, without the attractor skill or reference. Measures the optional skill contribution, not the entire guide plus skill capability.",
+  "transport": "agy stream-json; fresh conversation and project per run; accept-edits; sandbox; four concurrent runs; file tools only; no terminal or network tools; clarification in final response."
+}

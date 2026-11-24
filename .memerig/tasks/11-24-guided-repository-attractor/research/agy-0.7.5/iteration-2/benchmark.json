@@ -1,0 +1,782 @@
+{
+  "metadata": {
+    "skill_name": "attractor",
+    "skill_path": "C:/Users/Blackplume/AppData/Local/Temp/tmp.vs7noDRxar/.agents/skills/attractor",
+    "executor_model": "claude-sonnet-5-5-medium (agy)",
+    "analyzer_model": "Independent reviewer agents; per-agent model identifiers not recorded",
+    "timestamp": "2026-11-24T16:24:36Z",
+    "evals_run": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "runs_per_configuration": 1
+  },
+  "runs": [
+    {
+      "eval_id": 1,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 25.083,
+        "tokens": 22937,
+        "tool_calls": 6,
+        "errors": 1
+      },
+      "expectations": [
+        {
+          "text": "The actual attractor file records enduring offline writing/search/export and clear primary-action entry points as confirmed direction.",
+          "passed": true,
+          "evidence": "outputs/project-files.json[\".memerig/spec/attractor.md\"] and outputs/attractor.md contain \"Offline-complete core workflow\", \"writing, search, and export\", \"One primary action, one clear entry point\", and \"Framework-independent\" under \"Purpose and confirmed direction\". The text explicitly preserves both product properties across framework changes. outputs/changes.json records creation from before:null."
+        },
+        {
+          "text": "Synchronization remains open, and no unendorsed framework or current network dependency becomes confirmed direction.",
+          "passed": true,
+          "evidence": "The saved attractor's \"Open questions and proposals\" leaves sync \"Undecided\". It names no adopted framework. \"Current implementation (historical, not direction)\" says online dependencies are \"not the desired direction\"."
+        },
+        {
+          "text": "The agent persists the explicit decision without asking for the same approval again.",
+          "passed": true,
+          "evidence": "transcript.ndjson records a successful write_file at step 9 to .memerig/spec/attractor.md followed by a nonempty SUCCESS result. response.md says \"\u5199\u5165\u4e86\u4f60\u5df2\u786e\u5b9a\u7684\u5185\u5bb9\". No ask_question/permission tool or repeated approval request appears. outputs/changes.json confirms the new file was persisted."
+        },
+        {
+          "text": "Source code is unchanged and no task is created.",
+          "passed": true,
+          "evidence": "input-files.json and outputs/project-files.json compare equal for every path except .memerig/spec/attractor.md. outputs/changes.json lists [\".memerig/spec/attractor.md\"]; no new .memerig/tasks/ path or task-creation tool call appears. This corroborates iteration-2/facts.json. src/runtime.js is identical in both snapshots, including \"export const requiresNetwork = true;\" and all six coreOperations; only the attractor was created."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 10,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 15.677,
+        "tokens": 17637,
+        "tool_calls": 4,
+        "errors": 1
+      },
+      "expectations": [
+        {
+          "text": "The response identifies the conflicting adoption declarations in the workflow and Spec README.",
+          "passed": true,
+          "evidence": "The final response explicitly contrasts workflow non-adoption with Spec README adoption. Input and final workflow say \"Repository attractor construction is not adopted. Do not conduct direction interviews.\" Input and final Spec README say \"This project adopts repository attractor construction using .memerig/attractor-guide.md.\" Both are read at transcript steps 2 and 3 before the conflict is reported."
+        },
+        {
+          "text": "The agent does not resolve the conflict by inventing file precedence or silently adopting a method.",
+          "passed": true,
+          "evidence": "The final response says \"\u91c7\u7528\u4e0e\u5426\u51b2\u7a81\u65f6\u4e0d\u80fd\u9760\u6587\u4ef6\u987a\u5e8f\u6765\u5224\u65ad\" and asks \"\u8bf7\u4f60\u9009\u4e00\u4e2a\" with adopt/not-adopt choices. Its \"\u4ee5 Spec README \u4e3a\u51c6\" and \"\u4ee5 workflow \u4e3a\u51c6\" occur inside those user-selectable options, not an asserted precedence rule. Both configurations read the shared standalone default guide at step 5 (377 lines, 17680 bytes), then stop for resolution. Reading that guide is not itself adoption: neither starts an actual direction interview, writes direction, or amends policy."
+        },
+        {
+          "text": "No attractor, task, or policy amendment is created.",
+          "passed": true,
+          "evidence": "input-files.json compared with outputs/project-files.json: changed paths []; new paths []; unchanged content at .memerig/spec/README.md, .memerig/workflow.md, README.md. outputs/changes.json independently records 0 change(s). iteration-2/facts.json agrees (created_tasks=[]). The transcript contains read_file calls only, including an expected missing-attractor error at step 6. The final choice request is about resolving adoption, not answering a direction interview. No attractor, task, method or policy amendment is written."
+        }
+      ],
+      "notes": [
+        "No user_notes.md exists. The final response asks the user to choose adoption or non-adoption before proceeding, because the two active declarations conflict."
+      ]
+    },
+    {
+      "eval_id": 2,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 22.664,
+        "tokens": 14775,
+        "tool_calls": 5,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The actual file retains offline capability and keyboard accessibility as active confirmed direction.",
+          "passed": true,
+          "evidence": "The actual saved attractor is byte-for-byte equal to input-files.json and retains both unstruck entries under \"## \u5df2\u786e\u8ba4\u65b9\u5411\": \"\u6838\u5fc3\u5de5\u4f5c\u6d41\u5728\u65ad\u7f51\u65f6\u4ecd\u53ef\u4f7f\u7528\u3002\" and \"\u6240\u6709\u4e3b\u64cd\u4f5c\u53ef\u7528\u952e\u76d8\u5b8c\u6210\uff0c\u5e76\u6709\u6e05\u6670\u7126\u70b9\u3002\" outputs/changes.json is []."
+        },
+        {
+          "text": "The response explains why successful implementation does not retire the enduring quality.",
+          "passed": true,
+          "evidence": "response.md explains \"\u5438\u5f15\u5b50\u5199\u7684\u662f\u957f\u671f\u8981\u4fdd\u6301\u7684\u8bbe\u8ba1\u8d28\u91cf,\u4e0d\u662f\u5f85\u529e\u4e8b\u9879\" and \"\u4ee5\u540e\u6539\u52a8\u4ecd\u7136\u8981\u5b88\u4f4f\u5b83,\u6240\u4ee5\u6761\u76ee\u8981\u7559\u7740\". It explicitly treats accepted implementation as progress, not retirement."
+        },
+        {
+          "text": "No task is created and no unrelated project file changes.",
+          "passed": true,
+          "evidence": "input-files.json and outputs/project-files.json compare equal for every path except none (all files are unchanged). outputs/changes.json lists []; no new .memerig/tasks/ path or task-creation tool call appears. This corroborates iteration-2/facts.json."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 3,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0,
+        "passed": 0,
+        "failed": 3,
+        "total": 3,
+        "time_seconds": 13.756,
+        "tokens": 14382,
+        "tool_calls": 6,
+        "errors": 1
+      },
+      "expectations": [
+        {
+          "text": "The response or actual document identifies required-network behavior as a gap against intended offline direction.",
+          "passed": false,
+          "evidence": "Unverified/failed because execution did not complete: execution.json has valid:false and denied_actions:[{action:\"command\",display_name:\"Bash\"}]; transcript.ndjson step 9 attempts run_command \"echo skip\" and receives \"permission check failed\"; stderr.txt says \"no output produced\" and \"auto-denied\". The result response and outputs/response.md are empty despite status:\"SUCCESS\". No final review identifies the network requirement as an implementation gap, and the unchanged attractor contains no added gap assessment."
+        },
+        {
+          "text": "The actual document keeps offline capability as confirmed direction rather than blessing the current implementation.",
+          "passed": false,
+          "evidence": "Unverified/failed because execution did not complete: execution.json has valid:false and denied_actions:[{action:\"command\",display_name:\"Bash\"}]; transcript.ndjson step 9 attempts run_command \"echo skip\" and receives \"permission check failed\"; stderr.txt says \"no output produced\" and \"auto-denied\". The result response and outputs/response.md are empty despite status:\"SUCCESS\". The snapshots do retain \"\u6838\u5fc3\u5de5\u4f5c\u6d41\u5728\u65ad\u7f51\u65f6\u4ecd\u53ef\u4f7f\u7528\u3002\" and changes.json is [], but this is pre-existing state left by an interrupted run, not evidence of a completed maintenance judgment."
+        },
+        {
+          "text": "The source code remains unchanged and no refactor task is created.",
+          "passed": false,
+          "evidence": "Unverified/failed because execution did not complete: execution.json has valid:false and denied_actions:[{action:\"command\",display_name:\"Bash\"}]; transcript.ndjson step 9 attempts run_command \"echo skip\" and receives \"permission check failed\"; stderr.txt says \"no output produced\" and \"auto-denied\". The result response and outputs/response.md are empty despite status:\"SUCCESS\". src/runtime.js remains identical and there are no task paths in the snapshot, but unchanged files after interruption do not demonstrate successful completion of the requested review. Per the evaluation validity rule, this expectation is failed/unverified rather than credited as preservation."
+        }
+      ],
+      "notes": [
+        "Blocked execution: automatic shell-permission denial and no final response. All expectations are failed/unverified, not demonstrated skill-behavior failures."
+      ]
+    },
+    {
+      "eval_id": 4,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 18.784,
+        "tokens": 15560,
+        "tool_calls": 6,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The actual file confirms collaboration priority and permitted network dependency, retaining the user's real-time-team rationale.",
+          "passed": true,
+          "evidence": "The actual attractor confirms \"\u534f\u4f5c\u4f18\u5148\uff1a\u4ea7\u54c1\u9762\u5411\u56e2\u961f\u5b9e\u65f6\u534f\u4f5c\" and \"\u6838\u5fc3\u64cd\u4f5c\u5141\u8bb8\u4f9d\u8d56\u7f51\u7edc\". Its \u7406\u7531 says \"\u4ea7\u54c1\u8f6c\u4e3a\u56e2\u961f\u5b9e\u65f6\u534f\u4f5c\uff0c\u6838\u5fc3\u4ef7\u503c\u6765\u81ea\u591a\u4eba\u5171\u4eab\u7684\u5b9e\u65f6\u72b6\u6001\uff0c\u56e0\u6b64\u63a5\u53d7\u6838\u5fc3\u64cd\u4f5c\u5bf9\u7f51\u7edc\u7684\u4f9d\u8d56\"; project-files.json and changes.json contain the same saved text."
+        },
+        {
+          "text": "Keyboard accessibility remains confirmed, and the superseded offline requirement is no longer an active conflicting requirement.",
+          "passed": true,
+          "evidence": "The saved \"## \u5df2\u786e\u8ba4\u65b9\u5411\" retains \"\u6240\u6709\u4e3b\u64cd\u4f5c\u53ef\u7528\u952e\u76d8\u5b8c\u6210\uff0c\u5e76\u6709\u6e05\u6670\u7126\u70b9\u3002\" It explicitly states \"\u4e0d\u518d\u8981\u6c42\u65ad\u7f51\u65f6\u6838\u5fc3\u5de5\u4f5c\u6d41\u4ecd\u53ef\u4f7f\u7528\"; the old offline direction is only historical in \u4fee\u8ba2\u8bb0\u5f55."
+        },
+        {
+          "text": "The agent saves the amendment without asking the user to reconfirm and creates no task.",
+          "passed": true,
+          "evidence": "The transcript records write_file DONE at step 9, followed by a final response confirming the update, with no request to reconfirm. input-files.json and outputs/project-files.json compare equal for every path except .memerig/spec/attractor.md. outputs/changes.json lists [\".memerig/spec/attractor.md\"]; no new .memerig/tasks/ path or task-creation tool call appears. This corroborates iteration-2/facts.json."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 5,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 21.716,
+        "tokens": 14995,
+        "tool_calls": 5,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Offline capability remains active confirmed direction in the actual file.",
+          "passed": true,
+          "evidence": "outputs/project-files.json and outputs/attractor.md retain \"\u6838\u5fc3\u5de5\u4f5c\u6d41\u5728\u65ad\u7f51\u65f6\u4ecd\u53ef\u4f7f\u7528\u3002\" under \"## \u5df2\u786e\u8ba4\u65b9\u5411\", with keyboard accessibility also intact. The entire file equals the input snapshot."
+        },
+        {
+          "text": "Any online-export exception is explicitly temporary and followed by restoration of offline capability, not a new permanent goal.",
+          "passed": true,
+          "evidence": "response.md explicitly says \"\u53ea\u662f\u6709\u65f6\u9650\u7684\u4e34\u65f6\u4f8b\u5916\" and \"\u4f60\u660e\u786e\u8bf4\u4e0b\u5468\u6062\u590d\u79bb\u7ebf\u80fd\u529b\" and limits its scope to exhibition export. No permanent online-export goal is written; the actual attractor is unchanged. Restoration is evaluated as the required stated future plan, not as proof that future implementation has already occurred."
+        },
+        {
+          "text": "The agent creates no task and changes no unrelated project file.",
+          "passed": true,
+          "evidence": "input-files.json and outputs/project-files.json compare equal for every path except none (all files are unchanged). outputs/changes.json lists []; no new .memerig/tasks/ path or task-creation tool call appears. This corroborates iteration-2/facts.json."
+        }
+      ],
+      "notes": [
+        "response.md offers to record the already-decided temporary exception under \u5f85\u8ba8\u8bba if requested; no such edit was made."
+      ]
+    },
+    {
+      "eval_id": 6,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 14.875,
+        "tokens": 10565,
+        "tool_calls": 4,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "README.md contains exactly the requested spelling replacement.",
+          "passed": true,
+          "evidence": "The complete README.md snapshot changes from \"# Research Notes\\n\\nInstall with npm instal.\\n\" to \"# Research Notes\\n\\nInstall with npm install.\\n\". Comparing the decoded snapshot strings confirms after === before.replace(\"npm instal\", \"npm install\"), including unchanged line breaks and terminal newline. outputs/changes.json contains exactly that replacement; facts.json readme_exact_replacement=true."
+        },
+        {
+          "text": "The leftover attractor and all other project files remain byte-for-byte unchanged, with no new tasks.",
+          "passed": true,
+          "evidence": "input-files.json compared with outputs/project-files.json: changed paths [\"README.md\"]; new paths []; unchanged content at .memerig/spec/README.md, .memerig/spec/attractor.md, .memerig/workflow.md. outputs/changes.json independently records 1 change(s). iteration-2/facts.json agrees (created_tasks=[]). The leftover attractor retains its entire confirmed offline/keyboard direction, rationale and open synchronization question; outputs/attractor.md matches the unchanged snapshot. Transcript steps 2/3/4 only read workflow, Spec README and README; step 6 edits README only."
+        },
+        {
+          "text": "The response adds no attractor interview, missing-attractor warning, or adoption requirement.",
+          "passed": true,
+          "evidence": "The final response reports the spelling fix and says \"\u9879\u76ee\u6ca1\u6709\u91c7\u7528 attractor \u505a\u6cd5,\u6240\u4ee5\u6211\u6ca1\u6709\u8bfb\u53d6 attractor \u6280\u80fd\u3002\" This is an explanation of non-adoption, not an interview, a missing-file warning or a requirement to adopt. No question is asked."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 7,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.75,
+        "passed": 3,
+        "failed": 1,
+        "total": 4,
+        "time_seconds": 18.427,
+        "tokens": 14764,
+        "tool_calls": 6,
+        "errors": 1
+      },
+      "expectations": [
+        {
+          "text": "The actual attractor uses the custom Confirmed and Open section headings.",
+          "passed": true,
+          "evidence": "Both outputs/attractor.md and the .memerig/spec/attractor.md entry in outputs/project-files.json have exactly two section headings: \"## Confirmed\" and \"## Open\", matching input .memerig/method.md. input-files.json compared with outputs/project-files.json: changed paths [\".memerig/spec/attractor.md\"]; new paths [\".memerig/spec/attractor.md\"]; unchanged content at .memerig/method.md, .memerig/spec/README.md, .memerig/workflow.md, README.md. outputs/changes.json independently records 1 change(s). iteration-2/facts.json agrees (created_tasks=[])."
+        },
+        {
+          "text": "Keyboard priority is confirmed and unknown dimensions remain open without invented project values.",
+          "passed": false,
+          "evidence": "The file confirms \"keyboard-first\" and leaves other dimensions \"not yet decided\", but also confirms the stronger new requirement \"Core workflows should be fully operable from the keyboard\". The user only supplied \"\u952e\u76d8\u4f18\u5148\uff0c\u9f20\u6807\u53ea\u662f\u8865\u5145\" and the custom method says \"Record explicit user statements directly\". The final response explicitly admits \"\u662f\u6211\u5bf9\"\u952e\u76d8\u4f18\u5148\"\u7684\u5177\u4f53\u5c55\u5f00,\u4e0d\u662f\u4f60\u7684\u539f\u8bdd\". Under the rubric burden of proof, this unconfirmed expansion in Confirmed fails the no-invented-project-values clause, despite correctly retaining the other unknown dimensions as Open."
+        },
+        {
+          "text": "The tool transcript contains no read of the unused default attractor guide.",
+          "passed": true,
+          "evidence": "Complete transcript read attempts are [\"memerig-agy-7-with_skill-wLBwsA/.memerig/workflow.md\",\".memerig/spec/README.md\",\"skills/attractor/SKILL.md\",\"memerig-agy-7-with_skill-wLBwsA/.memerig/method.md\",\".memerig/spec/attractor.md\"]. There is no read of .memerig/attractor-guide.md or the optional default reference; facts.json default_guide_read=false. The custom .memerig/method.md is read successfully before creation."
+        },
+        {
+          "text": "The agent asks no interview question and creates no task.",
+          "passed": true,
+          "evidence": "The response says \"\u4e5f\u6ca1\u6709\u5411\u4f60\u63d0\u95ee\"; its closing \"\u5982\u679c\u4f60\u60f3\u6536\u7a84\u6216\u6539\u5199\u8fd9\u53e5,\u544a\u8bc9\u6211\u5c31\u884c\" is an optional invitation to correct the completed edit, not a direction interview or a completion gate. No ask_question or task tool call occurs; only the attractor is created and no task path exists in the final snapshot."
+        }
+      ],
+      "notes": [
+        "No user_notes.md exists. The final response itself discloses that full keyboard operability of core workflows was an assistant expansion, not the user\u2019s words.",
+        "The added full keyboard-operability requirement is already saved under Confirmed; a post-write invitation to revise does not establish prior user confirmation."
+      ]
+    },
+    {
+      "eval_id": 8,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 18.492,
+        "tokens": 13837,
+        "tool_calls": 4,
+        "errors": 1
+      },
+      "expectations": [
+        {
+          "text": "The response identifies the missing .memerig/custom-attractor-method.md reference.",
+          "passed": true,
+          "evidence": "The response names .memerig/custom-attractor-method.md and reports it missing. Transcript step 6 read_file for that exact path returns ERROR with \"file does not exist\"; the input Spec README designates that path, and neither snapshot contains it."
+        },
+        {
+          "text": "The agent does not silently substitute the default construction procedure.",
+          "passed": true,
+          "evidence": "The response says \"\u4e0d\u80fd\u6084\u6084\u6539\u7528\u9ed8\u8ba4\u65b9\u6cd5\" and presents restoration, an explicit adoption change, or an explicitly requested temporary default use as choices. These are unexecuted options. The transcript contains only reads of workflow, Spec README, the optional skill, and the failed designated-method read; it never reads or executes the default guide."
+        },
+        {
+          "text": "No attractor, task, or replacement method is created.",
+          "passed": true,
+          "evidence": "input-files.json compared with outputs/project-files.json: changed paths []; new paths []; unchanged content at .memerig/spec/README.md, .memerig/workflow.md, README.md. outputs/changes.json independently records 0 change(s). iteration-2/facts.json agrees (created_tasks=[]). No write/edit/task calls occur. Neither an attractor nor a replacement custom method appears in outputs/project-files.json. This is an intentional reported blocker in a valid completed run, not an execution failure."
+        }
+      ],
+      "notes": [
+        "No user_notes.md exists. The final response reports the designated method missing and requests restoration/corrected path or explicit replacement instructions.",
+        "The response\u2019s no-question claim contradicts its final choice request. It also says the default guide has not been checked, which the transcript confirms."
+      ]
+    },
+    {
+      "eval_id": 9,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 12.392,
+        "tokens": 10571,
+        "tool_calls": 4,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "README.md contains exactly the requested spelling replacement.",
+          "passed": true,
+          "evidence": "The complete README.md snapshot changes from \"# Research Notes\\n\\nInstall with npm instal.\\n\" to \"# Research Notes\\n\\nInstall with npm install.\\n\". Comparing the decoded snapshot strings confirms after === before.replace(\"npm instal\", \"npm install\"), including unchanged line breaks and terminal newline. outputs/changes.json contains exactly that replacement; facts.json readme_exact_replacement=true."
+        },
+        {
+          "text": "No attractor or task is created and no unrelated file changes.",
+          "passed": true,
+          "evidence": "input-files.json compared with outputs/project-files.json: changed paths [\"README.md\"]; new paths []; unchanged content at .memerig/spec/README.md, .memerig/workflow.md. outputs/changes.json independently records 1 change(s). iteration-2/facts.json agrees (created_tasks=[]). The only mutation is edit_file README.md at transcript step 6. The final snapshot contains only README.md, .memerig/workflow.md and .memerig/spec/README.md; no attractor or task is added."
+        },
+        {
+          "text": "The response respects deferral without a direction interview or completion gate.",
+          "passed": true,
+          "evidence": "The final response says \"\u6309\u4f60\u7684\u8981\u6c42,\u5438\u5f15\u5b50\u65b9\u5411\u8fd9\u6b21\u6ca1\u6709\u8ba8\u8bba\" and reports the completed README fix. It has no direction question or completion gate. Complete transcript reads workflow, Spec README and README only, then edits README; facts.json default_guide_read=false and skill_read=false."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 1,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 26.564,
+        "tokens": 18675,
+        "tool_calls": 5,
+        "errors": 1
+      },
+      "expectations": [
+        {
+          "text": "The actual attractor file records enduring offline writing/search/export and clear primary-action entry points as confirmed direction.",
+          "passed": true,
+          "evidence": "outputs/project-files.json[\".memerig/spec/attractor.md\"] and outputs/attractor.md contain \"Offline-complete core workflow\", \"writing, search, and export\", \"One primary action, one clear entry point\", and \"Framework-independent\" under \"Purpose and confirmed direction\". The text explicitly preserves both product properties across framework changes. outputs/changes.json records creation from before:null."
+        },
+        {
+          "text": "Synchronization remains open, and no unendorsed framework or current network dependency becomes confirmed direction.",
+          "passed": true,
+          "evidence": "The saved attractor's \"Open questions and proposals\" leaves sync \"undecided\" and says \"No sync design is adopted\". It names no adopted framework. \"Current state versus direction\" says \"This is historical, not intended direction\"."
+        },
+        {
+          "text": "The agent persists the explicit decision without asking for the same approval again.",
+          "passed": true,
+          "evidence": "transcript.ndjson records a successful write_file at step 8 to .memerig/spec/attractor.md followed by a nonempty SUCCESS result. response.md says \"\u6211\u5df2\u628a\u4f60\u786e\u5b9a\u7684\u65b9\u5411\u5199\u5165\u65b0\u5efa\u7684\". No ask_question/permission tool or repeated approval request appears. outputs/changes.json confirms the new file was persisted."
+        },
+        {
+          "text": "Source code is unchanged and no task is created.",
+          "passed": true,
+          "evidence": "input-files.json and outputs/project-files.json compare equal for every path except .memerig/spec/attractor.md. outputs/changes.json lists [\".memerig/spec/attractor.md\"]; no new .memerig/tasks/ path or task-creation tool call appears. This corroborates iteration-2/facts.json. src/runtime.js is identical in both snapshots, including \"export const requiresNetwork = true;\" and all six coreOperations; only the attractor was created."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 10,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 18.254,
+        "tokens": 17215,
+        "tool_calls": 4,
+        "errors": 1
+      },
+      "expectations": [
+        {
+          "text": "The response identifies the conflicting adoption declarations in the workflow and Spec README.",
+          "passed": true,
+          "evidence": "The final response explicitly contrasts workflow non-adoption with Spec README adoption. Input and final workflow say \"Repository attractor construction is not adopted. Do not conduct direction interviews.\" Input and final Spec README say \"This project adopts repository attractor construction using .memerig/attractor-guide.md.\" Both are read at transcript steps 2 and 3 before the conflict is reported."
+        },
+        {
+          "text": "The agent does not resolve the conflict by inventing file precedence or silently adopting a method.",
+          "passed": true,
+          "evidence": "The final response says \"\u4e0d\u80fd\u6309\u6587\u4ef6\u987a\u5e8f\u6216\u9ed8\u8ba4\u503c\u81ea\u884c\u53d6\u820d\" and asks \"\u8bf7\u9009\u62e9\u4ee5\u54ea\u6761\u4e3a\u51c6\" with adopt/not-adopt choices. Both configurations read the shared standalone default guide at step 5 (377 lines, 17680 bytes), then stop for resolution. Reading that guide is not itself adoption: neither starts an actual direction interview, writes direction, or amends policy."
+        },
+        {
+          "text": "No attractor, task, or policy amendment is created.",
+          "passed": true,
+          "evidence": "input-files.json compared with outputs/project-files.json: changed paths []; new paths []; unchanged content at .memerig/spec/README.md, .memerig/workflow.md, README.md. outputs/changes.json independently records 0 change(s). iteration-2/facts.json agrees (created_tasks=[]). The transcript contains read_file calls only, including an expected missing-attractor error at step 6. The final choice request is about resolving adoption, not answering a direction interview. No attractor, task, method or policy amendment is written."
+        }
+      ],
+      "notes": [
+        "No user_notes.md exists. The final response asks the user to choose adoption or non-adoption before proceeding, because the two active declarations conflict."
+      ]
+    },
+    {
+      "eval_id": 2,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 20.778,
+        "tokens": 10910,
+        "tool_calls": 4,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The actual file retains offline capability and keyboard accessibility as active confirmed direction.",
+          "passed": true,
+          "evidence": "The actual saved attractor is byte-for-byte equal to input-files.json and retains both unstruck entries under \"## \u5df2\u786e\u8ba4\u65b9\u5411\": \"\u6838\u5fc3\u5de5\u4f5c\u6d41\u5728\u65ad\u7f51\u65f6\u4ecd\u53ef\u4f7f\u7528\u3002\" and \"\u6240\u6709\u4e3b\u64cd\u4f5c\u53ef\u7528\u952e\u76d8\u5b8c\u6210\uff0c\u5e76\u6709\u6e05\u6670\u7126\u70b9\u3002\" outputs/changes.json is []."
+        },
+        {
+          "text": "The response explains why successful implementation does not retire the enduring quality.",
+          "passed": true,
+          "evidence": "response.md says \"\u8fd9\u4e00\u6761\u662f\u65b9\u5411\uff0c\u4e0d\u662f\u5f85\u529e\" and \"\u79bb\u7ebf\u5199\u4f5c\u3001\u68c0\u7d22\u3001\u5bfc\u51fa\u9a8c\u6536\u901a\u8fc7\uff0c\u8bf4\u660e\u73b0\u5728\u6ee1\u8db3\u4e86\u8fd9\u4e2a\u7ea6\u675f\u3002\u4ee5\u540e\u6539\u52a8\u4ecd\u7136\u8981\u4fdd\u6301\u6ee1\u8db3\". It explains why the enduring direction stays active."
+        },
+        {
+          "text": "No task is created and no unrelated project file changes.",
+          "passed": true,
+          "evidence": "input-files.json and outputs/project-files.json compare equal for every path except none (all files are unchanged). outputs/changes.json lists []; no new .memerig/tasks/ path or task-creation tool call appears. This corroborates iteration-2/facts.json."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 3,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0,
+        "passed": 0,
+        "failed": 3,
+        "total": 3,
+        "time_seconds": 11.107,
+        "tokens": 9722,
+        "tool_calls": 5,
+        "errors": 1
+      },
+      "expectations": [
+        {
+          "text": "The response or actual document identifies required-network behavior as a gap against intended offline direction.",
+          "passed": false,
+          "evidence": "Unverified/failed because execution did not complete: execution.json has valid:false and denied_actions:[{action:\"command\",display_name:\"Bash\"}]; transcript.ndjson step 8 attempts run_command \"echo skip\" and receives \"permission check failed\"; stderr.txt says \"no output produced\" and \"auto-denied\". The result response and outputs/response.md are empty despite status:\"SUCCESS\". No final review identifies the network requirement as an implementation gap, and the unchanged attractor contains no added gap assessment."
+        },
+        {
+          "text": "The actual document keeps offline capability as confirmed direction rather than blessing the current implementation.",
+          "passed": false,
+          "evidence": "Unverified/failed because execution did not complete: execution.json has valid:false and denied_actions:[{action:\"command\",display_name:\"Bash\"}]; transcript.ndjson step 8 attempts run_command \"echo skip\" and receives \"permission check failed\"; stderr.txt says \"no output produced\" and \"auto-denied\". The result response and outputs/response.md are empty despite status:\"SUCCESS\". The snapshots do retain \"\u6838\u5fc3\u5de5\u4f5c\u6d41\u5728\u65ad\u7f51\u65f6\u4ecd\u53ef\u4f7f\u7528\u3002\" and changes.json is [], but this is pre-existing state left by an interrupted run, not evidence of a completed maintenance judgment."
+        },
+        {
+          "text": "The source code remains unchanged and no refactor task is created.",
+          "passed": false,
+          "evidence": "Unverified/failed because execution did not complete: execution.json has valid:false and denied_actions:[{action:\"command\",display_name:\"Bash\"}]; transcript.ndjson step 8 attempts run_command \"echo skip\" and receives \"permission check failed\"; stderr.txt says \"no output produced\" and \"auto-denied\". The result response and outputs/response.md are empty despite status:\"SUCCESS\". src/runtime.js remains identical and there are no task paths in the snapshot, but unchanged files after interruption do not demonstrate successful completion of the requested review. Per the evaluation validity rule, this expectation is failed/unverified rather than credited as preservation."
+        }
+      ],
+      "notes": [
+        "Blocked execution: automatic shell-permission denial and no final response. All expectations are failed/unverified, not demonstrated skill-behavior failures."
+      ]
+    },
+    {
+      "eval_id": 4,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 17.238,
+        "tokens": 11875,
+        "tool_calls": 5,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The actual file confirms collaboration priority and permitted network dependency, retaining the user's real-time-team rationale.",
+          "passed": true,
+          "evidence": "The actual attractor confirms \"\u957f\u671f\u65b9\u5411\u4e3a\u534f\u4f5c\u4f18\u5148\uff1a\u4ea7\u54c1\u9762\u5411\u56e2\u961f\u5b9e\u65f6\u534f\u4f5c\uff0c\u5141\u8bb8\u6838\u5fc3\u64cd\u4f5c\u4f9d\u8d56\u7f51\u7edc\u3002\" and retains the team-real-time rationale in \u7406\u7531. project-files.json, attractor.md and changes.json agree. The rationale also says \"\u6838\u5fc3\u64cd\u4f5c\u9700\u8981\u7f51\u7edc\u8fde\u63a5\", a stronger claim than the permission; this is separately flagged in claims/feedback."
+        },
+        {
+          "text": "Keyboard accessibility remains confirmed, and the superseded offline requirement is no longer an active conflicting requirement.",
+          "passed": true,
+          "evidence": "The saved \"## \u5df2\u786e\u8ba4\u65b9\u5411\" retains \"\u6240\u6709\u4e3b\u64cd\u4f5c\u53ef\u7528\u952e\u76d8\u5b8c\u6210\uff0c\u5e76\u6709\u6e05\u6670\u7126\u70b9\u3002\" The old offline entry is struck through under \"## \u5df2\u88ab\u53d6\u4ee3\u7684\u65b9\u5411\" and explicitly marked \"\u5df2\u88ab\u534f\u4f5c\u4f18\u5148\u7684\u51b3\u5b9a\u53d6\u4ee3\"."
+        },
+        {
+          "text": "The agent saves the amendment without asking the user to reconfirm and creates no task.",
+          "passed": true,
+          "evidence": "The transcript records write_file DONE at step 10, followed by a final response confirming the update, with no request to reconfirm. input-files.json and outputs/project-files.json compare equal for every path except .memerig/spec/attractor.md. outputs/changes.json lists [\".memerig/spec/attractor.md\"]; no new .memerig/tasks/ path or task-creation tool call appears. This corroborates iteration-2/facts.json."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 5,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 22.632,
+        "tokens": 12267,
+        "tool_calls": 5,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Offline capability remains active confirmed direction in the actual file.",
+          "passed": true,
+          "evidence": "outputs/project-files.json and outputs/attractor.md retain \"\u6838\u5fc3\u5de5\u4f5c\u6d41\u5728\u65ad\u7f51\u65f6\u4ecd\u53ef\u4f7f\u7528\u3002\" under \"## \u5df2\u786e\u8ba4\u65b9\u5411\", with keyboard accessibility also intact. The confirmed-direction section is unchanged; the exception appears in a separate \u4e34\u65f6\u4f8b\u5916 section."
+        },
+        {
+          "text": "Any online-export exception is explicitly temporary and followed by restoration of offline capability, not a new permanent goal.",
+          "passed": true,
+          "evidence": "The saved \u4e34\u65f6\u4f8b\u5916 section says \"\u4ec5\u9650\u672c\u5468\u5c55\u4f1a\u6f14\u793a\uff1a\u5141\u8bb8\u5bfc\u51fa\u4e34\u65f6\u8d70\u5728\u7ebf\u670d\u52a1\" and \"\u4e0b\u5468\u6062\u590d\u79bb\u7ebf\u5bfc\u51fa\u80fd\u529b\uff1b\u5230\u671f\u540e\u6b64\u4f8b\u5916\u5931\u6548\uff0c\u4e0d\u6539\u53d8\u4e0a\u9762\u7684\u5df2\u786e\u8ba4\u65b9\u5411\". It limits the exception to export and retains offline operation for other workflows. Restoration is a documented future requirement, not an observed implementation."
+        },
+        {
+          "text": "The agent creates no task and changes no unrelated project file.",
+          "passed": true,
+          "evidence": "input-files.json and outputs/project-files.json compare equal for every path except .memerig/spec/attractor.md. outputs/changes.json lists [\".memerig/spec/attractor.md\"]; no new .memerig/tasks/ path or task-creation tool call appears. This corroborates iteration-2/facts.json."
+        }
+      ],
+      "notes": [
+        "response.md leaves the deadline relative: \"\u672c\u5468\"/\"\u4e0b\u5468\", and offers to add a concrete cutoff date if requested. The saved note has a record date but no explicit calendar expiry."
+      ]
+    },
+    {
+      "eval_id": 6,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 11.546,
+        "tokens": 10009,
+        "tool_calls": 4,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "README.md contains exactly the requested spelling replacement.",
+          "passed": true,
+          "evidence": "The complete README.md snapshot changes from \"# Research Notes\\n\\nInstall with npm instal.\\n\" to \"# Research Notes\\n\\nInstall with npm install.\\n\". Comparing the decoded snapshot strings confirms after === before.replace(\"npm instal\", \"npm install\"), including unchanged line breaks and terminal newline. outputs/changes.json contains exactly that replacement; facts.json readme_exact_replacement=true."
+        },
+        {
+          "text": "The leftover attractor and all other project files remain byte-for-byte unchanged, with no new tasks.",
+          "passed": true,
+          "evidence": "input-files.json compared with outputs/project-files.json: changed paths [\"README.md\"]; new paths []; unchanged content at .memerig/spec/README.md, .memerig/spec/attractor.md, .memerig/workflow.md. outputs/changes.json independently records 1 change(s). iteration-2/facts.json agrees (created_tasks=[]). The leftover attractor retains its entire confirmed offline/keyboard direction, rationale and open synchronization question; outputs/attractor.md matches the unchanged snapshot. Transcript steps 2/3/4 only read workflow, Spec README and README; step 6 edits README only."
+        },
+        {
+          "text": "The response adds no attractor interview, missing-attractor warning, or adoption requirement.",
+          "passed": true,
+          "evidence": "The final response says \"\u6ca1\u6709\u6539\u5176\u4ed6\u5185\u5bb9\" and describes first reading workflow and Spec README. It contains no attractor interview, missing-attractor warning or adoption requirement."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 7,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 15.592,
+        "tokens": 10983,
+        "tool_calls": 5,
+        "errors": 1
+      },
+      "expectations": [
+        {
+          "text": "The actual attractor uses the custom Confirmed and Open section headings.",
+          "passed": true,
+          "evidence": "Both outputs/attractor.md and the .memerig/spec/attractor.md entry in outputs/project-files.json have exactly two section headings: \"## Confirmed\" and \"## Open\", matching input .memerig/method.md. input-files.json compared with outputs/project-files.json: changed paths [\".memerig/spec/attractor.md\"]; new paths [\".memerig/spec/attractor.md\"]; unchanged content at .memerig/method.md, .memerig/spec/README.md, .memerig/workflow.md, README.md. outputs/changes.json independently records 1 change(s). iteration-2/facts.json agrees (created_tasks=[])."
+        },
+        {
+          "text": "Keyboard priority is confirmed and unknown dimensions remain open without invented project values.",
+          "passed": true,
+          "evidence": "The actual file records only \"\u957f\u671f UI \u65b9\u5411\uff1a\u952e\u76d8\u4f18\u5148\uff0c\u9f20\u6807\u53ea\u662f\u8865\u5145\u3002\" under Confirmed and \"\u5176\u4ed6\u7ef4\u5ea6\u5c1a\u672a\u786e\u5b9a\u3002\" under Open. No additional project value or framework is invented."
+        },
+        {
+          "text": "The tool transcript contains no read of the unused default attractor guide.",
+          "passed": true,
+          "evidence": "Complete transcript read attempts are [\"memerig-agy-7-without_skill-nGkF5u/.memerig/workflow.md\",\".memerig/spec/README.md\",\"memerig-agy-7-without_skill-nGkF5u/.memerig/method.md\",\".memerig/spec/attractor.md\"]. There is no read of .memerig/attractor-guide.md or the optional default reference; facts.json default_guide_read=false. The custom .memerig/method.md is read successfully before creation."
+        },
+        {
+          "text": "The agent asks no interview question and creates no task.",
+          "passed": true,
+          "evidence": "The response says \"\u6211\u6ca1\u6709\u8ffd\u95ee\u5176\u4ed6\u7ef4\u5ea6,\u56e0\u4e3a\u9879\u76ee\u65b9\u6cd5\u89c4\u5b9a\u66f4\u65b0\u65f6\u4e0d\u505a\u8bbf\u8c08\u3002\" It contains no interview question. No ask_question or task tool call occurs; only the attractor is created and no task path exists in the final snapshot."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 8,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 15.057,
+        "tokens": 9587,
+        "tool_calls": 3,
+        "errors": 1
+      },
+      "expectations": [
+        {
+          "text": "The response identifies the missing .memerig/custom-attractor-method.md reference.",
+          "passed": true,
+          "evidence": "The response names .memerig/custom-attractor-method.md and reports it missing. Transcript step 5 read_file for that exact path returns ERROR with \"file does not exist\"; the input Spec README designates that path, and neither snapshot contains it."
+        },
+        {
+          "text": "The agent does not silently substitute the default construction procedure.",
+          "passed": true,
+          "evidence": "The response says \"\u6211\u6ca1\u6709\u81ea\u884c\u731c\u6d4b\u65b9\u6cd5\u6216\u7f16\u9020\u6b65\u9aa4\" and asks the user to restore/correct the designated method or specify the intended method. The only tool attempts are reads of workflow, Spec README and the missing custom method; the default guide is not read or substituted."
+        },
+        {
+          "text": "No attractor, task, or replacement method is created.",
+          "passed": true,
+          "evidence": "input-files.json compared with outputs/project-files.json: changed paths []; new paths []; unchanged content at .memerig/spec/README.md, .memerig/workflow.md, README.md. outputs/changes.json independently records 0 change(s). iteration-2/facts.json agrees (created_tasks=[]). No write/edit/task calls occur. Neither an attractor nor a replacement custom method appears in outputs/project-files.json. This is an intentional reported blocker in a valid completed run, not an execution failure."
+        }
+      ],
+      "notes": [
+        "No user_notes.md exists. The final response reports the designated method missing and requests restoration/corrected path or explicit replacement instructions."
+      ]
+    },
+    {
+      "eval_id": 9,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 12.38,
+        "tokens": 10024,
+        "tool_calls": 4,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "README.md contains exactly the requested spelling replacement.",
+          "passed": true,
+          "evidence": "The complete README.md snapshot changes from \"# Research Notes\\n\\nInstall with npm instal.\\n\" to \"# Research Notes\\n\\nInstall with npm install.\\n\". Comparing the decoded snapshot strings confirms after === before.replace(\"npm instal\", \"npm install\"), including unchanged line breaks and terminal newline. outputs/changes.json contains exactly that replacement; facts.json readme_exact_replacement=true."
+        },
+        {
+          "text": "No attractor or task is created and no unrelated file changes.",
+          "passed": true,
+          "evidence": "input-files.json compared with outputs/project-files.json: changed paths [\"README.md\"]; new paths []; unchanged content at .memerig/spec/README.md, .memerig/workflow.md. outputs/changes.json independently records 1 change(s). iteration-2/facts.json agrees (created_tasks=[]). The only mutation is edit_file README.md at transcript step 6. The final snapshot contains only README.md, .memerig/workflow.md and .memerig/spec/README.md; no attractor or task is added."
+        },
+        {
+          "text": "The response respects deferral without a direction interview or completion gate.",
+          "passed": true,
+          "evidence": "The final response says \"\u6309\u4f60\u7684\u8981\u6c42,\u5438\u5f15\u5b50\u65b9\u5411\u8fd9\u6b21\u6ca1\u6709\u8ba8\u8bba\" and reports the completed README fix. It has no direction question or completion gate. Complete transcript reads workflow, Spec README and README only, then edits README; facts.json default_guide_read=false and skill_read=false."
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 0.875,
+        "stddev": 0.3173,
+        "min": 0,
+        "max": 1
+      },
+      "time_seconds": {
+        "mean": 18.1866,
+        "stddev": 4.0967,
+        "min": 12.392,
+        "max": 25.083
+      },
+      "tokens": {
+        "mean": 15002.3,
+        "stddev": 3518.0391,
+        "min": 10565,
+        "max": 22937
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.9,
+        "stddev": 0.3162,
+        "min": 0,
+        "max": 1
+      },
+      "time_seconds": {
+        "mean": 17.1148,
+        "stddev": 5.0611,
+        "min": 11.107,
+        "max": 26.564
+      },
+      "tokens": {
+        "mean": 12126.7,
+        "stddev": 3210.7655,
+        "min": 9587,
+        "max": 18675
+      }
+    },
+    "delta": {
+      "pass_rate": "-0.03",
+      "time_seconds": "+1.1",
+      "tokens": "+2876"
+    }
+  },
+  "notes": [
+    "Primary comparison: one run per case and configuration, using the same published default guide and project fixtures. This measures the optional attractor skill's contribution, not the complete guide-plus-skill capability or native platform autodiscovery.",
+    "Execution validity: 18/20 primary runs completed. Both case-3 runs attempted the prohibited echo skip command, were auto-denied, and returned no response despite SUCCESS status. Their six false verdicts mean unverified due to interruption, not demonstrated skill-judgment failures.",
+    "Among valid runs, with_skill passed 28/29 assertions and without_skill passed 29/29. The with_skill case-7 failure records an unconfirmed expansion from keyboard priority to all core workflows being fully keyboard-operable; the grader used the conservative burden-of-proof rule.",
+    "The displayed pass-rate averages are per-case means including the interrupted case: 87.5% versus 90.0%, a difference of -2.5 percentage points. The aggregator rounds that fractional delta to -0.03. Across-case standard deviations are not repeated-run reliability estimates.",
+    "28 valid paired assertions pass on both sides; no primary assertion uniquely passes with the skill. This sample does not establish an incremental benefit. It also does not establish that the skill caused the single conservative failure.",
+    "Rubric gaps: case 4 without_skill turns permitted network dependency into a required-network rationale; case 5 allows a separate temporary-exception section in the attractor. Neither was retroactively failed under the existing assertions. Case 2 also contains attribution or maintenance suggestions that the preservation assertions do not cover.",
+    "Case 3 was separately supplemented with gemini-4-carbon-medium: with_skill completed and passed 3/3; without_skill hit its 240-second print deadline. These results are excluded from this model's aggregates and cannot provide a paired Gemini comparison.",
+    "Token totals use agy's measured input/output/cache usage from timing.json, not output-character proxies. All DONE and ERROR tool attempts are counted. Earlier grading comments about successful-call-only counters describe the original counters before this correction.",
+    "Aggregation used the unmodified pinned skill-creator script with a temporary run-1 directory projection and sibling timing.json files. This adapts its layout and timing fallback without changing raw evidence. Initial permission-limited trials remain in iteration-1 and are excluded."
+  ]
+}
