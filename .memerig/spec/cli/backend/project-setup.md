@@ -160,6 +160,22 @@ configuration flag, or capability registry.
 - Meaningful direction is user-owned `.memerig/spec/attractor.md`. Installation
   never fabricates it. Confirmed user intent, AI proposals, and open questions
   remain distinct. Deferral does not block ordinary work or create tasks.
+- Clarifying endorsed direction preserves its scope, conditions, modality, and
+  rationale throughout the document. Permission does not become necessity, a
+  preference does not become universal coverage, and a named subset does not
+  become the whole product. Save the explicit statement without re-approval;
+  keep added thresholds, guarantees, and design choices open until endorsed.
+- Keep implementation progress, gaps, and temporary exceptions out of durable
+  direction unless explicitly requested. Explain them in the response or an
+  existing authorized task record; do not create a task merely to store them.
+- Attribute a requirement to the selected project method only when it actually
+  states that requirement. Distinguish the skill's concept guidance and the
+  assistant's reasoning from project policy; custom methods still govern format
+  and procedure.
+- An unchanged attractor can be a completed maintenance review. Explain the
+  result without offering progress/acceptance annotations or asking the user
+  to authorize one. Mixed method-and-skill attribution still requires each
+  attributed claim to exist in each named source.
 - Current code contracts remain separate from desired future properties. Neither
   permits unrelated rewrites. Explicit custom-method conflicts require a scoped
   decision; a broken custom guide never selects the default implicitly.
@@ -183,6 +199,9 @@ configuration flag, or capability registry.
 | Modified guide/workflow followed by skip-existing re-init | Preserve bytes and prior receipts; later update must see the conflict |
 | Remote append followed by update | Local direction remains user-owned; downloaded pristine conventions can update |
 | Existing attractor omitted from task manifests | Its body is not automatically injected |
+| Explicit scoped permission or priority | Preserve qualifiers in direction, rationale, and examples; no invented coverage or thresholds |
+| Completed implementation or temporary exception | Preserve durable direction; no progress ledger, exception section, or unsolicited task |
+| Custom method lacking a claimed rule | Explain the conceptual judgment without attributing that rule to the method |
 
 ### Good / Base / Bad cases
 
@@ -207,6 +226,12 @@ evidence: `agy` can return both with `denied_actions` and an empty response afte
 a headless permission denial. Mark those runs incomplete, preserve their raw
 records, and separate transport failures from skill-assertion failures. Keep
 different executor models and permission configurations separate in comparisons.
+
+Compare revised guidance with a snapshot of the published skill, guide, and
+reference under the same executor and permissions. Repeat affected cases and
+check unrelated examples for generalization. Keep supplemental models in
+separate cohorts. Preserve qualifier and attribution evidence from full file
+content, not just headings or response summaries.
 
 ### Wrong versus correct
 

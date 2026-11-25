@@ -20,7 +20,8 @@ A useful next question targets one observable consequence:
 > easy: adding a new adapter, changing the UI flow, or running the whole system
 > locally? If those conflict, which one should win?"
 
-Then synthesize only what the answer establishes:
+Suppose the user answers, "The core workflow should run locally without a
+hosted service." Synthesize only what that answer establishes:
 
 ```markdown
 ## Confirmed direction
@@ -51,13 +52,12 @@ Ask:
 > has three variants; is one of them the pattern to preserve, or is the desired
 > property something none of them provides yet?"
 
-Record the distinction explicitly:
+Suppose the user then confirms, "Errors should identify the failing input and
+the next action." Record that property and keep a possible implementation open.
+Describe the three current patterns in the conversation or link their existing
+package spec; they do not need a current-code section in the attractor:
 
 ```markdown
-## Current code contract
-- The CLI surfaces provider errors as formatted messages; some paths still
-  catch and discard them. See the relevant package spec for the current rules.
-
 ## Confirmed direction
 - Errors should identify the failing input and the next action.
 
@@ -86,7 +86,8 @@ Follow up with an example to emulate or avoid:
 > specifically should we take from it: density, keyboard flow, progressive
 > disclosure, or something else?"
 
-Record the property, not just the product name:
+If the user confirms the following properties, record them rather than just
+the product name. Do not add a coverage guarantee to a preference:
 
 ```markdown
 ## Design qualities
@@ -121,16 +122,8 @@ question, surface it in that task's design discussion.
 
 ## Later amendment: focused, with rationale
 
-A later conversation establishes a new preference that conflicts with a stated
-direction. Propose a focused amendment:
-
-> "The current direction says integrations must stay optional. Today's
-> decision to require a database for sync seems to conflict. Should we amend
-> the direction to allow an optional local database, or keep the
-> no-required-backend property and change the design? Here is the specific
-> statement I would change and why."
-
-Record only the calibrated result:
+The user explicitly says, "Optional sync may use a local database. Keep the
+core workflow usable without one." Record this scoped permission directly:
 
 ```markdown
 ## Evolution notes
@@ -138,6 +131,10 @@ Record only the calibrated result:
   features, while the core workflow still runs without one. The previous
   "no required backend" property remains.
 ```
+
+"Acceptable" does not mean "required". Preserve that distinction in the
+rationale as well as the direction entry. A new dependency requirement would
+be a separate proposal, not a clearer restatement of this decision.
 
 A confirmed amendment does not need re-approval of the rest of the document.
 It also does not authorize unrelated refactors or a new task.
@@ -158,6 +155,14 @@ Default handling:
 > exceptions?"
 
 Only a confirmed answer changes the attractor's repository-wide meaning.
+
+If no existing task record needs the exception, explain it in the response.
+Do not create a task or add a temporary-exception section to the attractor just
+to demonstrate maintenance. A deadline for restoring the normal behavior does
+not change the enduring direction.
+
+An unchanged attractor is a complete result here. Explain the judgment and stop;
+do not turn it into an invitation to store progress or exception annotations.
 
 ## Non-adopting project or explicit one-off request
 

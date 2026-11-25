@@ -61,7 +61,7 @@ Keep the scope honest:
 
 - Omit dimensions that do not apply. A backend library does not need generic UI
   boilerplate, and a visual prototype does not need invented framework rules.
-- Prefer observable properties and concrete examples over slogans.
+- Use observable properties and examples without adding unendorsed requirements.
 - Record only the direction that has actually been discussed. An incomplete
   document is better than a fabricated vision.
 
@@ -124,6 +124,16 @@ Rules of use:
   automatically win, and do not rewrite the repository in the background.
 - The approved task still owns the scope of changes. Direction informs a task;
   it does not expand permission to refactor unrelated code.
+- Implementation progress and gaps belong in the response or an existing task
+  record. A realized quality remains active direction; neither success nor a
+  mismatch calls for an implementation-status section in the attractor.
+  New evolution notes describe changes in endorsed intent, not snapshots of
+  implementation state. A historical-context disclaimer does not change this
+  distinction; explain those facts in the response instead.
+
+Leaving direction unchanged can be the complete maintenance result. Explain
+that result without offering to add progress, acceptance, or exception notes to
+the attractor; do not solicit a new annotation request merely to produce an edit.
 
 ## When construction happens
 
@@ -261,6 +271,23 @@ Use whatever headings fit the project, but keep these distinctions visible:
   with the user.
 - **Open question**: a concrete unresolved choice. It is allowed to remain.
 
+Preserve the scope, conditions, degree of obligation, and rationale the user
+endorsed. Making a statement concrete must not add promises: a preference does
+not mean complete coverage, permission does not mean a dependency is required,
+and an example does not establish a universal rule. Apply this to every section,
+including design qualities, examples, and reasons; a Confirmed/Open split alone
+does not make the content faithful.
+
+Save the explicit statement even if its operational details remain undecided.
+Label any added measurement, guarantee, coverage, or design choice as a proposal
+or leave it in the conversation. Do not ask for repeat approval just to preserve
+the narrower statement. Before saving, compare each new claim with the user's
+actual intent, and attribute method rules only to instructions the method states.
+
+Keep each attribution tied to its actual source. Agreement with this guide
+does not make its rules part of a custom method; do not credit both documents
+for a claim that only one states.
+
 A useful minimal structure:
 
 ```markdown
@@ -301,9 +328,12 @@ focused amendment:
   statement.
 
 A one-off implementation exception is not automatically a repository-wide
-amendment. Only generalize it when the user confirms that meaning. A confirmed
-amendment can be recorded directly; the unchanged parts of the document do not
-need re-approval.
+amendment. Explain it in the response or an existing authorized task record;
+do not add a temporary-exception section or a progress ledger to the attractor.
+If the user explicitly asks to retain a scoped annotation, preserve its scope
+and distinguish it from direction. Only generalize when the user confirms that
+meaning. A confirmed amendment can be recorded directly; the unchanged parts
+of the document do not need re-approval.
 
 Amendments do not authorize new tasks, unrelated refactors, or retroactive
 changes to approved work. Task creation and task scope keep their existing

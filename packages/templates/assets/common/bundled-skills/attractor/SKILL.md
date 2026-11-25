@@ -35,23 +35,47 @@ offline" expresses direction; "we currently use twelve services" reports the
 implementation; "fix this button today" defines task scope. A roadmap, a list
 of tasks, and current executable contracts each serve different purposes.
 
+### Preserve the meaning the user endorsed
+
+Make direction clearer without making it stronger. Preserve its scope,
+conditions, degree of obligation, and stated rationale: a preference is not a
+universal requirement, permission is not necessity, and a named subset is not
+the whole product. This applies to examples, design qualities, and reasons as
+well as text under a Confirmed heading.
+
+An observable consequence you invent is still an interpretation. Record the
+explicit statement now; keep added coverage, thresholds, guarantees, or design
+choices as proposals under the selected method's existing open section or in
+the conversation. Do not require another approval of the original statement,
+or an interview about details that are unnecessary to save it. Before writing,
+check each new claim against what the user actually endorsed.
+
 ### Judging what maintenance requires
 
 - **Implementation progress:** a change realizes an existing quality. Keep the
-  direction; achieving it does not make it a completed task to remove.
+  direction active; report the progress without adding an acceptance ledger.
 - **Implementation divergence:** code differs from the intended direction.
-  Surface the gap or scoped exception; do not rewrite the attractor to bless
-  the current code or assume the gap authorizes a refactor.
+  Explain the gap in the response or existing task record; do not rewrite the
+  attractor to bless the current code or assume the gap authorizes a refactor.
+  New evolution notes describe changes in endorsed intent, not implementation
+  state; labeling current-code facts as historical context does not change that.
 - **Changed durable intent:** the user revises a desired quality, priority, or
   tradeoff. Amend the affected statement and retain the rationale. Explicit
   intent is sufficient; a broader AI inference remains a proposal until endorsed.
-- **Local work or uncertainty:** a task detail, temporary exception, or vague
-  preference does not establish repository-wide direction. Keep its scope or
-  ask a focused question under the selected method.
+- **Local work or uncertainty:** a task detail or temporary exception belongs
+  in the response or an existing authorized task record, not a new section in
+  the attractor. A vague preference can remain open under the selected method.
+  Neither creates a task or establishes repository-wide direction. An explicit
+  request to retain a scoped annotation is different from a durable amendment.
 
 These definitions and judgments are part of the skill itself. The selected
 guide supplies the detailed construction and amendment procedure; it is not
 the only place the skill learns what an attractor means.
+
+A review that leaves direction unchanged is complete once you explain why.
+Do not turn that outcome into an offer to add progress, acceptance, or exception
+notes to the attractor. An explicitly requested annotation is a new user request,
+not a follow-up question to manufacture during maintenance.
 
 ## 1. Confirm adoption or an explicit request
 
@@ -92,6 +116,13 @@ construction or context injection.
 Do not add a second interview when the selected method already schedules one.
 Do not copy generic guidance into the user's READMEs or invent project values.
 
+Keep sources separate within each claim: a rule learned here is not also a rule
+in the project's method merely because the method is compatible with it. Name
+the skill or your reasoning as its source; cite the selected method only for
+instructions it actually states. A mixed "according to the method and skill"
+attribution can still invent project policy. A format requirement or general
+permission to update does not establish when updates are required.
+
 ## 3. Work with the adopted method
 
 Follow the selected method's contract. When the selected method is the default
@@ -117,10 +148,10 @@ A custom method may organize construction differently. Its timing, questions,
 and cadence win; do not add this default interview on top of it. Across methods,
 keep the amendment distinction below and the loading rules in the next section.
 
-For a later design conversation, propose a focused amendment with its
-rationale, distinguished from confirmed direction. A one-off implementation
-exception is not a repository-wide change unless the user confirms that
-meaning.
+For a later design conversation, save an explicit durable decision with its
+stated rationale. Propose any broader interpretation separately. A one-off
+implementation exception does not change repository-wide direction unless the
+user confirms that meaning.
 
 ## 4. Load actual content
 
@@ -163,5 +194,5 @@ attractor.
   attractors.
 - Never let an attractor file override explicit user instructions, approved
   task scope, or current executable contracts.
-- Never overwrite user-authored direction; amend it with confirmation and
-  preserve it across template changes.
+- Amend user-authored direction only within explicit intent or an endorsed
+  proposal; preserve unrelated content and retain it across template changes.
