@@ -11,7 +11,7 @@
   "creator": "codex",
   "assignee": "codex",
   "createdAt": "2026-11-24T10:28:00Z",
-  "completedAt": "2026-11-24T14:36:40Z",
+  "completedAt": "2026-11-25T15:30:58Z",
   "branch": "main",
   "base_branch": "main",
   "worktree_path": null,
@@ -21,9 +21,9 @@
   "children": [],
   "parent": null,
   "relatedFiles": [],
-  "notes": "",
+  "notes": "User authorized post-release skill corrections and repeated actual-tool evaluation on 2026-11-25; see implement.md post-release correction plan.",
   "meta": {},
   "schemaVersion": 1,
-  "updatedAt": "2026-11-24T14:36:40Z",
-  "closedAt": "2026-11-24T14:36:40Z"
+  "updatedAt": "2026-11-25T15:30:58Z",
+  "closedAt": "2026-11-25T15:30:58Z"
 }

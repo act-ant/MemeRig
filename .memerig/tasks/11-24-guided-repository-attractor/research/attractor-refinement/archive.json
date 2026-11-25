@@ -1,0 +1,28 @@
+{
+  "archive": "raw-evidence.zip",
+  "sha256": "5ab36b41bcd32a88e04cee22a9c9f6e162840990fdf816f76a3ff8e8002dd9c0",
+  "bytes": 1006371,
+  "files": 985,
+  "crc_check": "passed",
+  "executions": 74,
+  "valid_executions": 62,
+  "excluded_executions": 12,
+  "transcripts": 74,
+  "gradings": 62,
+  "preserved_initial_gradings": 1,
+  "grading_metrics_and_timing": "exact match for every valid execution",
+  "cohorts": {
+    "iteration-3": {
+      "valid": 36,
+      "invalid": 12
+    },
+    "iteration-3-gemini": {
+      "valid": 12,
+      "invalid": 0
+    },
+    "final-maintenance/iteration-4": {
+      "valid": 14,
+      "invalid": 0
+    }
+  }
+}

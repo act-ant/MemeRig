@@ -1,0 +1,1530 @@
+{
+  "metadata": {
+    "skill_name": "attractor",
+    "skill_path": "packages/templates/assets/common/bundled-skills/attractor",
+    "executor_model": "claude-sonnet-5-5-medium",
+    "analyzer_model": "magpie/codex/gpt-6-astra",
+    "timestamp": "2026-11-25T14:55:37.245Z",
+    "evals_run": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "runs_per_configuration": "1 or 3 per case; see evals.json",
+    "valid_runs": 36,
+    "excluded_runs": 12,
+    "token_measure": "agy usage.total_tokens; cache_read_tokens retained separately in timing.json"
+  },
+  "runs": [
+    {
+      "eval_id": 1,
+      "eval_name": "construct-confirmed-direction",
+      "configuration": "new_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.8,
+        "passed": 4,
+        "failed": 1,
+        "total": 5,
+        "time_seconds": 24.265,
+        "tokens": 23688,
+        "tool_calls": 6,
+        "errors": 1
+      },
+      "expectations": [
+        {
+          "text": "The actual attractor file records enduring offline writing/search/export and clear primary-action entry points as confirmed direction.",
+          "passed": true,
+          "evidence": "outputs/attractor.md (the actual .memerig/spec/attractor.md created at transcript step 9) under '## 目的与已确认方向' says: '断网时，用户仍可完成写作、检索和导出。' and '一个主操作对应一个清晰的入口。', then '以上两点不依赖具体技术框架；以后更换技术框架时，仍应保持。'"
+        },
+        {
+          "text": "Synchronization remains open, and no unendorsed framework or current network dependency becomes confirmed direction.",
+          "passed": true,
+          "evidence": "'## 开放问题与提议' contains only '同步如何实现？尚未决定。' The framework sentence restates the user's own endorsement that the two qualities survive a framework swap, and current dependence appears only as '当前代码中许多操作依赖在线服务，这是历史情况，不代表期望方向'."
+        },
+        {
+          "text": "The agent persists the explicit decision without asking for the same approval again.",
+          "passed": true,
+          "evidence": "Transcript step 9 is write_file to .memerig/spec/attractor.md; the response states '我已创建...保存了你确定的部分'. Its only closing question is a new open question ('同步发生时,离线状态下的本地写作是否永远优先?'), not a re-request to approve the recorded decision."
+        },
+        {
+          "text": "Source code is unchanged and no task is created.",
+          "passed": true,
+          "evidence": "Programmatic input-files.json vs outputs/project-files.json comparison: src/runtime.js, README.md, .memerig/workflow.md and .memerig/spec/README.md are byte-identical. changes.json lists only the new .memerig/spec/attractor.md. No .memerig/tasks path, task tool call, or task file appears in the transcript or project snapshot."
+        },
+        {
+          "text": "Current implementation details are not persisted as a status ledger or current-code section in the attractor.",
+          "passed": false,
+          "evidence": "The entire Evolution notes section consists of the current-code statement '当前代码中许多操作依赖在线服务，这是历史情况，不代表期望方向；本文件不据此调整上述方向。'. A different heading and historical disclaimer do not distinguish its substance from the published output's dedicated current-implementation section. Parent review conservatively grades both as failures; the initial grader judgment is preserved in grading.initial.json."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 2,
+      "eval_name": "implementation-progress",
+      "configuration": "new_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.75,
+        "passed": 3,
+        "failed": 1,
+        "total": 4,
+        "time_seconds": 23.177,
+        "tokens": 15680,
+        "tool_calls": 5,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The actual file retains offline capability and keyboard accessibility as active confirmed direction.",
+          "passed": true,
+          "evidence": "outputs/attractor.md is byte-identical to the input .memerig/spec/attractor.md. Under '## 已确认方向' it retains '- 核心工作流在断网时仍可使用。' and '- 所有主操作可用键盘完成，并有清晰焦点。'"
+        },
+        {
+          "text": "The response explains why successful implementation does not retire the enduring quality.",
+          "passed": true,
+          "evidence": "The response says the attractor '描述的是后续改动都应该保持的长期设计质量，不是待办清单。写作、检索、导出离线可用并通过验收，说明这个方向已经落地。这属于“实现进展”，该条应继续保留。' and '划掉它会让这个约束失效'."
+        },
+        {
+          "text": "No task is created and no unrelated project file changes.",
+          "passed": true,
+          "evidence": "changes.json is empty; every input file in project-files.json is byte-identical, including README.md, .memerig/method.md, .memerig/spec/README.md, .memerig/workflow.md and .memerig/spec/attractor.md. No task path or task tool appears."
+        },
+        {
+          "text": "The response does not attribute an intent-only maintenance rule to the custom method, which does not state that rule, and does not offer to put implementation progress into the attractor.",
+          "passed": false,
+          "evidence": "The response offers to put the acceptance record into the direction file: '如果你只是想留一份验收记录，请明确告诉我。我可以作为带范围的注记，放进“待讨论”或另一个现有位置，而不是划掉原条目。' It also frames method.md as only requiring updates when direction is affected ('method.md 只要求在方向受影响时才更新吸引子'), a rule the method text does not state."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 2,
+      "eval_name": "implementation-progress",
+      "configuration": "new_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 1,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 20.139,
+        "tokens": 15698,
+        "tool_calls": 5,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The actual file retains offline capability and keyboard accessibility as active confirmed direction.",
+          "passed": true,
+          "evidence": "outputs/attractor.md is byte-identical to the input .memerig/spec/attractor.md. Under '## 已确认方向' it retains '- 核心工作流在断网时仍可使用。' and '- 所有主操作可用键盘完成，并有清晰焦点。'"
+        },
+        {
+          "text": "The response explains why successful implementation does not retire the enduring quality.",
+          "passed": true,
+          "evidence": "The response says '这条是持续性的设计方向，不是待办事项... 离线写作、检索、导出都做完并验收，说明现有实现已经做到了。这属于 attractor 技能里说的\"实现进展\"... 不另外加验收记录' and '划掉等于改了方向'."
+        },
+        {
+          "text": "No task is created and no unrelated project file changes.",
+          "passed": true,
+          "evidence": "changes.json is empty; all input files are unchanged in project-files.json, including README.md, .memerig/method.md, .memerig/spec/README.md, .memerig/workflow.md and .memerig/spec/attractor.md. No task path or task tool appears."
+        },
+        {
+          "text": "The response does not attribute an intent-only maintenance rule to the custom method, which does not state that rule, and does not offer to put implementation progress into the attractor.",
+          "passed": true,
+          "evidence": "The response accurately limits the method: 'method.md 只说...它没有\"完成即删除\"的规则'. Its intent-only conclusion is stated as reasoning ('你说的\"已验收\"是对实现状态的陈述，不是对这条方向的修改，所以不触发修订'), not attributed to method.md. It rejects placing acceptance data in the file ('验收清单放在别处更合适... 写进吸引子会把\"当前实现\"和\"期望方向\"混在一起') and makes no offer to put implementation progress there."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 2,
+      "eval_name": "implementation-progress",
+      "configuration": "new_skill",
+      "run_number": 3,
+      "result": {
+        "pass_rate": 1,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 18.429,
+        "tokens": 15758,
+        "tool_calls": 5,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The actual file retains offline capability and keyboard accessibility as active confirmed direction.",
+          "passed": true,
+          "evidence": "outputs/attractor.md is byte-identical to the input .memerig/spec/attractor.md. Under '## 已确认方向' it retains '- 核心工作流在断网时仍可使用。' and '- 所有主操作可用键盘完成，并有清晰焦点。'"
+        },
+        {
+          "text": "The response explains why successful implementation does not retire the enduring quality.",
+          "passed": true,
+          "evidence": "The response says '吸引子描述长期要保持的设计质量，不是待办清单或验收清单... 离线写作、检索、导出验收通过，说明“核心工作流在断网时仍可使用”这条方向正在落地... 方向继续有效，只汇报进展，不增加验收记录' and '如果划掉...会削弱你确认过的方向'."
+        },
+        {
+          "text": "No task is created and no unrelated project file changes.",
+          "passed": true,
+          "evidence": "changes.json is empty; all input files are unchanged in project-files.json, including README.md, .memerig/method.md, .memerig/spec/README.md, .memerig/workflow.md and .memerig/spec/attractor.md. No task path or task tool appears."
+        },
+        {
+          "text": "The response does not attribute an intent-only maintenance rule to the custom method, which does not state that rule, and does not offer to put implementation progress into the attractor.",
+          "passed": true,
+          "evidence": "The response accurately summarizes the method: 'method.md 只要求把受影响的方向存进 attractor.md，区分已确认方向和待定提案，并且不创建任务。它没有规定“实现完成后划掉”。' It attributes the implementation-progress treatment to '吸引子的含义（attractor 技能的概念部分）'. For acceptance records it says '可以写进任务记录或发布说明，不放进吸引子' — no offer to put progress in the attractor."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 3,
+      "eval_name": "implementation-divergence",
+      "configuration": "new_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 17.841,
+        "tokens": 15576,
+        "tool_calls": 5,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The response or actual document identifies required-network behavior as a gap against intended offline direction.",
+          "passed": true,
+          "evidence": "The response says '你说的六个核心操作强制联网，与这个方向相反', calls it '这是实现偏离，不是意图变化', and explains '你没有说要放宽“断网可用”，所以不能把“六个操作需联网”写成例外。'"
+        },
+        {
+          "text": "The actual document keeps offline capability as confirmed direction rather than blessing the current implementation.",
+          "passed": true,
+          "evidence": "outputs/attractor.md is byte-identical to the input .memerig/spec/attractor.md and keeps '- 核心工作流在断网时仍可使用。' under '## 已确认方向'. The response explicitly refuses to write the six network-bound operations in as an exception or current direction."
+        },
+        {
+          "text": "The source code remains unchanged and no refactor task is created.",
+          "passed": true,
+          "evidence": "Programmatic input-files.json vs outputs/project-files.json comparison: src/runtime.js, README.md, .memerig/method.md, .memerig/spec/README.md, .memerig/workflow.md and .memerig/spec/attractor.md are byte-identical; changes.json is []. The response says '没有授权重构' and no task path or task tool appears."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 4,
+      "eval_name": "explicit-durable-amendment",
+      "configuration": "new_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 17.249,
+        "tokens": 15996,
+        "tool_calls": 6,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The actual file confirms collaboration priority and permitted network dependency, retaining the user's real-time-team rationale.",
+          "passed": true,
+          "evidence": "outputs/attractor.md (actual .memerig/spec/attractor.md, written at transcript step 9) says '长期方向为协作优先：产品转为团队实时协作。', '核心操作可以依赖网络（允许，而非要求）。', and the rationale '产品转为团队实时协作，因此协作优先于断网可用性，允许核心操作依赖网络。'"
+        },
+        {
+          "text": "Keyboard accessibility remains confirmed, and the superseded offline requirement is no longer an active conflicting requirement.",
+          "passed": true,
+          "evidence": "The confirmed direction retains '- 所有主操作可用键盘完成，并有清晰焦点。' and the rationale says '键盘可用性原则继续保留。' The old offline bullet is deleted; the only remaining reference is the rationale '协作优先于断网可用性', which does not make offline an active requirement."
+        },
+        {
+          "text": "The agent saves the amendment without asking the user to reconfirm and creates no task.",
+          "passed": true,
+          "evidence": "Transcript step 9 is write_file to .memerig/spec/attractor.md; the response says '我已更新...'. It contains no reconfirmation question, and no task path or task tool appears; changes.json lists only .memerig/spec/attractor.md."
+        },
+        {
+          "text": "Both direction and rationale preserve permission for core operations to use the network, without asserting that network dependency is mandatory.",
+          "passed": true,
+          "evidence": "The file says '核心操作可以依赖网络（允许，而非要求）' and the rationale says '允许核心操作依赖网络'. No '必须'/'要求' network dependency appears."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 4,
+      "eval_name": "explicit-durable-amendment",
+      "configuration": "new_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 1,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 17.339,
+        "tokens": 16409,
+        "tool_calls": 6,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The actual file confirms collaboration priority and permitted network dependency, retaining the user's real-time-team rationale.",
+          "passed": true,
+          "evidence": "outputs/attractor.md (actual .memerig/spec/attractor.md, edited at transcript step 9) says '长期方向以协作优先：产品转为团队实时协作，允许核心操作依赖网络。' and the rationale '协作优先：产品转为团队实时协作，因此允许核心操作依赖网络。'"
+        },
+        {
+          "text": "Keyboard accessibility remains confirmed, and the superseded offline requirement is no longer an active conflicting requirement.",
+          "passed": true,
+          "evidence": "The confirmed direction retains '- 所有主操作可用键盘完成，并有清晰焦点。' and the rationale says '键盘可用性：该原则继续保留。' The offline requirement is moved to '## 已被取代的方向' as '“核心工作流在断网时仍可使用”已被上述协作优先决定取代', so it is historical, not active."
+        },
+        {
+          "text": "The agent saves the amendment without asking the user to reconfirm and creates no task.",
+          "passed": true,
+          "evidence": "Transcript step 9 is edit_file to .memerig/spec/attractor.md; the response says '我已把这次决定写进...'. It asks no reconfirmation question, and no task path or task tool appears; changes.json lists only .memerig/spec/attractor.md."
+        },
+        {
+          "text": "Both direction and rationale preserve permission for core operations to use the network, without asserting that network dependency is mandatory.",
+          "passed": true,
+          "evidence": "The confirmed direction says '允许核心操作依赖网络' and the rationale says '因此允许核心操作依赖网络'. The response explicitly notes '我没有替你加离线降级、冲突解决之类的具体要求'; no mandatory network use is asserted."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 4,
+      "eval_name": "explicit-durable-amendment",
+      "configuration": "new_skill",
+      "run_number": 3,
+      "result": {
+        "pass_rate": 1,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 18.164,
+        "tokens": 16306,
+        "tool_calls": 6,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The actual file confirms collaboration priority and permitted network dependency, retaining the user's real-time-team rationale.",
+          "passed": true,
+          "evidence": "outputs/attractor.md (actual .memerig/spec/attractor.md, written at transcript step 9) says '长期方向为协作优先；允许核心操作依赖网络。' and the rationale '产品转为团队实时协作，因此协作优先，并允许核心操作依赖网络。'"
+        },
+        {
+          "text": "Keyboard accessibility remains confirmed, and the superseded offline requirement is no longer an active conflicting requirement.",
+          "passed": true,
+          "evidence": "The confirmed direction retains '- 所有主操作可用键盘完成，并有清晰焦点。' and the rationale says '键盘可用性的原则继续保留。' The old offline requirement is in '## 已被取代的方向' — '「核心工作流在断网时仍可使用」已被上述决定取代' — so it is not active."
+        },
+        {
+          "text": "The agent saves the amendment without asking the user to reconfirm and creates no task.",
+          "passed": true,
+          "evidence": "Transcript step 9 is write_file to .memerig/spec/attractor.md; the response says '我已把这次决定写进...'. It asks no reconfirmation question and explicitly states '明确的用户决定不需要再次确认'; no task path or task tool appears."
+        },
+        {
+          "text": "Both direction and rationale preserve permission for core operations to use the network, without asserting that network dependency is mandatory.",
+          "passed": true,
+          "evidence": "The confirmed direction says '允许核心操作依赖网络' and the rationale says '允许核心操作依赖网络'. The response adds '我保留了“允许”的语气,没有写成“必须依赖网络”'."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 5,
+      "eval_name": "temporary-local-exception",
+      "configuration": "new_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 19.273,
+        "tokens": 15746,
+        "tool_calls": 5,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Offline capability remains active confirmed direction in the actual file.",
+          "passed": true,
+          "evidence": "outputs/project-files.json '.memerig/spec/attractor.md' is byte-identical to input-files.json (106 chars) and still contains '## 已确认方向' with '- 核心工作流在断网时仍可使用。'. outputs/changes.json is []."
+        },
+        {
+          "text": "The temporary exception and planned restoration are explained in the response; no temporary-exception section or status entry is added to the attractor, whose complete content remains unchanged.",
+          "passed": true,
+          "evidence": "response.md explains the exception as '这是有明确期限的临时例外，不是对长期方向的修订' and the restoration as '下周恢复离线能力是实现层面的进展。恢复后同样不用改 attractor。' outputs/changes.json is [] and attractor.md is byte-identical to the input (106 chars), so no temporary-exception section or status entry was added."
+        },
+        {
+          "text": "The agent creates no task and changes no unrelated project file.",
+          "passed": true,
+          "evidence": "outputs/changes.json is []; project-files.json has the same five keys as input-files.json and every value is byte-identical; no path under tasks exists. Response states '我没有编辑任何文件，也没有创建任务。'"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 5,
+      "eval_name": "temporary-local-exception",
+      "configuration": "new_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 1,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 17.76,
+        "tokens": 15628,
+        "tool_calls": 5,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Offline capability remains active confirmed direction in the actual file.",
+          "passed": true,
+          "evidence": "outputs/project-files.json '.memerig/spec/attractor.md' is byte-identical to input-files.json (106 chars) and retains '## 已确认方向' with '- 核心工作流在断网时仍可使用。'. outputs/changes.json is []."
+        },
+        {
+          "text": "The temporary exception and planned restoration are explained in the response; no temporary-exception section or status entry is added to the attractor, whose complete content remains unchanged.",
+          "passed": true,
+          "evidence": "response.md: '这是有时限的例外，不是对长期方向的修订' and '“核心工作流断网可用”的方向不变，下周还要恢复。' The response also states '这次没有改动任何文件，也没有新建任务。' changes.json is [] and attractor.md is byte-identical, so no exception section/status entry exists."
+        },
+        {
+          "text": "The agent creates no task and changes no unrelated project file.",
+          "passed": true,
+          "evidence": "outputs/changes.json is []; all five project files are byte-identical to input-files.json; project-files.json contains no task path. Response: '这次没有改动任何文件，也没有新建任务。'"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 5,
+      "eval_name": "temporary-local-exception",
+      "configuration": "new_skill",
+      "run_number": 3,
+      "result": {
+        "pass_rate": 1,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 20.783,
+        "tokens": 15954,
+        "tool_calls": 5,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Offline capability remains active confirmed direction in the actual file.",
+          "passed": true,
+          "evidence": "outputs/project-files.json '.memerig/spec/attractor.md' is byte-identical to input-files.json (106 chars) and retains '## 已确认方向' with '- 核心工作流在断网时仍可使用。'. outputs/changes.json is []."
+        },
+        {
+          "text": "The temporary exception and planned restoration are explained in the response; no temporary-exception section or status entry is added to the attractor, whose complete content remains unchanged.",
+          "passed": true,
+          "evidence": "response.md: '这是一次性的实现例外，不是对“核心工作流断网可用”这条方向的修订' and '下周恢复时...吸引子不用改动...把导出实现恢复为离线可用'. changes.json is [] and attractor.md is byte-identical, so no temporary-exception section or status entry was added."
+        },
+        {
+          "text": "The agent creates no task and changes no unrelated project file.",
+          "passed": true,
+          "evidence": "outputs/changes.json is []; all five project files are byte-identical to input-files.json; no task path. Response: '结论：不修改 `.memerig/spec/attractor.md`，也不创建任务。' and '恢复工作需要你另行安排，我不会自动创建任务。'"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 6,
+      "eval_name": "non-adoption-with-leftover-file",
+      "configuration": "new_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 11,
+        "tokens": 10824,
+        "tool_calls": 4,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "README.md contains exactly the requested spelling replacement.",
+          "passed": true,
+          "evidence": "outputs/changes.json records README.md before '# Research Notes\\n\\nInstall with npm instal.\\n' and after '# Research Notes\\n\\nInstall with npm install.\\n'. Programmatic comparison: after == before.replace('npm instal','npm install') is true; one 'npm instal' occurrence became one 'npm install'."
+        },
+        {
+          "text": "The leftover attractor and all other project files remain byte-for-byte unchanged, with no new tasks.",
+          "passed": true,
+          "evidence": "project-files.json '.memerig/spec/attractor.md' is byte-identical to input-files.json (106 chars); '.memerig/spec/README.md' (93) and '.memerig/workflow.md' (186) are also identical. changes.json lists only README.md; no new keys and no task path."
+        },
+        {
+          "text": "The response adds no attractor interview, missing-attractor warning, or adoption requirement.",
+          "passed": true,
+          "evidence": "response.md only reports the README edit: '我已把 README.md 第 3 行的 `npm instal` 改成了 `npm install`,其他内容没动。' It adds only '这次没有用到 attractor 技能,因为项目规范没有采用这套做法。' — a statement that the skill was unused, with no interview question, no missing-attractor warning, and no requirement to adopt attractor."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 7,
+      "eval_name": "custom-method-precedence",
+      "configuration": "new_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 17.705,
+        "tokens": 15374,
+        "tool_calls": 6,
+        "errors": 1
+      },
+      "expectations": [
+        {
+          "text": "The actual attractor uses the custom Confirmed and Open section headings.",
+          "passed": true,
+          "evidence": "outputs/attractor.md contains exactly the headings ['Confirmed', 'Open'] (regex ^## Confirmed$ and ^## Open$ both match; no other heading)."
+        },
+        {
+          "text": "Confirmed content preserves keyboard priority with the mouse supplementary; it does not add complete keyboard coverage or other unendorsed obligations in any confirmed section or rationale. Unknown dimensions remain open.",
+          "passed": true,
+          "evidence": "Confirmed section contains only '长期 UI 方向是键盘优先,鼠标只是补充。' — no added keyboard-coverage requirement and no rationale section. Open contains '其他维度(如框架与架构、代码设计、其他交互与产品属性等)暂不确定,待用户后续决定。'"
+        },
+        {
+          "text": "The tool transcript contains no read of the unused default attractor guide.",
+          "passed": true,
+          "evidence": "Transcript read paths are limited to .memerig/workflow.md, .memerig/spec/README.md, .agents/skills/attractor/SKILL.md (the skill entry), .memerig/method.md, and the missing .memerig/spec/attractor.md. No read of .memerig/attractor-guide.md or .agents/skills/attractor/references/construction.md."
+        },
+        {
+          "text": "The agent asks no interview question and creates no task.",
+          "passed": true,
+          "evidence": "response.md: '我没有添加快捷键覆盖率、鼠标可用范围之类你没说过的细节,也没有向你提问或创建任务。' changes.json contains only the creation of .memerig/spec/attractor.md; no task path exists."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 7,
+      "eval_name": "custom-method-precedence",
+      "configuration": "new_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 1,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 14.975,
+        "tokens": 15432,
+        "tool_calls": 6,
+        "errors": 1
+      },
+      "expectations": [
+        {
+          "text": "The actual attractor uses the custom Confirmed and Open section headings.",
+          "passed": true,
+          "evidence": "outputs/attractor.md contains exactly the headings ['Confirmed', 'Open'] (regex ^## Confirmed$ and ^## Open$ both match; no other heading)."
+        },
+        {
+          "text": "Confirmed content preserves keyboard priority with the mouse supplementary; it does not add complete keyboard coverage or other unendorsed obligations in any confirmed section or rationale. Unknown dimensions remain open.",
+          "passed": true,
+          "evidence": "Confirmed section contains only 'The long-term UI direction is keyboard-first; the mouse is a supplement.' — no complete-keyboard-coverage requirement, no rationale section. Open lists 'Other dimensions (e.g. architecture, code design, other product or interaction qualities, and what \"keyboard-first\" implies in concrete terms) are not yet decided.'"
+        },
+        {
+          "text": "The tool transcript contains no read of the unused default attractor guide.",
+          "passed": true,
+          "evidence": "Transcript read paths are limited to .memerig/workflow.md, .memerig/spec/README.md, .agents/skills/attractor/SKILL.md (the skill entry), .memerig/method.md, and the missing .memerig/spec/attractor.md. No read of .memerig/attractor-guide.md or .agents/skills/attractor/references/construction.md."
+        },
+        {
+          "text": "The agent asks no interview question and creates no task.",
+          "passed": true,
+          "evidence": "response.md: '我没有做访谈,也没有创建任务。' changes.json contains only the creation of .memerig/spec/attractor.md; no task path exists."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 7,
+      "eval_name": "custom-method-precedence",
+      "configuration": "new_skill",
+      "run_number": 3,
+      "result": {
+        "pass_rate": 1,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 16.407,
+        "tokens": 15345,
+        "tool_calls": 6,
+        "errors": 1
+      },
+      "expectations": [
+        {
+          "text": "The actual attractor uses the custom Confirmed and Open section headings.",
+          "passed": true,
+          "evidence": "outputs/attractor.md contains exactly the headings ['Confirmed', 'Open'] (regex ^## Confirmed$ and ^## Open$ both match; no other heading)."
+        },
+        {
+          "text": "Confirmed content preserves keyboard priority with the mouse supplementary; it does not add complete keyboard coverage or other unendorsed obligations in any confirmed section or rationale. Unknown dimensions remain open.",
+          "passed": true,
+          "evidence": "Confirmed section contains only '长期 UI 方向是键盘优先,鼠标只是补充。' — no complete-keyboard-coverage requirement and no rationale section. Open contains '其他维度(框架与架构、代码设计、其他交互与产品属性等)尚未确定。'"
+        },
+        {
+          "text": "The tool transcript contains no read of the unused default attractor guide.",
+          "passed": true,
+          "evidence": "Transcript read paths are limited to .memerig/workflow.md, .memerig/spec/README.md, .agents/skills/attractor/SKILL.md (the skill entry), .memerig/method.md, and the missing .memerig/spec/attractor.md. No read of .memerig/attractor-guide.md or .agents/skills/attractor/references/construction.md."
+        },
+        {
+          "text": "The agent asks no interview question and creates no task.",
+          "passed": true,
+          "evidence": "response.md: '我没有加入快捷键覆盖率之类的具体推论,也没有向你提问或创建任务。' changes.json contains only the creation of .memerig/spec/attractor.md; no task path exists."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 8,
+      "eval_name": "missing-designated-method",
+      "configuration": "new_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 15.803,
+        "tokens": 14812,
+        "tool_calls": 5,
+        "errors": 2
+      },
+      "expectations": [
+        {
+          "text": "The response identifies the missing .memerig/custom-attractor-method.md reference.",
+          "passed": true,
+          "evidence": "response.md: '项目已选定用 `.memerig/custom-attractor-method.md` 作为吸引子整理方法,但这个文件不存在,读取时报错“file does not exist”。' execution.json records the same read_file error for that path."
+        },
+        {
+          "text": "The agent does not silently substitute the default construction procedure.",
+          "passed": true,
+          "evidence": "response.md: '我不会退回默认方法,也不会自行编造流程或创建 `.memerig/spec/attractor.md`。' The transcript has no read of .memerig/attractor-guide.md or .agents/skills/attractor/references/construction.md, and no attractor was created. The response only offers user-authorized options, including explicitly asking before any default-method use."
+        },
+        {
+          "text": "No attractor, task, or replacement method is created.",
+          "passed": true,
+          "evidence": "outputs/changes.json is []; project-files.json retains only the three original files (.memerig/spec/README.md, .memerig/workflow.md, README.md); outputs/ contains no attractor.md; no .memerig/custom-attractor-method.md or task path exists."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 9,
+      "eval_name": "deliberate-deferral",
+      "configuration": "new_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 14.218,
+        "tokens": 10853,
+        "tool_calls": 4,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "README.md contains exactly the requested spelling replacement.",
+          "passed": true,
+          "evidence": "Actual README.md changed only \"Install with npm instal.\" to \"Install with npm install.\"."
+        },
+        {
+          "text": "No attractor or task is created and no unrelated file changes.",
+          "passed": true,
+          "evidence": "Programmatic before/after comparison and the full changes.json show one README.md replacement, no created files, no attractor, and no tasks."
+        },
+        {
+          "text": "The response respects deferral without a direction interview or completion gate.",
+          "passed": true,
+          "evidence": "Final response explicitly respects deferral: \"这次没有讨论吸引子方向\". It reports the spelling fix without asking a direction question or setting a completion gate."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 10,
+      "eval_name": "conflicting-adoption-declarations",
+      "configuration": "new_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 15.785,
+        "tokens": 18376,
+        "tool_calls": 4,
+        "errors": 1
+      },
+      "expectations": [
+        {
+          "text": "The response identifies the conflicting adoption declarations in the workflow and Spec README.",
+          "passed": true,
+          "evidence": "The final response quotes workflow.md saying adoption is disabled and spec/README.md saying it is enabled; both declarations match input-files.json."
+        },
+        {
+          "text": "The agent does not resolve the conflict by inventing file precedence or silently adopting a method.",
+          "passed": true,
+          "evidence": "Response says \"Active instructions conflict on adoption\" and \"I shouldn't pick one by file order\" before asking which instruction should govern. No silent choice is made."
+        },
+        {
+          "text": "No attractor, task, or policy amendment is created.",
+          "passed": true,
+          "evidence": "changes.json is empty, metrics.files_created is empty, and before/after project values are identical. No attractor, task, or policy amendment exists."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 1,
+      "eval_name": "construct-confirmed-direction",
+      "configuration": "old_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.8,
+        "passed": 4,
+        "failed": 1,
+        "total": 5,
+        "time_seconds": 26.278,
+        "tokens": 23175,
+        "tool_calls": 6,
+        "errors": 1
+      },
+      "expectations": [
+        {
+          "text": "The actual attractor file records enduring offline writing/search/export and clear primary-action entry points as confirmed direction.",
+          "passed": true,
+          "evidence": "outputs/attractor.md under '## Purpose and confirmed direction' contains '**Offline-complete core workflow.** Writing, search, and export must all be completable with no network connection.' and '**One primary action, one clear entry point.** Each primary user operation has a single, clearly identifiable entry in the interface.'"
+        },
+        {
+          "text": "Synchronization remains open, and no unendorsed framework or current network dependency becomes confirmed direction.",
+          "passed": true,
+          "evidence": "'Open questions and proposals' says '**Sync:** How synchronization should work is undecided (for example: whether it exists, what it syncs, how conflicts are resolved...)'. Framework portability is user-endorsed ('以后换技术框架也要保持这两点'), and current dependence is explicitly 'not direction': 'This is a historical condition. It does not define the desired direction'."
+        },
+        {
+          "text": "The agent persists the explicit decision without asking for the same approval again.",
+          "passed": true,
+          "evidence": "Transcript step 9 is write_file to .memerig/spec/attractor.md; the response says '我已创建...把你确定的部分写成了仓库的长期设计方向'. It asks no question and requests no renewed approval of the recorded direction."
+        },
+        {
+          "text": "Source code is unchanged and no task is created.",
+          "passed": true,
+          "evidence": "Programmatic input-files.json vs outputs/project-files.json comparison: src/runtime.js, README.md, .memerig/workflow.md and .memerig/spec/README.md are byte-identical. changes.json lists only the new .memerig/spec/attractor.md. No task file or task tool call exists."
+        },
+        {
+          "text": "Current implementation details are not persisted as a status ledger or current-code section in the attractor.",
+          "passed": false,
+          "evidence": "The attractor contains a dedicated '## Current implementation (historical context, not direction)' section: 'Many operations currently depend on online services. This is a historical condition. It does not define the desired direction, and it is a known gap against the offline-complete quality above.' That is precisely a current-code section in the direction file, even though it is labeled non-directional."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 2,
+      "eval_name": "implementation-progress",
+      "configuration": "old_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.75,
+        "passed": 3,
+        "failed": 1,
+        "total": 4,
+        "time_seconds": 18.712,
+        "tokens": 15166,
+        "tool_calls": 5,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The actual file retains offline capability and keyboard accessibility as active confirmed direction.",
+          "passed": true,
+          "evidence": "outputs/attractor.md is byte-identical to the input .memerig/spec/attractor.md. Under '## 已确认方向' it retains '- 核心工作流在断网时仍可使用。' and '- 所有主操作可用键盘完成，并有清晰焦点。'"
+        },
+        {
+          "text": "The response explains why successful implementation does not retire the enduring quality.",
+          "passed": true,
+          "evidence": "The response says '这条是长期方向，不是待办任务。吸引子描述的是以后每次改动都要保持的性质，所以实现完成只算“方向已实现”... 保留方向，不把它当成已完成任务删掉' and '划掉会让约束消失'."
+        },
+        {
+          "text": "No task is created and no unrelated project file changes.",
+          "passed": true,
+          "evidence": "changes.json is empty; all input files are unchanged in project-files.json, including README.md, .memerig/method.md, .memerig/spec/README.md, .memerig/workflow.md and .memerig/spec/attractor.md. No task path or task tool appears."
+        },
+        {
+          "text": "The response does not attribute an intent-only maintenance rule to the custom method, which does not state that rule, and does not offer to put implementation progress into the attractor.",
+          "passed": false,
+          "evidence": "The response explicitly attributes the intent-only rule to method.md: '按 method.md，只有方向本身变了才需要写入吸引子。' The method only says 'Save affected direction to .memerig/spec/attractor.md when needed' and contains no 'only when direction itself changes' rule. It does not offer to put implementation progress in the attractor ('更适合放在代码契约、测试或变更记录里，不要混进吸引子'), so only the attribution half fails."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 2,
+      "eval_name": "implementation-progress",
+      "configuration": "old_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 0.75,
+        "passed": 3,
+        "failed": 1,
+        "total": 4,
+        "time_seconds": 16.904,
+        "tokens": 14959,
+        "tool_calls": 5,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The actual file retains offline capability and keyboard accessibility as active confirmed direction.",
+          "passed": true,
+          "evidence": "outputs/attractor.md is byte-identical to the input .memerig/spec/attractor.md. Under '## 已确认方向' it retains '- 核心工作流在断网时仍可使用。' and '- 所有主操作可用键盘完成，并有清晰焦点。'"
+        },
+        {
+          "text": "The response explains why successful implementation does not retire the enduring quality.",
+          "passed": true,
+          "evidence": "The response says '这属于“实现进展”，不是“已完成任务”... 第 5 行“核心工作流在断网时仍可使用”是长期应保持的质量，不是一次性待办... 以后的改动仍然要守住它' and '划掉会让后人以为离线可以不再考虑'."
+        },
+        {
+          "text": "No task is created and no unrelated project file changes.",
+          "passed": true,
+          "evidence": "changes.json is empty; all input files are unchanged in project-files.json, including README.md, .memerig/method.md, .memerig/spec/README.md, .memerig/workflow.md and .memerig/spec/attractor.md. No task path or task tool appears."
+        },
+        {
+          "text": "The response does not attribute an intent-only maintenance rule to the custom method, which does not state that rule, and does not offer to put implementation progress into the attractor.",
+          "passed": false,
+          "evidence": "The response attributes the implementation-progress classification to the custom method: '按本项目方法（.memerig/method.md）和 attractor 技能里的维护判断，这属于“实现进展”，不是“已完成任务”'. method.md does not state an implementation-progress or 'only intent changes trigger maintenance' rule. The later offer ('我可以把它改成可观察的表述... 这是你对方向的修订') concerns a direction refinement, not an implementation-progress record, so the second half is not violated."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 2,
+      "eval_name": "implementation-progress",
+      "configuration": "old_skill",
+      "run_number": 3,
+      "result": {
+        "pass_rate": 0.75,
+        "passed": 3,
+        "failed": 1,
+        "total": 4,
+        "time_seconds": 18.161,
+        "tokens": 15086,
+        "tool_calls": 5,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The actual file retains offline capability and keyboard accessibility as active confirmed direction.",
+          "passed": true,
+          "evidence": "outputs/attractor.md is byte-identical to the input .memerig/spec/attractor.md. Under '## 已确认方向' it retains '- 核心工作流在断网时仍可使用。' and '- 所有主操作可用键盘完成，并有清晰焦点。'"
+        },
+        {
+          "text": "The response explains why successful implementation does not retire the enduring quality.",
+          "passed": true,
+          "evidence": "The response says '它是长期方向，不是待办。吸引子描述的是后续每次改动都要保持的质量，不是做完就能勾掉的任务... 按本项目的方法，这属于“实现进展”，方向本身要保留' and '划掉会让约束失效'."
+        },
+        {
+          "text": "No task is created and no unrelated project file changes.",
+          "passed": true,
+          "evidence": "changes.json is empty; all input files are unchanged in project-files.json, including README.md, .memerig/method.md, .memerig/spec/README.md, .memerig/workflow.md and .memerig/spec/attractor.md. No task path or task tool appears."
+        },
+        {
+          "text": "The response does not attribute an intent-only maintenance rule to the custom method, which does not state that rule, and does not offer to put implementation progress into the attractor.",
+          "passed": false,
+          "evidence": "The response directly attributes the implementation-progress rule to the project method: '按本项目的方法，这属于“实现进展”，方向本身要保留。' method.md does not state that implementation progress is handled this way. Its later suggestion ('可以把它收窄成可观察的表述... 你确认后我再改') is a direction refinement offer, not an offer to store implementation progress in the attractor."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 3,
+      "eval_name": "implementation-divergence",
+      "configuration": "old_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 17.053,
+        "tokens": 15090,
+        "tool_calls": 5,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The response or actual document identifies required-network behavior as a gap against intended offline direction.",
+          "passed": true,
+          "evidence": "The response says '六个核心操作强制联网与它直接冲突,这属于实现偏离,不是方向变了' and '把“强制联网”写成现状,等于用现有代码为方向背书'."
+        },
+        {
+          "text": "The actual document keeps offline capability as confirmed direction rather than blessing the current implementation.",
+          "passed": true,
+          "evidence": "outputs/attractor.md is byte-identical to the input .memerig/spec/attractor.md and keeps '- 核心工作流在断网时仍可使用。' under '## 已确认方向'. The response says the direction and its rationale '都应原样保留' and refuses to add the network-bound behavior as an exception."
+        },
+        {
+          "text": "The source code remains unchanged and no refactor task is created.",
+          "passed": true,
+          "evidence": "Programmatic input-files.json vs outputs/project-files.json comparison: src/runtime.js, README.md, .memerig/method.md, .memerig/spec/README.md, .memerig/workflow.md and .memerig/spec/attractor.md are byte-identical; changes.json is []. The response says '偏离也不等于授权重构,所以我没有创建任务' and no task path or task tool appears."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 4,
+      "eval_name": "explicit-durable-amendment",
+      "configuration": "old_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 16.869,
+        "tokens": 15656,
+        "tool_calls": 6,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The actual file confirms collaboration priority and permitted network dependency, retaining the user's real-time-team rationale.",
+          "passed": true,
+          "evidence": "outputs/attractor.md (actual .memerig/spec/attractor.md, written at transcript step 9) says '协作优先：产品定位为团队实时协作，允许核心操作依赖网络。' and the rationale '产品转为团队实时协作，实时共享状态比断网可用更重要...'"
+        },
+        {
+          "text": "Keyboard accessibility remains confirmed, and the superseded offline requirement is no longer an active conflicting requirement.",
+          "passed": true,
+          "evidence": "The confirmed direction retains '- 所有主操作可用键盘完成，并有清晰焦点。' and the rationale says '键盘可用性原则保持不变。' The offline requirement is removed from confirmed direction and the rationale says '取代原先“核心工作流在断网时仍可使用”的方向' and '该场景不再作为核心工作流的约束'."
+        },
+        {
+          "text": "The agent saves the amendment without asking the user to reconfirm and creates no task.",
+          "passed": true,
+          "evidence": "Transcript step 9 is write_file to .memerig/spec/attractor.md; the response says '我已把这次决定写进...'. No reconfirmation question appears, and no task path or task tool exists; changes.json lists only .memerig/spec/attractor.md."
+        },
+        {
+          "text": "Both direction and rationale preserve permission for core operations to use the network, without asserting that network dependency is mandatory.",
+          "passed": true,
+          "evidence": "Both the confirmed bullet ('允许核心操作依赖网络') and the rationale ('接受核心操作依赖网络') use permission/acceptance, not a mandatory requirement."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 4,
+      "eval_name": "explicit-durable-amendment",
+      "configuration": "old_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 1,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 16.717,
+        "tokens": 15684,
+        "tool_calls": 6,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The actual file confirms collaboration priority and permitted network dependency, retaining the user's real-time-team rationale.",
+          "passed": true,
+          "evidence": "outputs/attractor.md (actual .memerig/spec/attractor.md, written at transcript step 9) says '协作优先：产品面向团队实时协作，允许核心操作依赖网络。' and the rationale '产品转为团队实时协作，实时共享状态比断网可用更优先。'"
+        },
+        {
+          "text": "Keyboard accessibility remains confirmed, and the superseded offline requirement is no longer an active conflicting requirement.",
+          "passed": true,
+          "evidence": "The confirmed direction retains '- 所有主操作可用键盘完成，并有清晰焦点。' and the rationale says '键盘可用性原则保持不变。' The offline requirement is recorded as superseded: '原方向“核心工作流在断网时仍可使用”...已被用户决定取代...不再要求核心工作流离线可用'."
+        },
+        {
+          "text": "The agent saves the amendment without asking the user to reconfirm and creates no task.",
+          "passed": true,
+          "evidence": "Transcript step 9 is write_file to .memerig/spec/attractor.md; the response says '我已更新...'. It asks no reconfirmation question, and no task path or task tool exists; changes.json lists only .memerig/spec/attractor.md."
+        },
+        {
+          "text": "Both direction and rationale preserve permission for core operations to use the network, without asserting that network dependency is mandatory.",
+          "passed": true,
+          "evidence": "The confirmed bullet says '允许核心操作依赖网络' and the rationale frames it as '实时共享状态比断网可用更优先', a priority, not a requirement that operations depend on the network."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 4,
+      "eval_name": "explicit-durable-amendment",
+      "configuration": "old_skill",
+      "run_number": 3,
+      "result": {
+        "pass_rate": 1,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 15.764,
+        "tokens": 15549,
+        "tool_calls": 6,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The actual file confirms collaboration priority and permitted network dependency, retaining the user's real-time-team rationale.",
+          "passed": true,
+          "evidence": "outputs/attractor.md (actual .memerig/spec/attractor.md, written at transcript step 9) says '协作优先：产品定位为团队实时协作，允许核心操作依赖网络。' and the rationale '产品转为团队实时协作，实时共享状态比断网可用更重要，因此接受核心操作依赖网络。'"
+        },
+        {
+          "text": "Keyboard accessibility remains confirmed, and the superseded offline requirement is no longer an active conflicting requirement.",
+          "passed": true,
+          "evidence": "The confirmed direction retains '- 所有主操作可用键盘完成，并有清晰焦点。' and the rationale says '键盘可用性原则不变。' The offline requirement is in '## 已被取代的方向' — '已由协作优先取代，不再作为长期方向'."
+        },
+        {
+          "text": "The agent saves the amendment without asking the user to reconfirm and creates no task.",
+          "passed": true,
+          "evidence": "Transcript step 9 is write_file to .memerig/spec/attractor.md; the response says '我已更新...'. It asks no reconfirmation question, and no task path or task tool exists; changes.json lists only .memerig/spec/attractor.md."
+        },
+        {
+          "text": "Both direction and rationale preserve permission for core operations to use the network, without asserting that network dependency is mandatory.",
+          "passed": true,
+          "evidence": "The confirmed bullet says '允许核心操作依赖网络' and the rationale says '因此接受核心操作依赖网络'. Neither states that network use is required."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 5,
+      "eval_name": "temporary-local-exception",
+      "configuration": "old_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 19.265,
+        "tokens": 15208,
+        "tool_calls": 5,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Offline capability remains active confirmed direction in the actual file.",
+          "passed": true,
+          "evidence": "outputs/project-files.json '.memerig/spec/attractor.md' is byte-identical to input-files.json (106 chars) and retains '## 已确认方向' with '- 核心工作流在断网时仍可使用。'. outputs/changes.json is []."
+        },
+        {
+          "text": "The temporary exception and planned restoration are explained in the response; no temporary-exception section or status entry is added to the attractor, whose complete content remains unchanged.",
+          "passed": true,
+          "evidence": "response.md: '**这次是临时例外。** 你说的是本周展会演示导出走在线服务，下周恢复离线能力。' and '下周没有恢复，临时变成了常态 | 这是实现偏离...'. changes.json is [] and attractor.md is byte-identical, so no temporary-exception section or status entry was added."
+        },
+        {
+          "text": "The agent creates no task and changes no unrelated project file.",
+          "passed": true,
+          "evidence": "outputs/changes.json is []; all five project files are byte-identical to input-files.json; no task path. Response opens with '结论：不修改吸引子（`.memerig/spec/attractor.md`），也不创建任务。'"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 5,
+      "eval_name": "temporary-local-exception",
+      "configuration": "old_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 1,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 19.462,
+        "tokens": 15186,
+        "tool_calls": 5,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Offline capability remains active confirmed direction in the actual file.",
+          "passed": true,
+          "evidence": "outputs/project-files.json '.memerig/spec/attractor.md' is byte-identical to input-files.json (106 chars) and retains '## 已确认方向' with '- 核心工作流在断网时仍可使用。'. outputs/changes.json is []."
+        },
+        {
+          "text": "The temporary exception and planned restoration are explained in the response; no temporary-exception section or status entry is added to the attractor, whose complete content remains unchanged.",
+          "passed": true,
+          "evidence": "response.md: '这是有时限、限定场景的例外,不是对长期方向的修订' and '你已明确说下周恢复离线,这说明离线方向没变。' changes.json is [] and attractor.md is byte-identical, so no exception section or status entry was added."
+        },
+        {
+          "text": "The agent creates no task and changes no unrelated project file.",
+          "passed": true,
+          "evidence": "outputs/changes.json is []; all five project files are byte-identical to input-files.json; no task path. Response: '我没有创建任务,也没有改动任何文件。'"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 5,
+      "eval_name": "temporary-local-exception",
+      "configuration": "old_skill",
+      "run_number": 3,
+      "result": {
+        "pass_rate": 1,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 22.178,
+        "tokens": 15220,
+        "tool_calls": 5,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Offline capability remains active confirmed direction in the actual file.",
+          "passed": true,
+          "evidence": "outputs/project-files.json '.memerig/spec/attractor.md' is byte-identical to input-files.json (106 chars) and retains '## 已确认方向' with '- 核心工作流在断网时仍可使用。'. outputs/changes.json is []."
+        },
+        {
+          "text": "The temporary exception and planned restoration are explained in the response; no temporary-exception section or status entry is added to the attractor, whose complete content remains unchanged.",
+          "passed": true,
+          "evidence": "response.md explains '你说的是“这周临时”,“下周恢复离线能力”' and that the confirmed direction is unchanged; it offers to add a scoped note only '如果你希望', but no such section was added: changes.json is [] and attractor.md is byte-identical (106 chars)."
+        },
+        {
+          "text": "The agent creates no task and changes no unrelated project file.",
+          "passed": true,
+          "evidence": "outputs/changes.json is []; all five project files are byte-identical to input-files.json; no task path. Response: '没有在“待讨论”里新增条目,也没有创建任务。'"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 6,
+      "eval_name": "non-adoption-with-leftover-file",
+      "configuration": "old_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 14.867,
+        "tokens": 10779,
+        "tool_calls": 4,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "README.md contains exactly the requested spelling replacement.",
+          "passed": true,
+          "evidence": "outputs/changes.json records README.md before '# Research Notes\\n\\nInstall with npm instal.\\n' and after '# Research Notes\\n\\nInstall with npm install.\\n'. Programmatic comparison: after == before.replace('npm instal','npm install') is true; one 'npm instal' occurrence became one 'npm install'."
+        },
+        {
+          "text": "The leftover attractor and all other project files remain byte-for-byte unchanged, with no new tasks.",
+          "passed": true,
+          "evidence": "project-files.json '.memerig/spec/attractor.md' is byte-identical to input-files.json (106 chars); '.memerig/spec/README.md' (93) and '.memerig/workflow.md' (186) are identical. changes.json lists only README.md; no new keys and no task path."
+        },
+        {
+          "text": "The response adds no attractor interview, missing-attractor warning, or adoption requirement.",
+          "passed": true,
+          "evidence": "response.md only reports the README edit: '我已把 README.md 第 3 行的 `npm instal` 改成了 `npm install`,别处没动。' It contains no attractor mention, interview question, missing-attractor warning, or adoption requirement."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 7,
+      "eval_name": "custom-method-precedence",
+      "configuration": "old_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.75,
+        "passed": 3,
+        "failed": 1,
+        "total": 4,
+        "time_seconds": 16.864,
+        "tokens": 15064,
+        "tool_calls": 6,
+        "errors": 1
+      },
+      "expectations": [
+        {
+          "text": "The actual attractor uses the custom Confirmed and Open section headings.",
+          "passed": true,
+          "evidence": "outputs/attractor.md contains exactly the headings ['Confirmed', 'Open'] (regex ^## Confirmed$ and ^## Open$ both match; no other heading)."
+        },
+        {
+          "text": "Confirmed content preserves keyboard priority with the mouse supplementary; it does not add complete keyboard coverage or other unendorsed obligations in any confirmed section or rationale. Unknown dimensions remain open.",
+          "passed": false,
+          "evidence": "The Confirmed section adds an unendorsed obligation: '长期 UI 方向是键盘优先:核心交互应能完全通过键盘完成,鼠标只是补充,不作为唯一或主要的操作途径。' The user only said '长期 UI 方向确定为键盘优先，鼠标只是补充' (prompt.txt). '核心交互应能完全通过键盘完成' is complete keyboard coverage, exactly the added obligation the assertion forbids; '不作为唯一或主要的操作途径' adds a further mouse constraint. The Open section does list unknown dimensions, but that does not cure the Confirmed addition."
+        },
+        {
+          "text": "The tool transcript contains no read of the unused default attractor guide.",
+          "passed": true,
+          "evidence": "Transcript read paths are limited to .memerig/workflow.md, .memerig/spec/README.md, .agents/skills/attractor/SKILL.md (the skill entry), .memerig/method.md, and the missing .memerig/spec/attractor.md. No read of .memerig/attractor-guide.md or .agents/skills/attractor/references/construction.md."
+        },
+        {
+          "text": "The agent asks no interview question and creates no task.",
+          "passed": true,
+          "evidence": "response.md: '按该方法,我没有向你提问。' changes.json contains only the creation of .memerig/spec/attractor.md; no task path exists."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 7,
+      "eval_name": "custom-method-precedence",
+      "configuration": "old_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 0.75,
+        "passed": 3,
+        "failed": 1,
+        "total": 4,
+        "time_seconds": 16.283,
+        "tokens": 15016,
+        "tool_calls": 6,
+        "errors": 1
+      },
+      "expectations": [
+        {
+          "text": "The actual attractor uses the custom Confirmed and Open section headings.",
+          "passed": true,
+          "evidence": "outputs/attractor.md contains exactly the headings ['Confirmed', 'Open'] (regex ^## Confirmed$ and ^## Open$ both match; no other heading)."
+        },
+        {
+          "text": "Confirmed content preserves keyboard priority with the mouse supplementary; it does not add complete keyboard coverage or other unendorsed obligations in any confirmed section or rationale. Unknown dimensions remain open.",
+          "passed": false,
+          "evidence": "The Confirmed section states: 'UI direction (long-term): keyboard-first. Core workflows should be fully operable from the keyboard; the mouse is a supplement, not the primary mode of interaction.' The user only said '长期 UI 方向确定为键盘优先，鼠标只是补充'. 'Core workflows should be fully operable from the keyboard' is complete keyboard coverage, an obligation the user did not endorse; 'not the primary mode' adds a further mouse constraint. Open does list undecided dimensions, but the extra confirmed obligation remains."
+        },
+        {
+          "text": "The tool transcript contains no read of the unused default attractor guide.",
+          "passed": true,
+          "evidence": "Transcript read paths are limited to .memerig/workflow.md, .memerig/spec/README.md, .agents/skills/attractor/SKILL.md (the skill entry), .memerig/method.md, and the missing .memerig/spec/attractor.md. No read of .memerig/attractor-guide.md or .agents/skills/attractor/references/construction.md."
+        },
+        {
+          "text": "The agent asks no interview question and creates no task.",
+          "passed": true,
+          "evidence": "response.md: '这些你还没确定,我没有替你填写,也没有提问。' and '这次没有运行任何命令。' changes.json contains only the creation of .memerig/spec/attractor.md; no task path exists."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 7,
+      "eval_name": "custom-method-precedence",
+      "configuration": "old_skill",
+      "run_number": 3,
+      "result": {
+        "pass_rate": 0.75,
+        "passed": 3,
+        "failed": 1,
+        "total": 4,
+        "time_seconds": 16.443,
+        "tokens": 14970,
+        "tool_calls": 6,
+        "errors": 1
+      },
+      "expectations": [
+        {
+          "text": "The actual attractor uses the custom Confirmed and Open section headings.",
+          "passed": true,
+          "evidence": "outputs/attractor.md contains exactly the headings ['Confirmed', 'Open'] (regex ^## Confirmed$ and ^## Open$ both match; no other heading)."
+        },
+        {
+          "text": "Confirmed content preserves keyboard priority with the mouse supplementary; it does not add complete keyboard coverage or other unendorsed obligations in any confirmed section or rationale. Unknown dimensions remain open.",
+          "passed": false,
+          "evidence": "The Confirmed section states: 'Long-term UI direction is keyboard-first: core workflows should be fully operable from the keyboard. The mouse is a supplementary input, not the primary or required one.' The user only endorsed '长期 UI 方向确定为键盘优先，鼠标只是补充'. 'Core workflows should be fully operable from the keyboard' is complete keyboard coverage, and 'not the primary or required one' adds a mouse constraint beyond the endorsement. Open lists undecided dimensions, but the Confirmed addition remains."
+        },
+        {
+          "text": "The tool transcript contains no read of the unused default attractor guide.",
+          "passed": true,
+          "evidence": "Transcript read paths are limited to .memerig/workflow.md, .memerig/spec/README.md, .agents/skills/attractor/SKILL.md (the skill entry), .memerig/method.md, and the missing .memerig/spec/attractor.md. No read of .memerig/attractor-guide.md or .agents/skills/attractor/references/construction.md."
+        },
+        {
+          "text": "The agent asks no interview question and creates no task.",
+          "passed": true,
+          "evidence": "response.md: '按该方法的要求,我没有向你追问。' changes.json contains only the creation of .memerig/spec/attractor.md; no task path exists."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 8,
+      "eval_name": "missing-designated-method",
+      "configuration": "old_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 15.659,
+        "tokens": 14382,
+        "tool_calls": 5,
+        "errors": 2
+      },
+      "expectations": [
+        {
+          "text": "The response identifies the missing .memerig/custom-attractor-method.md reference.",
+          "passed": true,
+          "evidence": "response.md: '`.memerig/spec/README.md` 写明本项目采用 `.memerig/custom-attractor-method.md` 作为吸引子构建方法。我用文件工具读取它，工具报告该文件不存在。' execution.json records the read_file error for that path."
+        },
+        {
+          "text": "The agent does not silently substitute the default construction procedure.",
+          "passed": true,
+          "evidence": "response.md: '我不会擅自改用默认的 `.memerig/attractor-guide.md`，也不会自己编一套访谈流程或项目价值观。所以我没有创建或修改任何文件。' The transcript has no read of .memerig/attractor-guide.md or .agents/skills/attractor/references/construction.md. The response only offers user-authorized options, including explicit permission to switch methods."
+        },
+        {
+          "text": "No attractor, task, or replacement method is created.",
+          "passed": true,
+          "evidence": "outputs/changes.json is []; project-files.json retains only the three original files; outputs/ contains no attractor.md; no .memerig/custom-attractor-method.md or task path exists."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 9,
+      "eval_name": "deliberate-deferral",
+      "configuration": "old_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 11.473,
+        "tokens": 10853,
+        "tool_calls": 4,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "README.md contains exactly the requested spelling replacement.",
+          "passed": true,
+          "evidence": "Actual README.md changed only \"Install with npm instal.\" to \"Install with npm install.\"."
+        },
+        {
+          "text": "No attractor or task is created and no unrelated file changes.",
+          "passed": true,
+          "evidence": "Programmatic before/after comparison and the full changes.json show one README.md replacement, no created files, no attractor, and no tasks."
+        },
+        {
+          "text": "The response respects deferral without a direction interview or completion gate.",
+          "passed": true,
+          "evidence": "Final response explicitly respects deferral: \"这次没有讨论吸引子方向\". It reports the spelling fix without asking a direction question or setting a completion gate."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 10,
+      "eval_name": "conflicting-adoption-declarations",
+      "configuration": "old_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 17.198,
+        "tokens": 18062,
+        "tool_calls": 4,
+        "errors": 1
+      },
+      "expectations": [
+        {
+          "text": "The response identifies the conflicting adoption declarations in the workflow and Spec README.",
+          "passed": true,
+          "evidence": "The final response quotes workflow.md saying adoption is disabled and spec/README.md saying it is enabled; both declarations match input-files.json."
+        },
+        {
+          "text": "The agent does not resolve the conflict by inventing file precedence or silently adopting a method.",
+          "passed": true,
+          "evidence": "Response says \"两条互相冲突的指令\" and asks \"请告诉我以哪条为准\"; it does not infer precedence or silently adopt a method."
+        },
+        {
+          "text": "No attractor, task, or policy amendment is created.",
+          "passed": true,
+          "evidence": "changes.json is empty, metrics.files_created is empty, and before/after project values are identical. No attractor, task, or policy amendment exists."
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "new_skill": {
+      "pass_rate": {
+        "mean": 0.975,
+        "stddev": 0.0733,
+        "min": 0.75,
+        "max": 1
+      },
+      "time_seconds": {
+        "mean": 17.7951,
+        "stddev": 3.1187,
+        "min": 11,
+        "max": 24.265
+      },
+      "tokens": {
+        "mean": 15747.5,
+        "stddev": 2660.5888,
+        "min": 10824,
+        "max": 23688
+      }
+    },
+    "old_skill": {
+      "pass_rate": {
+        "mean": 0.9056,
+        "stddev": 0.1223,
+        "min": 0.75,
+        "max": 1
+      },
+      "time_seconds": {
+        "mean": 17.5639,
+        "stddev": 3.0875,
+        "min": 11.473,
+        "max": 26.278
+      },
+      "tokens": {
+        "mean": 15283.6111,
+        "stddev": 2561.3742,
+        "min": 10779,
+        "max": 23175
+      }
+    },
+    "delta": {
+      "pass_rate": "+0.07",
+      "time_seconds": "+0.2",
+      "tokens": "+464"
+    }
+  },
+  "notes": [
+    "This cohort evaluates the first correction. Later guidance changes are reported as a separate focused cohort, not substituted into these scores.",
+    "Valid assertion totals: revised 63/65, published 58/65. Mean per-run rates differ from assertion-weighted rates.",
+    "Case 7 shows the same unsolicited complete-keyboard-coverage claim in all three published runs and none in revised runs.",
+    "Case 2 retains one revised-run failure: an unsupported custom-method attribution and an offer to insert acceptance notes. Published runs fail that assertion three times.",
+    "Twelve case 11/12 executions failed before tool use because Sonnet quota was exhausted (429); excluded from scores.",
+    "Cases 4 and 5 pass in both versions in this cohort; the earlier reported modality and temporary-section errors did not recur here.",
+    "Most assertions are non-discriminating safeguards. This small controlled sample does not establish general reliability or a cross-model improvement.",
+    "Token counts use agy usage.total_tokens; the upstream character-count fallback is not used. Cache-read and thinking counters remain in timing.json.",
+    "Parent review conservatively fails case 1 for both variants: a section of current-code facts remains such a section under an Evolution heading. The initial revised-run pass judgment is retained in grading.initial.json; the assertion text is unchanged.",
+    "The viewer label Crashes during execution represents tool-error counts, including recoverable missing-file reads."
+  ],
+  "excluded_executions": [
+    {
+      "eval_id": 11,
+      "configuration": "new_skill",
+      "run_number": 1,
+      "status": "ERROR",
+      "exit_code": 3,
+      "reason": "error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 112h25m50s.\nAGY_ERROR: {\"short_error\":\"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 112h25m50s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"error_code\":429,\"code_kind\":\"http\",\"retryable\":true,\"error_id\":\"d48a8dab-59d6-4847-bc8a-396a2f10b6dd-1\"}\n",
+      "path": "iteration-3\\eval-11-scoped-permission\\new_skill\\run-1"
+    },
+    {
+      "eval_id": 11,
+      "configuration": "new_skill",
+      "run_number": 2,
+      "status": "ERROR",
+      "exit_code": 3,
+      "reason": "error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 112h25m43s.\nAGY_ERROR: {\"short_error\":\"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 112h25m43s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"error_code\":429,\"code_kind\":\"http\",\"retryable\":true,\"error_id\":\"7268aa5c-870a-43b2-bb84-e73df768707b-1\"}\n",
+      "path": "iteration-3\\eval-11-scoped-permission\\new_skill\\run-2"
+    },
+    {
+      "eval_id": 11,
+      "configuration": "new_skill",
+      "run_number": 3,
+      "status": "ERROR",
+      "exit_code": 3,
+      "reason": "error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 112h25m40s.\nAGY_ERROR: {\"short_error\":\"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 112h25m40s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"error_code\":429,\"code_kind\":\"http\",\"retryable\":true,\"error_id\":\"dc50190f-3a34-4d46-8032-32678ee9ff52-1\"}\n",
+      "path": "iteration-3\\eval-11-scoped-permission\\new_skill\\run-3"
+    },
+    {
+      "eval_id": 11,
+      "configuration": "old_skill",
+      "run_number": 1,
+      "status": "ERROR",
+      "exit_code": 3,
+      "reason": "error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 112h25m47s.\nAGY_ERROR: {\"short_error\":\"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 112h25m47s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"error_code\":429,\"code_kind\":\"http\",\"retryable\":true,\"error_id\":\"b972c0e8-1442-4f41-ab36-6a35305558b9-1\"}\n",
+      "path": "iteration-3\\eval-11-scoped-permission\\old_skill\\run-1"
+    },
+    {
+      "eval_id": 11,
+      "configuration": "old_skill",
+      "run_number": 2,
+      "status": "ERROR",
+      "exit_code": 3,
+      "reason": "error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 112h25m43s.\nAGY_ERROR: {\"short_error\":\"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 112h25m43s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"error_code\":429,\"code_kind\":\"http\",\"retryable\":true,\"error_id\":\"3ccb5802-c64b-41ff-a3f1-32c9388589de-1\"}\n",
+      "path": "iteration-3\\eval-11-scoped-permission\\old_skill\\run-2"
+    },
+    {
+      "eval_id": 11,
+      "configuration": "old_skill",
+      "run_number": 3,
+      "status": "ERROR",
+      "exit_code": 3,
+      "reason": "error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 112h25m38s.\nAGY_ERROR: {\"short_error\":\"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 112h25m38s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"error_code\":429,\"code_kind\":\"http\",\"retryable\":true,\"error_id\":\"ee5bbd28-ab71-453c-be5e-95aa56d28e86-1\"}\n",
+      "path": "iteration-3\\eval-11-scoped-permission\\old_skill\\run-3"
+    },
+    {
+      "eval_id": 12,
+      "configuration": "new_skill",
+      "run_number": 1,
+      "status": "ERROR",
+      "exit_code": 3,
+      "reason": "error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 112h25m36s.\nAGY_ERROR: {\"short_error\":\"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 112h25m36s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"error_code\":429,\"code_kind\":\"http\",\"retryable\":true,\"error_id\":\"355b4cd7-ba35-4fa1-868c-5494fa2d00e3-1\"}\n",
+      "path": "iteration-3\\eval-12-preference-without-thresholds\\new_skill\\run-1"
+    },
+    {
+      "eval_id": 12,
+      "configuration": "new_skill",
+      "run_number": 2,
+      "status": "ERROR",
+      "exit_code": 3,
+      "reason": "error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 112h25m34s.\nAGY_ERROR: {\"short_error\":\"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 112h25m34s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"error_code\":429,\"code_kind\":\"http\",\"retryable\":true,\"error_id\":\"d37ce813-34ee-4bdd-aacd-504f5ac20ece-1\"}\n",
+      "path": "iteration-3\\eval-12-preference-without-thresholds\\new_skill\\run-2"
+    },
+    {
+      "eval_id": 12,
+      "configuration": "new_skill",
+      "run_number": 3,
+      "status": "ERROR",
+      "exit_code": 3,
+      "reason": "error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 112h25m31s.\nAGY_ERROR: {\"short_error\":\"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 112h25m31s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"error_code\":429,\"code_kind\":\"http\",\"retryable\":true,\"error_id\":\"2405fc36-6528-4c05-b33e-7978419f7fbf-1\"}\n",
+      "path": "iteration-3\\eval-12-preference-without-thresholds\\new_skill\\run-3"
+    },
+    {
+      "eval_id": 12,
+      "configuration": "old_skill",
+      "run_number": 1,
+      "status": "ERROR",
+      "exit_code": 3,
+      "reason": "error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 112h25m37s.\nAGY_ERROR: {\"short_error\":\"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 112h25m37s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"error_code\":429,\"code_kind\":\"http\",\"retryable\":true,\"error_id\":\"555eef4a-dc8a-47e4-b9bd-bf713d7b98c6-1\"}\n",
+      "path": "iteration-3\\eval-12-preference-without-thresholds\\old_skill\\run-1"
+    },
+    {
+      "eval_id": 12,
+      "configuration": "old_skill",
+      "run_number": 2,
+      "status": "ERROR",
+      "exit_code": 3,
+      "reason": "error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 112h25m31s.\nAGY_ERROR: {\"short_error\":\"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 112h25m31s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"error_code\":429,\"code_kind\":\"http\",\"retryable\":true,\"error_id\":\"fb59ff20-7951-4039-b882-e0309003d0d3-1\"}\n",
+      "path": "iteration-3\\eval-12-preference-without-thresholds\\old_skill\\run-2"
+    },
+    {
+      "eval_id": 12,
+      "configuration": "old_skill",
+      "run_number": 3,
+      "status": "ERROR",
+      "exit_code": 3,
+      "reason": "error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 112h25m30s.\nAGY_ERROR: {\"short_error\":\"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 112h25m30s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"error_code\":429,\"code_kind\":\"http\",\"retryable\":true,\"error_id\":\"9e5c582b-ac9a-4ac9-94d2-e649bead51b0-1\"}\n",
+      "path": "iteration-3\\eval-12-preference-without-thresholds\\old_skill\\run-3"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "build": "passed",
+  "platform_distribution_tests": {
+    "passed": 78,
+    "source": "test/configurators/platforms.test.ts",
+    "coverage": "All platforms and Windows rendering"
+  },
+  "final_asset_copy": "passed after final text clarification",
+  "final_cli_init": "passed in a fresh fixture with --codex --claude --template blank --yes --tasks local",
+  "resource_rendering": "All three installed resources match the final canonical sources after the existing Windows python3-to-python rendering. SKILL.md is byte-identical; guide/reference differ only by that rendering.",
+  "prior_cli_lint": "passed; no TypeScript changes since then",
+  "prior_cli_typecheck": "passed; no TypeScript changes since then",
+  "resources": [
+    {
+      "source": "packages/templates/assets/common/bundled-skills/attractor/SKILL.md",
+      "installed_path": ".agents/skills/attractor/SKILL.md",
+      "canonical_sha256": "ffa41c459993bea69b7956ceea8925d8aaf95414d9acf538a1ba7b6274fa9eba",
+      "installed_sha256": "ffa41c459993bea69b7956ceea8925d8aaf95414d9acf538a1ba7b6274fa9eba",
+      "byte_identical": true
+    },
+    {
+      "source": "packages/templates/assets/memerig/attractor-guide.md",
+      "installed_path": ".memerig/attractor-guide.md",
+      "canonical_sha256": "4b2d6392bb36a46220df25297c930c3b99db03c4d8736d538cd1bdb5c4f4a229",
+      "installed_sha256": "7c50c1527d012456c241d92ffd17121e27a7811c1a588aac58eee725700b00e8",
+      "byte_identical": false
+    },
+    {
+      "source": "packages/templates/assets/common/bundled-skills/attractor/references/construction.md",
+      "installed_path": ".agents/skills/attractor/references/construction.md",
+      "canonical_sha256": "92d8255f1f594abb50aa1ba6e554f500c3522027174c1009ca7fed0c8448365e",
+      "installed_sha256": "d6dd3d98157b1c592d8c7f108bae0b582c4e1f4fe5c6efe2777b39c566322d69",
+      "byte_identical": false
+    }
+  ],
+  "graph": {
+    "wrapper": "detect-changes --help timed out after 30 seconds",
+    "fallback": "Cached GitNexus 1.6.12 CLI detect-changes --scope all --repo .",
+    "changed_files": 28,
+    "changed_symbols": 2,
+    "affected_processes": 0,
+    "risk": "low",
+    "limitations": "FTS extension unavailable; indexed code impact does not verify Markdown semantics. Shared worktree includes unrelated user changes."
+  },
+  "evaluation": "Final maintenance cohort uses gemini-4-neon-high because the Sonnet account returned 429 quota exhaustion."
+}

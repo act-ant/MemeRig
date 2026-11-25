@@ -108,3 +108,43 @@ and conversational evaluation are complete. Detailed results and limitations are
 recorded in `research/current-surfaces.md`; raw model responses are in
 `research/conversation-results.json`. The temporary runtime harness was removed.
 
+
+## Post-release correction — 2026-11-25
+
+The user authorized continuing skill optimization, fixing the observed evaluation
+issues, and verifying again. Reuse this task and its published 0.7.5 evidence.
+
+- Preserve the scope, modality, quantifiers, and rationale of explicit intent in
+  confirmed text, examples, and explanations. Keep unendorsed operational details
+  open without requiring repeat approval of the original statement.
+- Attribute project-method instructions only to content actually present in that
+  method; distinguish shared concept guidance and the assistant's own judgment.
+- Keep implementation progress, gaps, and temporary exceptions out of durable
+  direction unless explicitly requested; use the response or existing authorized
+  task records, without creating a task to hold them.
+- Correct the canonical skill, standalone default guide, and illustrative
+  reference together. Preserve custom methods, non-adoption, and deferral.
+- Tighten behavioral assertions before rerunning. Compare the published bundle
+  with the corrected generated bundle under the same executor configuration,
+  repeat affected cases, and include unrelated examples for generalization.
+- Retain actual transcripts and file snapshots; exclude incomplete executions
+  from behavioral claims. Verify the generated review and packaged asset route,
+  then record results and commit only this task's changes.
+
+### Observed correction validation
+
+The correction is committed as `0930776280`. Build, CLI lint/typecheck, 78 platform
+distribution tests, fresh generated-bundle initialization, and final resource
+rendering checks passed. GitNexus reported low change risk and zero affected
+processes; its FTS and Markdown-semantic limits remain documented.
+
+Actual-tool comparisons are kept separate by revision and executor: the first
+Sonnet correction passed 63/65 assertions versus published 58/65, the two Gemini
+transfer cases passed 18/18 for both, and the final Gemini maintenance cohort
+passed 26/26 versus published 22/26. Twelve Sonnet executions stopped on quota
+exhaustion and are excluded, with their evidence retained. The first correction's
+failures and the final graders' unscored wording observations are not suppressed.
+
+See `research/attractor-refinement/report.md`, the three standalone review pages,
+and the raw evidence archive for exact scope, fingerprints, transcripts, grading,
+and limitations. No new npm release is part of this correction.

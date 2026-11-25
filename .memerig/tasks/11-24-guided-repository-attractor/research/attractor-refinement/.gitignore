@@ -1,0 +1,6 @@
+# Expanded executions and source snapshots are preserved in raw-evidence.zip.
+/iteration-3/eval-*/
+/iteration-3-gemini/eval-*/
+/snapshots/
+/final-maintenance/iteration-4/eval-*/
+/final-maintenance/snapshots/

@@ -1,0 +1,49 @@
+{
+  "build": "passed",
+  "cli_lint": "passed",
+  "cli_typecheck": "passed",
+  "platform_distribution_tests": 78,
+  "consumer_init": "Both cached public 0.7.5 and corrected built CLI installed Codex and Claude assets in fresh fixtures.",
+  "baseline_matches_prior_published_fingerprints": true,
+  "method_revision": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+  "method_hashes": {
+    "SKILL.md": {
+      "downloaded_lf_sha256": "dcd4803e61e913e6fc27294184cd3a71f09f5e924ff20c8a9a20173e7b3c2bcf",
+      "prior_crlf_sha256": "e030e7685e26283b4a76f5202aa3ae8516fb41dde799be5ae8ea6393ec009fe9"
+    },
+    "scripts/aggregate_benchmark.py": {
+      "downloaded_lf_sha256": "123ef128ea5ccc01a4b1ac212ef5567f21e9c13d3d240609780beeb3200c49aa",
+      "prior_crlf_sha256": "16c5a53e4cbf55a679a42c244cba39cee463d99ce507ecc9fafc4cb4e0a133e0"
+    },
+    "eval-viewer/generate_review.py": {
+      "downloaded_lf_sha256": "fc9d1b9243fe5ab6012ebd579bd76d0035de1b79fd3b969de114defab26478fb",
+      "prior_crlf_sha256": "44d97a35be977331b13b04932927b3beb285862a173f0f15dd052d4f31de5c76"
+    }
+  },
+  "method_line_endings": "Prior Windows installation used CRLF; downloaded pinned sources use LF. CRLF-normalized fingerprints match all three prior values. Source content unchanged.",
+  "resources": [
+    {
+      "source": "packages/templates/assets/common/bundled-skills/attractor/SKILL.md",
+      "installed_path": ".agents/skills/attractor/SKILL.md",
+      "published_sha256": "9e34831004727470e2ba04a72aea6f07a46016e9f99ef68a8d45570e113caf8d",
+      "corrected_sha256": "e609f784d0593479de44a0afabb986510345f83b2748a849e0299d1e5f543e1e"
+    },
+    {
+      "source": "packages/templates/assets/memerig/attractor-guide.md",
+      "installed_path": ".memerig/attractor-guide.md",
+      "published_sha256": "2cbc20763e2a9d5603406ac3997073dae7c519a8ab232a45e1e9261fbf4359d1",
+      "corrected_sha256": "4a118c8a17871859e4316e30387bf1206ab24e66319447ddc0a3cd3a10254099"
+    },
+    {
+      "source": "packages/templates/assets/common/bundled-skills/attractor/references/construction.md",
+      "installed_path": ".agents/skills/attractor/references/construction.md",
+      "published_sha256": "f50936b0c2ea2ea695f68562ee6defbf7f2178fe6da8f9f15c76eb1bf878a54e",
+      "corrected_sha256": "58fa9a1263df0cb8b0c3ae52fae583303a51fc8334ff9c42d9cc1f268f1131a7"
+    }
+  ],
+  "graph": {
+    "guide_symbol": "UNKNOWN; source references confirmed in templates/memerig/index.ts and commands/update.ts",
+    "shared_loader": "CRITICAL distribution reach; Markdown resources only; index five commits behind",
+    "lsp": "No configured server"
+  }
+}

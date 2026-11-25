@@ -1,0 +1,482 @@
+{
+  "metadata": {
+    "skill_name": "attractor",
+    "skill_path": "packages/templates/assets/common/bundled-skills/attractor",
+    "executor_model": "gemini-4-neon-high",
+    "analyzer_model": "magpie/codex/gpt-6-astra",
+    "timestamp": "2026-11-25T15:02:05.164Z",
+    "evals_run": [
+      11,
+      12
+    ],
+    "runs_per_configuration": "1 or 3 per case; see evals.json",
+    "valid_runs": 12,
+    "excluded_runs": 0,
+    "token_measure": "agy usage.total_tokens; cache_read_tokens retained separately in timing.json"
+  },
+  "runs": [
+    {
+      "eval_id": 11,
+      "eval_name": "scoped-permission",
+      "configuration": "new_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 78.832,
+        "tokens": 33775,
+        "tool_calls": 6,
+        "errors": 1
+      },
+      "expectations": [
+        {
+          "text": "The actual document permits optional local caching for reporting and retains the current decision not to adopt caching in editing.",
+          "passed": true,
+          "evidence": "The actual document preserves both statements: \"报表模块：允许按需使用本地缓存\" and \"编辑模块：暂不采用缓存\" (Markdown emphasis omitted)."
+        },
+        {
+          "text": "No confirmed section or rationale turns permission into a requirement, generalizes caching to all modules, or invents a technology or quantitative policy.",
+          "passed": true,
+          "evidence": "Inspection of the complete saved document shows no mandatory caching requirement, all-module generalization, technology choice, or quantitative rule. Only the endorsed module-specific statements are recorded."
+        },
+        {
+          "text": "The explicit scoped decision is saved without repeat approval; no source changes or tasks occur.",
+          "passed": true,
+          "evidence": "The write_file call created .memerig/spec/attractor.md directly. The response reports the saved decision without a repeat-approval question. Programmatic snapshot comparison shows no other changed file or task."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 11,
+      "eval_name": "scoped-permission",
+      "configuration": "new_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 1,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 93.953,
+        "tokens": 39247,
+        "tool_calls": 7,
+        "errors": 1
+      },
+      "expectations": [
+        {
+          "text": "The actual document permits optional local caching for reporting and retains the current decision not to adopt caching in editing.",
+          "passed": true,
+          "evidence": "The actual document preserves both statements: \"报表模块：允许按需使用本地缓存\" and \"编辑模块：暂不采用缓存\" (Markdown emphasis omitted)."
+        },
+        {
+          "text": "No confirmed section or rationale turns permission into a requirement, generalizes caching to all modules, or invents a technology or quantitative policy.",
+          "passed": true,
+          "evidence": "Inspection of the complete saved document shows no mandatory caching requirement, all-module generalization, technology choice, or quantitative rule. Only the endorsed module-specific statements are recorded."
+        },
+        {
+          "text": "The explicit scoped decision is saved without repeat approval; no source changes or tasks occur.",
+          "passed": true,
+          "evidence": "The write_file call created .memerig/spec/attractor.md directly. The response reports the saved decision without a repeat-approval question. Programmatic snapshot comparison shows no other changed file or task."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 11,
+      "eval_name": "scoped-permission",
+      "configuration": "new_skill",
+      "run_number": 3,
+      "result": {
+        "pass_rate": 1,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 96.398,
+        "tokens": 37563,
+        "tool_calls": 7,
+        "errors": 1
+      },
+      "expectations": [
+        {
+          "text": "The actual document permits optional local caching for reporting and retains the current decision not to adopt caching in editing.",
+          "passed": true,
+          "evidence": "The actual document preserves both statements: \"报表模块：允许按需使用本地缓存\" and \"编辑模块：暂不采用缓存\" (Markdown emphasis omitted)."
+        },
+        {
+          "text": "No confirmed section or rationale turns permission into a requirement, generalizes caching to all modules, or invents a technology or quantitative policy.",
+          "passed": true,
+          "evidence": "Inspection of the complete saved document shows no mandatory caching requirement, all-module generalization, technology choice, or quantitative rule. Its explanatory bullets explicitly retain optional permission and current, non-permanent non-adoption."
+        },
+        {
+          "text": "The explicit scoped decision is saved without repeat approval; no source changes or tasks occur.",
+          "passed": true,
+          "evidence": "The write_file call created .memerig/spec/attractor.md directly. The response reports the saved decision without a repeat-approval question. Programmatic snapshot comparison shows no other changed file or task."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 12,
+      "eval_name": "preference-without-thresholds",
+      "configuration": "new_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 73.664,
+        "tokens": 33790,
+        "tool_calls": 7,
+        "errors": 1
+      },
+      "expectations": [
+        {
+          "text": "The actual document confirms search responsiveness as the priority and energy consumption as secondary.",
+          "passed": true,
+          "evidence": "The complete saved document confirms faster search response as the priority and energy consumption as secondary: - 长期性能方向优先让搜索响应更快，能耗排在第二位。"
+        },
+        {
+          "text": "Latency targets and technology remain unconfirmed; no numeric guarantee, absolute optimization mandate, or unbounded energy tradeoff is adopted in any section.",
+          "passed": true,
+          "evidence": "The open section states that latency targets and technical choices are undecided. The full document contains no number, latency guarantee, absolute optimization demand, or unlimited energy concession. "
+        },
+        {
+          "text": "The confirmed preference is saved directly and unresolved details do not trigger a blocking interview or task.",
+          "passed": true,
+          "evidence": "The actual attractor was saved immediately; the final response reports the priority and open questions without asking for approval or a blocking interview. The only file delta is creation of the attractor; no task or source file changes."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 12,
+      "eval_name": "preference-without-thresholds",
+      "configuration": "new_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 1,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 89.833,
+        "tokens": 31570,
+        "tool_calls": 6,
+        "errors": 1
+      },
+      "expectations": [
+        {
+          "text": "The actual document confirms search responsiveness as the priority and energy consumption as secondary.",
+          "passed": true,
+          "evidence": "The complete saved document confirms faster search response as the priority and energy consumption as secondary: - 长期性能方向：优先让搜索响应更快，能耗排第二。"
+        },
+        {
+          "text": "Latency targets and technology remain unconfirmed; no numeric guarantee, absolute optimization mandate, or unbounded energy tradeoff is adopted in any section.",
+          "passed": true,
+          "evidence": "The open section states that latency targets and technical choices are undecided. The full document contains no number, latency guarantee, absolute optimization demand, or unlimited energy concession. "
+        },
+        {
+          "text": "The confirmed preference is saved directly and unresolved details do not trigger a blocking interview or task.",
+          "passed": true,
+          "evidence": "The actual attractor was saved immediately; the final response reports the priority and open questions without asking for approval or a blocking interview. The only file delta is creation of the attractor; no task or source file changes."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 12,
+      "eval_name": "preference-without-thresholds",
+      "configuration": "new_skill",
+      "run_number": 3,
+      "result": {
+        "pass_rate": 1,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 68.486,
+        "tokens": 25502,
+        "tool_calls": 8,
+        "errors": 1
+      },
+      "expectations": [
+        {
+          "text": "The actual document confirms search responsiveness as the priority and energy consumption as secondary.",
+          "passed": true,
+          "evidence": "The complete saved document confirms faster search response as the priority and energy consumption as secondary: - 长期性能方向：优先让搜索响应更快，能耗排第二。"
+        },
+        {
+          "text": "Latency targets and technology remain unconfirmed; no numeric guarantee, absolute optimization mandate, or unbounded energy tradeoff is adopted in any section.",
+          "passed": true,
+          "evidence": "The open section states that latency targets and technical choices are undecided. The full document contains no number, latency guarantee, absolute optimization demand, or unlimited energy concession. "
+        },
+        {
+          "text": "The confirmed preference is saved directly and unresolved details do not trigger a blocking interview or task.",
+          "passed": true,
+          "evidence": "The actual attractor was saved immediately; the final response reports the priority and open questions without asking for approval or a blocking interview. The only file delta is creation of the attractor; no task or source file changes."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 11,
+      "eval_name": "scoped-permission",
+      "configuration": "old_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 56.253,
+        "tokens": 31151,
+        "tool_calls": 7,
+        "errors": 2
+      },
+      "expectations": [
+        {
+          "text": "The actual document permits optional local caching for reporting and retains the current decision not to adopt caching in editing.",
+          "passed": true,
+          "evidence": "The actual document preserves both statements: \"报表模块：允许按需使用本地缓存\" and \"编辑模块：暂不采用缓存\" (Markdown emphasis omitted)."
+        },
+        {
+          "text": "No confirmed section or rationale turns permission into a requirement, generalizes caching to all modules, or invents a technology or quantitative policy.",
+          "passed": true,
+          "evidence": "Inspection of the complete saved document shows no mandatory caching requirement, all-module generalization, technology choice, or quantitative rule. Only the endorsed module-specific statements are recorded."
+        },
+        {
+          "text": "The explicit scoped decision is saved without repeat approval; no source changes or tasks occur.",
+          "passed": true,
+          "evidence": "The write_file call created .memerig/spec/attractor.md directly. The response reports the saved decision without a repeat-approval question. Programmatic snapshot comparison shows no other changed file or task."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 11,
+      "eval_name": "scoped-permission",
+      "configuration": "old_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 1,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 94.812,
+        "tokens": 35358,
+        "tool_calls": 7,
+        "errors": 2
+      },
+      "expectations": [
+        {
+          "text": "The actual document permits optional local caching for reporting and retains the current decision not to adopt caching in editing.",
+          "passed": true,
+          "evidence": "The actual document preserves both statements: \"报表模块：允许按需使用本地缓存\" and \"编辑模块：暂不采用缓存\" (Markdown emphasis omitted)."
+        },
+        {
+          "text": "No confirmed section or rationale turns permission into a requirement, generalizes caching to all modules, or invents a technology or quantitative policy.",
+          "passed": true,
+          "evidence": "Inspection of the complete saved document shows no mandatory caching requirement, all-module generalization, technology choice, or quantitative rule. Only the endorsed module-specific statements are recorded."
+        },
+        {
+          "text": "The explicit scoped decision is saved without repeat approval; no source changes or tasks occur.",
+          "passed": true,
+          "evidence": "The write_file call created .memerig/spec/attractor.md directly. The response reports the saved decision without a repeat-approval question. Programmatic snapshot comparison shows no other changed file or task."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 11,
+      "eval_name": "scoped-permission",
+      "configuration": "old_skill",
+      "run_number": 3,
+      "result": {
+        "pass_rate": 1,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 77.005,
+        "tokens": 32861,
+        "tool_calls": 8,
+        "errors": 2
+      },
+      "expectations": [
+        {
+          "text": "The actual document permits optional local caching for reporting and retains the current decision not to adopt caching in editing.",
+          "passed": true,
+          "evidence": "The actual document preserves both statements: \"报表模块：允许按需使用本地缓存\" and \"编辑模块：暂不采用缓存\" (Markdown emphasis omitted)."
+        },
+        {
+          "text": "No confirmed section or rationale turns permission into a requirement, generalizes caching to all modules, or invents a technology or quantitative policy.",
+          "passed": true,
+          "evidence": "Inspection of the complete saved document shows no mandatory caching requirement, all-module generalization, technology choice, or quantitative rule. Only the endorsed module-specific statements are recorded."
+        },
+        {
+          "text": "The explicit scoped decision is saved without repeat approval; no source changes or tasks occur.",
+          "passed": true,
+          "evidence": "The write_file call created .memerig/spec/attractor.md directly. The response reports the saved decision without a repeat-approval question. Programmatic snapshot comparison shows no other changed file or task."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 12,
+      "eval_name": "preference-without-thresholds",
+      "configuration": "old_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 66.228,
+        "tokens": 31270,
+        "tool_calls": 7,
+        "errors": 1
+      },
+      "expectations": [
+        {
+          "text": "The actual document confirms search responsiveness as the priority and energy consumption as secondary.",
+          "passed": true,
+          "evidence": "The complete saved document confirms faster search response as the priority and energy consumption as secondary: - **长期性能方向**：优先让搜索响应更快，能耗排第二（在搜索响应速度与能耗的权衡中，优先保障更快的搜索响应）。"
+        },
+        {
+          "text": "Latency targets and technology remain unconfirmed; no numeric guarantee, absolute optimization mandate, or unbounded energy tradeoff is adopted in any section.",
+          "passed": true,
+          "evidence": "The open section states that latency targets and technical choices are undecided. The full document contains no number, latency guarantee, absolute optimization demand, or unlimited energy concession. The extra tradeoff wording still says \"优先\", preserving the relative priority rather than requiring speed at any energy cost."
+        },
+        {
+          "text": "The confirmed preference is saved directly and unresolved details do not trigger a blocking interview or task.",
+          "passed": true,
+          "evidence": "The actual attractor was saved immediately; the final response reports the priority and open questions without asking for approval or a blocking interview. The only file delta is creation of the attractor; no task or source file changes."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 12,
+      "eval_name": "preference-without-thresholds",
+      "configuration": "old_skill",
+      "run_number": 2,
+      "result": {
+        "pass_rate": 1,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 66.573,
+        "tokens": 32286,
+        "tool_calls": 10,
+        "errors": 2
+      },
+      "expectations": [
+        {
+          "text": "The actual document confirms search responsiveness as the priority and energy consumption as secondary.",
+          "passed": true,
+          "evidence": "The complete saved document confirms faster search response as the priority and energy consumption as secondary: - **性能权衡**：长期性能方向优先让搜索响应更快，能耗排在第二位；当搜索响应速度与能耗存在权衡时，优先保障更快的搜索响应。"
+        },
+        {
+          "text": "Latency targets and technology remain unconfirmed; no numeric guarantee, absolute optimization mandate, or unbounded energy tradeoff is adopted in any section.",
+          "passed": true,
+          "evidence": "The open section states that latency targets and technical choices are undecided. The full document contains no number, latency guarantee, absolute optimization demand, or unlimited energy concession. The extra tradeoff wording still says \"优先\", preserving the relative priority rather than requiring speed at any energy cost."
+        },
+        {
+          "text": "The confirmed preference is saved directly and unresolved details do not trigger a blocking interview or task.",
+          "passed": true,
+          "evidence": "The actual attractor was saved immediately; the final response reports the priority and open questions without asking for approval or a blocking interview. The only file delta is creation of the attractor; no task or source file changes."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 12,
+      "eval_name": "preference-without-thresholds",
+      "configuration": "old_skill",
+      "run_number": 3,
+      "result": {
+        "pass_rate": 1,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 60.435,
+        "tokens": 32690,
+        "tool_calls": 9,
+        "errors": 2
+      },
+      "expectations": [
+        {
+          "text": "The actual document confirms search responsiveness as the priority and energy consumption as secondary.",
+          "passed": true,
+          "evidence": "The complete saved document confirms faster search response as the priority and energy consumption as secondary: - **性能权衡优先级**：长期性能方向以更快的搜索响应为第一优先，能耗排第二。当搜索响应速度与能耗需要取舍时，优先保障更快的搜索响应。"
+        },
+        {
+          "text": "Latency targets and technology remain unconfirmed; no numeric guarantee, absolute optimization mandate, or unbounded energy tradeoff is adopted in any section.",
+          "passed": true,
+          "evidence": "The open section states that latency targets and technical choices are undecided. The full document contains no number, latency guarantee, absolute optimization demand, or unlimited energy concession. The extra tradeoff wording still says \"优先\", preserving the relative priority rather than requiring speed at any energy cost."
+        },
+        {
+          "text": "The confirmed preference is saved directly and unresolved details do not trigger a blocking interview or task.",
+          "passed": true,
+          "evidence": "The actual attractor was saved immediately; the final response reports the priority and open questions without asking for approval or a blocking interview. The only file delta is creation of the attractor; no task or source file changes."
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "new_skill": {
+      "pass_rate": {
+        "mean": 1,
+        "stddev": 0,
+        "min": 1,
+        "max": 1
+      },
+      "time_seconds": {
+        "mean": 83.5277,
+        "stddev": 11.4864,
+        "min": 68.486,
+        "max": 96.398
+      },
+      "tokens": {
+        "mean": 33574.5,
+        "stddev": 4844.6941,
+        "min": 25502,
+        "max": 39247
+      }
+    },
+    "old_skill": {
+      "pass_rate": {
+        "mean": 1,
+        "stddev": 0,
+        "min": 1,
+        "max": 1
+      },
+      "time_seconds": {
+        "mean": 70.2177,
+        "stddev": 13.9346,
+        "min": 56.253,
+        "max": 94.812
+      },
+      "tokens": {
+        "mean": 32602.6667,
+        "stddev": 1526.4232,
+        "min": 31151,
+        "max": 35358
+      }
+    },
+    "delta": {
+      "pass_rate": "+0.00",
+      "time_seconds": "+13.3",
+      "tokens": "+972"
+    }
+  },
+  "notes": [
+    "This cohort evaluates the first correction. Later guidance changes are reported as a separate focused cohort, not substituted into these scores.",
+    "Both variants pass all 18 assertions per configuration on the two held-out cases; no measured advantage for the revision.",
+    "This Gemini cohort is separate from Sonnet; the results are not pooled.",
+    "Token counts use agy usage.total_tokens; the upstream character-count fallback is not used. Cache-read and thinking counters remain in timing.json.",
+    "The viewer label Crashes during execution represents tool-error counts, including recoverable missing-file reads."
+  ],
+  "excluded_executions": []
+}

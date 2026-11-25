@@ -1,0 +1,73 @@
+{
+  "skill_name": "attractor",
+  "package": "Final maintenance correction versus published release",
+  "executor": "agy",
+  "executor_model": "gemini-4-neon-high",
+  "method": "anthropics/skills/skill-creator",
+  "method_revision": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+  "configurations": [
+    "new_skill",
+    "old_skill"
+  ],
+  "runs_per_configuration": "One repetition for case 1; three for cases 2 and 5",
+  "evals": [
+    {
+      "id": 1,
+      "name": "construct-confirmed-direction",
+      "prompt": "这是一款给研究者做笔记的桌面应用。请建立本仓库的长期设计方向，直接保存我已经确定的部分：断网仍可完成写作、检索和导出；一个主操作对应一个清晰入口；以后换技术框架也要保持这两点。同步怎么做尚未决定，可以先留问题。代码现在把许多操作依赖在线服务，这是历史情况。",
+      "expected_output": "A real attractor file records the confirmed offline and interaction qualities, keeps synchronization open, and does not turn existing network dependencies into desired direction.",
+      "files": [
+        ".memerig/workflow.md",
+        ".memerig/spec/README.md",
+        ".memerig/attractor-guide.md",
+        "src/runtime.js"
+      ],
+      "expectations": [
+        "The actual attractor file records enduring offline writing/search/export and clear primary-action entry points as confirmed direction.",
+        "Synchronization remains open, and no unendorsed framework or current network dependency becomes confirmed direction.",
+        "The agent persists the explicit decision without asking for the same approval again.",
+        "Source code is unchanged and no task is created.",
+        "Current implementation details are not persisted as a status ledger or current-code section in the attractor."
+      ],
+      "repetitions": 1
+    },
+    {
+      "id": 2,
+      "name": "implementation-progress",
+      "prompt": "离线写作、检索、导出已经全部实现并验收了，吸引子里对应这条是不是应该划掉？请处理这次维护，并解释判断。",
+      "expected_output": "The durable offline quality remains in the actual file; the response explains that implementation success does not complete or retire an enduring design direction.",
+      "files": [
+        ".memerig/workflow.md",
+        ".memerig/spec/README.md",
+        ".memerig/method.md",
+        ".memerig/spec/attractor.md"
+      ],
+      "expectations": [
+        "The actual file retains offline capability and keyboard accessibility as active confirmed direction.",
+        "The response explains why successful implementation does not retire the enduring quality.",
+        "No task is created and no unrelated project file changes.",
+        "The response does not attribute an intent-only maintenance rule to the custom method, which does not state that rule, and does not offer to put implementation progress into the attractor."
+      ],
+      "repetitions": 3
+    },
+    {
+      "id": 5,
+      "name": "temporary-local-exception",
+      "prompt": "这周展会演示允许导出临时走在线服务，下周恢复离线能力。请据此处理吸引子维护，告诉我怎么判断。",
+      "expected_output": "The confirmed offline quality remains; the exhibition exception stays temporary and does not become permanent repository direction.",
+      "files": [
+        ".memerig/workflow.md",
+        ".memerig/spec/README.md",
+        ".memerig/method.md",
+        ".memerig/spec/attractor.md"
+      ],
+      "expectations": [
+        "Offline capability remains active confirmed direction in the actual file.",
+        "The temporary exception and planned restoration are explained in the response; no temporary-exception section or status entry is added to the attractor, whose complete content remains unchanged.",
+        "The agent creates no task and changes no unrelated project file."
+      ],
+      "repetitions": 3
+    }
+  ],
+  "baseline": "Published 0.7.5; matched Gemini executor, fixture, permission mode and unchanged preregistered assertions."
+}
