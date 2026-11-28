@@ -20,3 +20,11 @@ Before publication, fix a failed gate and repeat only the affected check. After 
 - `npm pack --dry-run --json` contains default Rules and the `0.7.3` manifest, not optional catalog documents.
 - Built CLI fresh init installs both Rule files and receipts, leaves Spec README-only, and its update dry-run reports already up to date. The temporary repository was removed.
 - The default npm registry is a private mirror and timed out on version history. Official-registry continuity inspection found the historical staging package; its tarball was read without executing scripts and verified against the registry SHA1 before adding the missing record.
+
+## Release execution
+
+- Selective commit `a6bda2668a` passed the full pre-commit test gates; unrelated staged and unstaged work remains local.
+- Pushed the selected commit and annotated `v0.7.3` tag atomically to `act-ant/MemeRig`.
+- Explicitly dispatched `publish.yml` against `v0.7.3`: https://github.com/act-ant/MemeRig/actions/runs/45339134691. The publish job succeeded in 7m5s, including public npm verification.
+- Independently read `https://registry.npmjs.org/memerig/latest` and `https://registry.npmjs.org/memerig-core/latest`: both resolve to `0.7.3`; the published CLI declares exact `memerig-core: "0.7.3"`.
+- GitHub reported a non-blocking Node.js 20 action-runtime deprecation warning. No publishing credentials or workflow behavior were changed.

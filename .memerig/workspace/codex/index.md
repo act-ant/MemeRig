@@ -8,8 +8,8 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 3
-- **Last Active**: 2026-11-22
+- **Total Sessions**: 8
+- **Last Active**: 2026-11-25
 <!-- @@@/auto:current-status -->
 
 ---
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~76 | Active |
+| `journal-1.md` | ~249 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,11 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 8 | 2026-11-25 | Refine attractor intent preservation and verify actual tool behavior | `0930776280e4986f504835ccb41fff361bb54d96` | `main` |
+| 7 | 2026-11-25 | Publish 0.7.5 and evaluate attractor with agy | `e9a775a6314dabadcfe91e2d897502bb1d8105f4`, `211e55d118de104648141f3baa341d2a48100121` | `main` |
+| 6 | 2026-11-24 | Guided repository attractor construction | `4f4912e283adec0d29d51aee6e7bf474ccbc761e` | `main` |
+| 5 | 2026-11-24 | Adopt default Rules and publish 0.7.3 | `a6bda2668a` | `main` |
+| 4 | 2026-11-24 | Declarative default and optional Rules | `86eae6fed5` | `main` |
 | 3 | 2026-11-22 | Restore interactive init guidance | `3c42a0d5` | `main` |
 | 2 | 2026-11-22 | npm trusted publishing for 0.7.0 | `1c6153b041` | `main` |
 | 1 | 2026-11-22 | Package built-in templates | `9416d4f52b` | `main` |

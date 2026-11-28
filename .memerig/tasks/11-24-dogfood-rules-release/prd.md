@@ -16,11 +16,11 @@
 ## Acceptance Criteria
 
 - [x] Local default Rules match the canonical templates; repository entrypoints and this task's manifests reference their actual bodies.
-- [ ] Existing unrelated changes remain outside the selective commit and publication artifact.
+- [x] Existing unrelated changes remain outside the selective commit and publication artifact.
 - [x] Release manifest, synchronized package versions, and packed CLI dependency satisfy the release preflight checks.
 - [x] Built-package Rules are exercised through fresh init and no-op update smoke checks.
-- [ ] The `v0.7.3` tag is pushed to the intended repository and the publish workflow succeeds.
-- [ ] Public npm exposes both packages at `0.7.3` with `latest` and the CLI pins core to `0.7.3`.
+- [x] The `v0.7.3` tag is pushed to the intended repository and the publish workflow succeeds.
+- [x] Public npm exposes both packages at `0.7.3` with `latest` and the CLI pins core to `0.7.3`.
 
 ## Constraints and evidence
 
