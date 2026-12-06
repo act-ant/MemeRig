@@ -69,16 +69,16 @@ Stable worker handles:
 ## Phase Index
 
 ```
-Phase 1: Plan    -> classify, get task-creation consent, then write planning artifacts
+Phase 1: Plan    -> triage, then create planning artifacts for substantive work
 Phase 2: Execute -> implement/check through memerig channel workers
 Phase 3: Finish  -> verify, update spec, commit, and wrap up
 ```
 
 ### Request Triage
 
-- Simple conversation or small task: ask only whether this turn should create a MemeRig task. If the user says no, skip MemeRig for this session.
-- Complex task: ask whether you may create a MemeRig task and enter planning. If the user says no, do not do broad inline implementation.
-- User approval to create a task is not approval to start implementation. Implementation waits until artifacts are reviewed and `task.py start` has run.
+- Handle questions, read-only checks, determinate local edits, and explicit requests to skip MemeRig directly without creating a task.
+- For clear substantive work, create a planning task and draft the PRD without asking for separate permission. Derive its metadata from the request and repository.
+- If the scope remains ambiguous after checking the context, ask one focused question about the intended outcome or scope.
 
 ### Planning Artifacts
 
@@ -94,9 +94,11 @@ Lightweight tasks may be PRD-only. Complex tasks must have `prd.md`, `design.md`
 Use a parent task when one request contains several independently verifiable deliverables. Child tasks own deliverables that can be planned, implemented, checked, and completed independently. Parent/child structure is not a dependency system; dependencies must be written in the child `prd.md` / `implement.md`.
 
 [workflow-state:no_task]
-No active task. First classify the current turn and ask for task-creation consent before creating any MemeRig task.
-Simple conversation / small task: ask only whether this turn should create a MemeRig task. If the user says no, skip MemeRig for this session.
-Complex task: ask the user if you can create a MemeRig task and enter the planning phase. If the user says no, explain, clarify scope, or suggest a smaller split.
+No active task. Classify the request using its wording and the conversation.
+Handle questions, read-only checks, determinate local edits, and explicit requests to skip MemeRig directly without creating a task.
+For clear substantive work, create a planning task and draft the PRD without asking for separate permission. Derive its metadata from the request and repository.
+If the scope remains ambiguous after checking the context, ask one focused question about the intended outcome or scope.
+Use Phase 1.4 to decide when the user has authorized implementation.
 [/workflow-state:no_task]
 
 ### Phase 1: Plan
@@ -109,17 +111,17 @@ Complex task: ask the user if you can create a MemeRig task and enter the planni
 - 1.5 Completion criteria
 
 [workflow-state:planning]
-Load `brainstorm`; stay in planning.
-Lightweight: `prd.md` can be enough. Complex: finish `prd.md`, `design.md`, and `implement.md`; ask for review before `task.py start`.
+Use `brainstorm` to finish planning, then apply the activation criteria in 1.4.
+Lightweight: `prd.md` can be enough. Start when the request or prior context authorizes implementation. Complex: finish `prd.md`, `design.md`, and `implement.md` and obtain approval of the plan before `task.py start`.
 Multi-deliverable scope: consider a parent task plus independently verifiable child tasks; dependencies must be written in child artifacts, not implied by tree position.
 Channel-worker mode: curate `implement.jsonl` and `check.jsonl` as spec/research manifests before start.
 [/workflow-state:planning]
 
 [workflow-state:planning-inline]
-Load `brainstorm`; stay in planning.
-Lightweight: `prd.md` can be enough. Complex: finish `prd.md`, `design.md`, and `implement.md`; ask for review before `task.py start`.
+Use `brainstorm` to finish planning, then apply the activation criteria in 1.4.
+Lightweight: `prd.md` can be enough. Start when the request or prior context authorizes implementation. Complex: finish `prd.md`, `design.md`, and `implement.md` and obtain approval of the plan before `task.py start`.
 Multi-deliverable scope: consider a parent task plus independently verifiable child tasks; dependencies must be written in child artifacts, not implied by tree position.
-Inline mode: skip jsonl curation; Phase 2 reads artifacts/specs via `before-dev`.
+For inline implementation, read task context and project guidance in step 2.1.
 [/workflow-state:planning-inline]
 
 ### Phase 2: Execute
@@ -137,9 +139,9 @@ Worker context order: jsonl entries -> `prd.md` -> `design.md if present` -> `im
 [/workflow-state:in_progress]
 
 [workflow-state:in_progress-inline]
-Flow: `before-dev` -> edit -> channel-driven `check` worker -> validation -> `update-spec` -> commit (Phase 3.4) -> `/memerig:finish-work`.
+Flow: load context (2.1) -> edit -> channel-driven `check` worker or inline review (2.2) -> `update-spec` -> commit (Phase 3.4) -> `/memerig:finish-work`.
 Inline implementation is allowed only when the user asked for it or the change is too small to justify a worker. After editing, prefer `memerig channel spawn --agent check` for independent review.
-Read context before editing: `prd.md` -> `design.md if present` -> `implement.md if present`, plus relevant spec/research loaded by skills.
+Read context before editing: `prd.md` -> `design.md if present` -> `implement.md if present`, plus relevant rules, specs, and research.
 [/workflow-state:in_progress-inline]
 
 ### Phase 3: Finish
@@ -173,15 +175,15 @@ Code committed. Run `/memerig:finish-work`; if dirty, return to Phase 3.4 first.
 - Planning or unclear requirements -> `brainstorm`.
 - `in_progress` implementation -> `memerig channel spawn --agent implement`.
 - `in_progress` quality check -> `memerig channel spawn --agent check`.
-- Repeated debugging -> `break-loop`; spec updates -> `update-spec`.
+- Debug retrospective and spec updates -> `update-spec` (3.2 and 3.3).
 
 [/Claude Code, Cursor, OpenCode, codex-sub-agent, Kiro, Gemini, Qoder, CodeBuddy, Copilot, Droid, Pi]
 
 [codex-inline, Kilo, Antigravity, Devin]
 
 - Planning or unclear requirements -> `brainstorm`.
-- Before editing -> `before-dev`; after editing -> prefer a channel-driven `check` worker.
-- Repeated debugging -> `break-loop`; spec updates -> `update-spec`.
+- Before editing -> read project guidance in 2.1. After editing -> prefer a channel-driven `check` worker.
+- Debug retrospective and spec updates -> `update-spec` (3.2 and 3.3).
 
 [/codex-inline, Kilo, Antigravity, Devin]
 
@@ -189,17 +191,17 @@ Code committed. Run `/memerig:finish-work`; if dirty, return to Phase 3.4 first.
 
 ## Phase 1: Plan
 
-Goal: clarify requirements, get task-creation consent, and produce planning artifacts that must be reviewed before implementation.
+Goal: capture requirements and produce the planning artifacts before starting substantive development.
 
 #### 1.0 Create task `[required · once]`
 
-Create the task directory only after task-creation consent:
+For clear substantive work, infer a concise title, a readable slug, and the applicable package from the request and repository. Create the planning task and update its `prd.md`. `--description` defaults to the title when omitted.
 
 ```bash
 python3 ./.memerig/scripts/task.py create "<task title>" --slug <name>
 ```
 
-Run only `create` here. Do not also run `start`. `start` switches status to `in_progress`, which moves the breadcrumb into execution.
+Evaluate whether to run `start` in step 1.4 after preparing the planning artifacts.
 
 #### 1.1 Requirement exploration `[required · repeatable]`
 
@@ -219,7 +221,7 @@ When research is needed, write results to `{TASK_DIR}/research/`. Research files
 
 #### 1.3 Configure context `[required · once]`
 
-Curate worker context manifests:
+Review the baseline context seeded by `task.py create` in `implement.jsonl` and `check.jsonl`. Add relevant spec bodies, adopted rule bodies, and research needed for this task.
 
 - `implement.jsonl` — specs and research needed by the implementation worker.
 - `check.jsonl` — quality specs, test specs, and research needed by the check worker.
@@ -228,7 +230,7 @@ Do not put code files in jsonl. Workers read code during execution.
 
 #### 1.4 Activate task `[required · once]`
 
-After artifact review, start the task:
+Review the task artifacts and the user’s intent. Start a clear lightweight task when the request or prior context authorizes implementation. For complex work, obtain the user’s approval of the current plan. Keep exploratory requests and unresolved decisions in planning.
 
 ```bash
 python3 ./.memerig/scripts/task.py start <task-dir>
@@ -239,7 +241,7 @@ python3 ./.memerig/scripts/task.py start <task-dir>
 | Condition | Required |
 | --- | :---: |
 | `prd.md` exists | yes |
-| user confirms task should enter implementation | yes |
+| User intent authorizes implementation under step 1.4 | yes |
 | `task.py start` has run | yes |
 | `design.md` exists for complex tasks | yes |
 | `implement.md` exists for complex tasks | yes |
@@ -284,7 +286,7 @@ Native sub-agent fallback is allowed only when the user explicitly asks for it o
 
 [codex-inline, Kilo, Antigravity, Devin]
 
-1. Load `before-dev`.
+1. Read `.memerig/rules/index.md` and each applicable rule body. Use `get_context.py --mode packages` to find the affected layers, then read their spec indexes and relevant guideline bodies.
 2. Read `prd.md`, then `design.md` if present, then `implement.md` if present.
 3. Read relevant research.
 4. Small changes may be implemented inline; larger changes should still use a channel worker.
@@ -331,7 +333,7 @@ Check workers should directly fix clear issues. The main session reads raw event
 
 [codex-inline, Kilo, Antigravity, Devin]
 
-Load `check` or use a channel-driven check worker. If issues are found, fix and re-check until green.
+Prefer a channel-driven check worker. For inline review, check the changes against the task artifacts, applicable rules and specs. Run the relevant tests, lint, and type checks. Fix any issues and recheck.
 
 [/codex-inline, Kilo, Antigravity, Devin]
 
@@ -349,7 +351,7 @@ Goal: verify quality, capture lessons, and commit the work.
 
 #### 3.2 Debug retrospective `[on demand]`
 
-If the same class of issue recurred, load `break-loop` and record root cause plus prevention.
+If this task involved repeated debugging, use the retrospective in `update-spec` to record the root cause, why earlier fixes failed, and how to prevent recurrence.
 
 #### 3.3 Spec update `[required · once]`
 

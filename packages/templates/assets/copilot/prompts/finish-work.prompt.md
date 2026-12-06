@@ -82,11 +82,11 @@ Development Flow (workflow.md Phase 3):
   (3.1 was folded into 2.2 + 3.4 — see workflow.md "Phase 3: Finish" note)
 
 Debug Flow:
-  Hit bug -> Fix -> /break-loop -> Knowledge capture
+  Fix recurring issue -> Phase 3.2 retrospective -> update-spec
 ```
 
 - `/finish-work` — complete the current task and record the journal (this prompt)
-- `/break-loop` — deep analysis after debugging
+- `update-spec` captures reusable findings from debugging.
 
 ---
 

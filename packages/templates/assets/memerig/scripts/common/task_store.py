@@ -47,12 +47,15 @@ from .io import describe_json_read_failure, read_json_checked, write_json
 from .log import Colors, colored
 from .paths import (
     DIR_ARCHIVE,
+    DIR_RULES,
+    DIR_SPEC,
     DIR_TASKS,
     DIR_WORKFLOW,
     FILE_TASK_JSON,
     generate_task_date_prefix,
     get_developer,
     get_repo_root,
+    get_spec_dir,
     get_tasks_dir,
 )
 from .safe_commit import (
@@ -284,6 +287,89 @@ def _has_subagent_platform(repo_root: Path) -> bool:
     return False
 
 
+_BASELINE_RULE_FILES: tuple[tuple[str, str], ...] = (
+    ("index.md", "Adopted rule index"),
+    ("core.md", "Baseline engineering rules"),
+)
+
+
+def _baseline_context_entries(
+    repo_root: Path,
+    package: str | None,
+) -> list[dict[str, str]]:
+    """Return JSONL entries for baseline guidance already present on disk.
+
+    ``task.py create`` seeds both dispatch manifests with these entries so a
+    fresh task carries usable sub-agent context before anyone curates it. Only
+    existing files are listed: an older project without ``rules/``, or a spec
+    tree with no layer index, is not an error — the manifests stay empty for
+    the caller to curate.
+    """
+    entries: list[dict[str, str]] = []
+    rules_dir = repo_root / DIR_WORKFLOW / DIR_RULES
+    for filename, reason in _BASELINE_RULE_FILES:
+        rule_file = rules_dir / filename
+        if rule_file.is_file():
+            entries.append(
+                {
+                    "file": f"{DIR_WORKFLOW}/{DIR_RULES}/{filename}",
+                    "reason": reason,
+                }
+            )
+
+    # get_spec_dir() is the same package/single-repo resolution used by the
+    # rest of the runtime: spec/<package> in a monorepo, spec in a single
+    # repository. Layer indexes are the documented spec entry points; shared
+    # guides have their own routing and are not a package layer.
+    spec_root = repo_root / DIR_WORKFLOW / DIR_SPEC
+    # A package name is project configuration, not trusted path input. Refuse
+    # a name that does not resolve inside the spec root so baseline discovery
+    # can never scan unrelated repository directories. In a monorepo, layer
+    # indexes need a selected package; without one the spec root only contains
+    # package directories, not applicable layer indexes.
+    monorepo = is_monorepo(repo_root)
+    if monorepo and (
+        package is None or not validate_package(package, repo_root)
+    ):
+        return entries
+    spec_dir = get_spec_dir(package, repo_root)
+    try:
+        spec_root_resolved = spec_root.resolve()
+        spec_dir.resolve().relative_to(spec_root_resolved)
+    except (OSError, RuntimeError, ValueError):
+        return entries
+    if not spec_dir.is_dir():
+        return entries
+    try:
+        layer_dirs = sorted(spec_dir.iterdir(), key=lambda path: path.name)
+    except OSError:
+        return entries
+    for layer_dir in layer_dirs:
+        if not layer_dir.is_dir() or layer_dir.name == "guides":
+            continue
+        index_file = layer_dir / "index.md"
+        if not index_file.is_file():
+            continue
+        try:
+            index_file.resolve().relative_to(spec_root_resolved)
+        except (OSError, RuntimeError, ValueError):
+            continue
+        entries.append(
+            {
+                "file": index_file.relative_to(repo_root).as_posix(),
+                "reason": "Applicable spec index",
+            }
+        )
+    return entries
+
+
+def _render_context_entries(entries: list[dict[str, str]]) -> str:
+    """Serialize baseline entries in the one-object-per-line manifest format."""
+    return "".join(
+        json.dumps(entry, ensure_ascii=False) + "\n" for entry in entries
+    )
+
+
 def _parse_meta_pairs(pairs: list[str] | None) -> dict[str, str] | None:
     """Parse repeatable ``--meta key=value`` pairs into a dict.
 
@@ -348,8 +434,11 @@ def cmd_create(args: argparse.Namespace) -> int:
     # Title and description are checked first, before ensure_tasks_dir and any
     # other write, so a rejected create leaves the tree untouched. Both are
     # required non-empty by pre-archive validation; catching that here costs
-    # one retyped command instead of blocking a PR hours later.
-    if not strip_blank(args.title):
+    # one retyped command instead of blocking a PR hours later. An omitted
+    # description defaults to the normalized title; an explicitly blank one is
+    # still a caller mistake and is refused.
+    normalized_title = strip_blank(args.title)
+    if not normalized_title:
         print(colored("Error: title is required", Colors.RED), file=sys.stderr)
         print(
             'Pass a non-empty <title> (whitespace only does not count): a task '
@@ -358,15 +447,22 @@ def cmd_create(args: argparse.Namespace) -> int:
         )
         return 1
 
-    description = strip_blank(getattr(args, "description", None))
-    if not description:
-        print(colored("Error: --description is required", Colors.RED), file=sys.stderr)
-        print(
-            'Pass --description "<what this task delivers>" (whitespace only does '
-            "not count): a task with an empty description is refused at archive.",
-            file=sys.stderr,
-        )
-        return 1
+    raw_description = getattr(args, "description", None)
+    if raw_description is None:
+        description = normalized_title
+    else:
+        description = strip_blank(raw_description)
+        if not description:
+            print(
+                colored("Error: --description must not be empty", Colors.RED),
+                file=sys.stderr,
+            )
+            print(
+                'Omit --description to default it to the title, or pass a non-empty '
+                "value: a task with an empty description is refused at archive.",
+                file=sys.stderr,
+            )
+            return 1
 
     # Validate --meta (CLI source: fail-fast, before any directory is created)
     meta = _parse_meta_pairs(getattr(args, "meta", None))
@@ -389,6 +485,16 @@ def cmd_create(args: argparse.Namespace) -> int:
     else:
         # Inferred: default_package → None (no task.json yet for create)
         package = resolve_package(repo_root=repo_root)
+
+    # Baseline context discovery is read-only and optional. Resolve it before
+    # ensure_tasks_dir and any other write so a discovery failure cannot leave
+    # a half-created task behind; the helper treats an unusable spec tree as
+    # "no entries" rather than failing the create.
+    seed_manifests = _has_subagent_platform(repo_root)
+    seed_entries: list[dict[str, str]] = []
+    if seed_manifests:
+        seed_entries = _baseline_context_entries(repo_root, package)
+    seed_content = _render_context_entries(seed_entries)
 
     # Default assignee to the current developer when one is configured. An
     # ordinary Python checkout may have no developer identity and no session;
@@ -603,19 +709,23 @@ def cmd_create(args: argparse.Namespace) -> int:
             encoding="utf-8",
         )
 
-    # Create empty implement.jsonl / check.jsonl for sub-agent-capable
-    # platforms. They stay empty until the agent curates real entries during
-    # planning — a placeholder row would read as unresolved scaffolding to
-    # `task.py validate` and to PR preflight, so the curation instructions go
-    # to the console below instead of into the files. Agent-less platforms
-    # (Kilo / Antigravity / Devin) skip this — they load specs via the
-    # before-dev skill instead of JSONL.
+    # Seed implement.jsonl / check.jsonl for sub-agent-capable platforms with
+    # the baseline rules and spec indexes that already exist. When no usable
+    # baseline exists the manifests are created empty for the agent to curate;
+    # never write a placeholder row, which `task.py validate` and PR preflight
+    # treat as unresolved scaffolding. Agent-less and inline platforms skip
+    # this — they read task context and guidance in workflow step 2.1.
     created_jsonl = False
-    if _has_subagent_platform(repo_root):
+    seeded_context = False
+    if seed_manifests:
         for jsonl_name in ("implement.jsonl", "check.jsonl"):
             jsonl_path = task_dir / jsonl_name
             if not jsonl_path.exists():
-                jsonl_path.write_text("", encoding="utf-8")
+                if seed_content:
+                    jsonl_path.write_text(seed_content, encoding="utf-8")
+                    seeded_context = True
+                else:
+                    jsonl_path.write_text("", encoding="utf-8")
         created_jsonl = True
 
     if parent_dir is not None:
@@ -681,11 +791,19 @@ def cmd_create(args: argparse.Namespace) -> int:
     print("  - Lightweight task: PRD-only is valid", file=sys.stderr)
     print("  - Complex task: add design.md and implement.md before task.py start", file=sys.stderr)
     if created_jsonl:
-        print(
-            "  - Curate implement.jsonl / check.jsonl (created empty) as spec/rule/research "
-            "manifests before task.py start when sub-agents need context:",
-            file=sys.stderr,
-        )
+        if seeded_context:
+            print(
+                "  - Review implement.jsonl / check.jsonl (seeded with available baseline "
+                "rules and spec indexes) and add task-specific spec/rule/research entries "
+                "before task.py start:",
+                file=sys.stderr,
+            )
+        else:
+            print(
+                "  - Curate implement.jsonl / check.jsonl (created empty) as spec/rule/research "
+                "manifests before task.py start when sub-agents need context:",
+                file=sys.stderr,
+            )
         print(
             '      one JSON object per line — {"file": "<path>", "reason": "<why>"}; '
             "spec/rule/research docs only, no code paths",

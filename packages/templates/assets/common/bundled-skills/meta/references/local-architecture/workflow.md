@@ -25,7 +25,7 @@ Each phase contains numbered steps, such as `1.3 Configure context`. These numbe
 `workflow.md` separates routing by platform capability:
 
 - Platforms with sub-agent support: dispatch `memerig-implement` by default for implementation and `memerig-check` for checking.
-- Platforms without sub-agent support: the main session reads skills such as `before-dev`, then executes directly.
+- Platforms without sub-agent support: read project guidance in Phase 2.1 and run checks in Phase 2.2 in the main session.
 
 When changing local AI behavior, update the routing descriptions in `workflow.md` first, then check whether the corresponding platform skill, command, or agent files need to stay in sync.
 
@@ -68,7 +68,7 @@ After editing, make the AI reread `.memerig/workflow.md`; do not assume the flow
 
 `workflow.md` is the semantic center of the local workflow, but each platform can also have its own entry files:
 
-- skills, such as `brainstorm` and `check`.
+- Workflow skills `brainstorm` and `update-spec`, plus bundled multi-file skills.
 - commands/prompts/workflows, such as continue and finish-work.
 - hooks, such as session-start or workflow-state injection.
 

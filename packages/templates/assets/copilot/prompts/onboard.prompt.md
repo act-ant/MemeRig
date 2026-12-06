@@ -130,7 +130,7 @@ AI needs the same onboarding - but compressed into seconds at session start.
 
 ---
 
-### / - Inject Specialized Knowledge
+### Phase 2.1 Loads Project Guidance
 
 **WHY IT EXISTS**:
 AI models have "pre-trained knowledge" - general patterns from millions of codebases. But YOUR project has specific conventions that differ from generic patterns.
@@ -143,9 +143,7 @@ AI models have "pre-trained knowledge" - general patterns from millions of codeb
    - Database query patterns
    - Error handling standards
 
-**WHY THIS MATTERS**:
-- Without before-dev: AI writes generic code that doesn't match project style.
-- With before-dev: AI writes code that looks like the rest of the codebase.
+The phase instructions connect the implementation to conventions already used in the project.
 
 ---
 
@@ -260,8 +258,8 @@ All the context AI built during this session will be lost when session ends. The
 ## KEY RULES TO EMPHASIZE
 
 1. **AI NEVER commits** - Human tests and approves. AI prepares, human validates.
-2. **Guidelines before code** - /before-dev command injects project knowledge.
-3. **Check after code** - /check-* commands catch context drift.
+2. **Guidelines before code**. Phase 2.1 loads project knowledge.
+3. **Check after code**. Phase 2.2 verifies the change against the task and project guidance.
 4. **Record everything** - / persists memory.
 
 ---

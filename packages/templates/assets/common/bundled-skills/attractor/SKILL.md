@@ -139,8 +139,8 @@ method, that means:
 - Keep `.memerig/spec/attractor.md` separate from current code contracts.
   Current implementation is evidence for questions, not proof of the desired
   future.
-- Do not create or start tasks automatically. Existing task consent and
-  planning gates still apply.
+- Recording repository direction by itself does not require a development
+  task. Apply the project workflow to separate implementation requests.
 - Direction guides future design within approved task scope. It does not
   authorize repo-wide rewrites or enforcement of unadopted proposals.
 

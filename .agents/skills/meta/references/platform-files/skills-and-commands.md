@@ -11,7 +11,7 @@ Skills and commands are textual entry points for user interaction with MemeRig. 
 | prompt | Explicit user invocation or platform selection | Similar to command, but in a platform prompt format. |
 | workflow | Explicit user selection or platform auto-match | Guides the main session when no sub-agent/hook exists. |
 
-MemeRig workflow skills usually share one semantic set: brainstorm, before-dev, check, update-spec, break-loop. Multi-file built-in skills such as `meta` use layered references.
+MemeRig ships `brainstorm` and `update-spec` as workflow skills. Phase 2 covers inline preparation and review. Bundled multi-file skills such as `meta` use layered references.
 
 ## Common Paths
 

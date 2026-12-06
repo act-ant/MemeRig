@@ -9,8 +9,9 @@ Provides:
 
 Note:
     ``cmd_init_context`` was removed in v0.5.0-beta.12. JSONL context files
-    are created empty at ``task.py create`` time; the AI agent curates real
-    entries during planning when the task needs sub-agent/spec context. See
+    are seeded at ``task.py create`` time with the baseline rules and spec
+    indexes already present in the project (or stay empty when none exist);
+    the AI agent adds task-specific entries during planning. See
     ``.memerig/workflow.md`` for the current planning artifact contract.
 
     Older MemeRig versions seeded those files with a ``{"_example": ...}``

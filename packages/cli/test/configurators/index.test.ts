@@ -382,13 +382,9 @@ describe("collectPlatformTemplates", () => {
           `${skillRoot}/meta/references/local-architecture/overview.md`,
         ),
       ).toBe(true);
-      expect(result?.has(`${skillRoot}/spec-bootstrap/SKILL.md`)).toBe(
-        true,
-      );
+      expect(result?.has(`${skillRoot}/spec-bootstrap/SKILL.md`)).toBe(true);
       expect(
-        result?.has(
-          `${skillRoot}/spec-bootstrap/references/spec-writing.md`,
-        ),
+        result?.has(`${skillRoot}/spec-bootstrap/references/spec-writing.md`),
       ).toBe(true);
     }
   });
@@ -442,11 +438,9 @@ describe("collectPlatformTemplates", () => {
     expect(result?.has(".agents/skills/start/SKILL.md")).toBe(false);
     expect(result?.has(".zcode/skills/start/SKILL.md")).toBe(false);
     expect(result?.has(".zcode/skills/continue/SKILL.md")).toBe(false);
-    expect(result?.has(".zcode/skills/finish-work/SKILL.md")).toBe(
-      false,
-    );
-    expect(result?.has(".zcode/skills/before-dev/SKILL.md")).toBe(true);
-    expect(result?.has(".zcode/skills/check/SKILL.md")).toBe(true);
+    expect(result?.has(".zcode/skills/finish-work/SKILL.md")).toBe(false);
+    expect(result?.has(".zcode/skills/update-spec/SKILL.md")).toBe(true);
+    expect(result?.has(".zcode/skills/brainstorm/SKILL.md")).toBe(true);
     expect(result?.has(".zcode/commands/memerig/start.md")).toBe(false);
     expect(result?.has(".zcode/agents/memerig-implement.md")).toBe(true);
     expect(result?.has(".zcode/agents/memerig-check.md")).toBe(true);
@@ -464,8 +458,8 @@ describe("collectPlatformTemplates", () => {
     expect(result?.has(".grok/commands/memerig-start.md")).toBe(true);
     expect(result?.has(".grok/commands/memerig-continue.md")).toBe(true);
     expect(result?.has(".grok/commands/memerig/start.md")).toBe(false);
-    expect(result?.has(".grok/skills/check/SKILL.md")).toBe(true);
-    expect(result?.has(".grok/skills/before-dev/SKILL.md")).toBe(true);
+    expect(result?.has(".grok/skills/brainstorm/SKILL.md")).toBe(true);
+    expect(result?.has(".grok/skills/update-spec/SKILL.md")).toBe(true);
     expect(result?.has(".grok/agents/memerig-implement.md")).toBe(true);
     expect(result?.has(".grok/agents/memerig-check.md")).toBe(true);
     expect(result?.has(".grok/agents/memerig-research.md")).toBe(true);
@@ -475,26 +469,20 @@ describe("collectPlatformTemplates", () => {
     const result = collectPlatformTemplates("kimi");
     expect(result).toBeInstanceOf(Map);
     // Shared neutral skills
-    expect(result?.has(".agents/skills/check/SKILL.md")).toBe(true);
-    expect(result?.has(".agents/skills/before-dev/SKILL.md")).toBe(
-      true,
-    );
+    expect(result?.has(".agents/skills/brainstorm/SKILL.md")).toBe(true);
+    expect(result?.has(".agents/skills/update-spec/SKILL.md")).toBe(true);
     expect(result?.has(".agents/skills/meta/SKILL.md")).toBe(true);
     // Kimi-private entry points + agent prompts
     expect(result?.has(".kimi-code/skills/start/SKILL.md")).toBe(true);
-    expect(result?.has(".kimi-code/skills/continue/SKILL.md")).toBe(
+    expect(result?.has(".kimi-code/skills/continue/SKILL.md")).toBe(true);
+    expect(result?.has(".kimi-code/skills/finish-work/SKILL.md")).toBe(true);
+    expect(result?.has(".kimi-code/skills/memerig-implement/SKILL.md")).toBe(
       true,
     );
-    expect(
-      result?.has(".kimi-code/skills/finish-work/SKILL.md"),
-    ).toBe(true);
-    expect(
-      result?.has(".kimi-code/skills/memerig-implement/SKILL.md"),
-    ).toBe(true);
     expect(result?.has(".kimi-code/skills/memerig-check/SKILL.md")).toBe(true);
-    expect(
-      result?.has(".kimi-code/skills/memerig-research/SKILL.md"),
-    ).toBe(true);
+    expect(result?.has(".kimi-code/skills/memerig-research/SKILL.md")).toBe(
+      true,
+    );
     // Custom sub-agent definitions
     expect(result?.has(".kimi-code/agents/memerig-implement.md")).toBe(true);
     expect(result?.has(".kimi-code/agents/memerig-check.md")).toBe(true);

@@ -330,19 +330,9 @@ Before finishing your code-spec update:
 
 ---
 
-## Relationship to Other Commands
+## Debug Retrospective
 
-```
-Development Flow:
-  Learn something → /update-spec → Knowledge captured
-       ↑                                  ↓
-  /break-loop ←──────────────────── Future sessions benefit
-  (deep bug analysis)
-```
-
-- `/break-loop` - Analyzes bugs deeply, often reveals spec updates needed
-- `/update-spec` - Actually makes the updates
-- `/memerig-finish-work` - Reminds you to check if specs need updates
+When the same issue recurs, trace the failure to its root cause using code, logs, and reproductions. Explain why each earlier fix missed the cause. Identify a concrete prevention step, such as regression coverage, a shared guard, or a documented contract. Record durable findings in the affected spec and link the evidence.
 
 ---
 

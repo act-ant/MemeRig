@@ -35,7 +35,7 @@ readable. New closes **do not move the directory**.
 
 | Command | Writes | Machine output |
 | --- | --- | --- |
-| `task.py create "<title>" --description "<text>" --json` | new `task.json` | `{task, path, version}` |
+| `task.py create "<title>" [--description "<text>"] --json` | new `task.json`, PRD and applicable context manifests | `{task, path, version}` |
 | `task.py start <selector>` | task status and session pointer | human-readable status and session information |
 | `task.py list [--json]` | no | `{tasks: [...]}` in JSON mode (active view in both formats) |
 | `task.py list --status completed --json` | no | explicit status view (closed matching rows included) |
@@ -46,6 +46,8 @@ readable. New closes **do not move the directory**.
 | `task.py migrate --preview [--json]` | no | plan with entries, errors, warnings, summary |
 | `task.py migrate --apply [--json]` | all changed records | `{backupPath, changed, unchanged, oldToNew}` |
 | `task.py schema` | no | the v1 JSON Schema |
+
+`create` uses the normalized title when `--description` is omitted. The stored description remains non-empty.
 
 `start`, `show`, `update`, and `complete` accept a UUID, legacy ID, task name,
 directory name, or task path. `start` rejects a closed task. `create`,

@@ -81,14 +81,14 @@ If you have not already loaded MemeRig context this session, read the `start` sk
 # ---------------------------------------------------------------------------
 
 def find_memerig_root(start: Path) -> Optional[Path]:
-    """Walk up from start to find directory containing .memerig/.
+    """Walk up from start to find a MemeRig runtime directory.
 
-    Handles CWD drift: subdirectory launches, monorepo packages, etc.
-    Returns None if no .memerig/ found (silent no-op).
+    A user-level .memerig directory can hold personal rules without a
+    project runtime. The hook needs the project scripts to resolve tasks.
     """
     cur = start.resolve()
     while cur != cur.parent:
-        if (cur / ".memerig").is_dir():
+        if (cur / ".memerig" / "scripts").is_dir():
             return cur
         cur = cur.parent
     return None

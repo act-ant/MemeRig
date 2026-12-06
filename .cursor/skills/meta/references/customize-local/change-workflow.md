@@ -50,11 +50,11 @@ If the user wants only one platform to avoid sub-agents, first confirm whether t
 | `status` | Artifact state | Resume at |
 | --- | --- | --- |
 | `planning` | `prd.md` missing | Phase 1.1 (load `brainstorm`) |
-| `planning` | lightweight task with `prd.md` complete | ask for start review, then run `task.py start` |
+| `planning` | lightweight task with `prd.md` complete | Apply Phase 1.4 using the request and prior context. |
 | `planning` | complex task missing `design.md` or `implement.md` | complete missing planning artifacts |
-| `planning` | complex task has `prd.md`, `design.md`, and `implement.md` | ask for start review, then run `task.py start` |
+| `planning` | complex task has `prd.md`, `design.md`, and `implement.md` | Obtain approval of the current plan before running `task.py start`. |
 | `in_progress` | no implementation in conversation history | Phase 2.1 (`memerig-implement`) |
-| `in_progress` | implementation done, no `check` run | Phase 2.2 (`check`) |
+| `in_progress` | implementation done, quality check pending | Phase 2.2. |
 | `in_progress` | check passed | Phase 3.3 (spec update) → 3.4 (commit) |
 | `completed` | task is still in active tree | Phase 3.5 (run `/memerig:finish-work` to archive) |
 

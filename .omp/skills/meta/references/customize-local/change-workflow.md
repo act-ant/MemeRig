@@ -50,11 +50,11 @@ If the user wants only one platform to avoid sub-agents, first confirm whether t
 | `status` | Artifact state | Resume at |
 | --- | --- | --- |
 | `planning` | `prd.md` missing | Phase 1.1 (load `brainstorm`) |
-| `planning` | `prd.md` exists, `implement.jsonl` has no curated entries | Phase 1.3 (curate JSONL context) |
+| `planning` | lightweight task with `prd.md` complete | Apply Phase 1.4 using the request and prior context. |
 | `planning` | `prd.md` exists, `implement.jsonl` curated | Phase 1.4 (run `task.py start`) |
-| `in_progress` | no implementation in conversation history | Phase 2.1 (`memerig-implement`) |
+| `planning` | complex task has `prd.md`, `design.md`, and `implement.md` | Obtain approval of the current plan before running `task.py start`. |
 | `in_progress` | implementation done, no `check` run | Phase 2.2 (`check`) |
-| `in_progress` | check passed | Phase 3.1 (verify quality + spec update) |
+| `in_progress` | implementation done, quality check pending | Phase 2.2. |
 | `completed` | task is still in active tree | Phase 3.5 (run `/memerig:finish-work` to archive) |
 
 When you add a custom status (e.g. `in-review`), add a `[workflow-state:in-review]` block in `.memerig/workflow.md` for the per-turn breadcrumb AND extend this route table — usually by editing the `/memerig:continue` command file (`.{platform}/commands/memerig/continue.md` or equivalent) to add a row that decides where to resume from. Without the route entry, `/memerig:continue` will fall through to a default branch and the user will not land on the step you intended.

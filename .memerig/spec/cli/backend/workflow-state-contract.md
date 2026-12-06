@@ -316,16 +316,15 @@ Which breadcrumbs actually fire in normal flow:
 | `completed` | Reachable after an explicit status update | `complete` clears matching session pointers. An explicit `update --status completed` may leave a pointer for this breadcrumb. |
 | `stale_<source_type>` | ✅ reachable (rare) | Synthesized when the session pointer references a deleted task directory. Emits the generic body via `build_breadcrumb` because no `stale_*` tag is shipped. |
 
-**Test invariant** (`test/regression.test.ts`): workflow-state blocks must
-preserve the runtime gates that cannot be recovered from model memory:
-`no_task` triages and asks for task-creation consent; planning distinguishes
-lightweight PRD-only tasks from complex tasks requiring `prd.md`, `design.md`,
-and `implement.md`; in-progress keeps the commit step reachable before
-`/memerig:finish-work`. See:
-
-- `test that workflow.md [workflow-state:in_progress] mentions commit (Phase 3.4)`
-- `test that workflow.md [workflow-state:planning] mentions planning artifact gate`
-- `test that workflow.md [workflow-state:no_task] asks for task-creation consent`
+The Phase Index, `no_task` breadcrumb, and SessionStart guidance triage by
+scope and user intent. Handle read-only and determinate small work directly.
+For clear substantive work, create a planning task and draft its PRD. Ask a
+scope question only when intent remains ambiguous. Starting lightweight work
+requires clear execution intent from the request or earlier context. Complex
+work requires approval of the current plan and all three planning documents.
+Keep the commit step reachable from `in_progress` before `finish-work`.
+Regression coverage in `test/regression.test.ts` exercises breadcrumb parsing
+and the inline/sub-agent phase renderer.
 
 ---
 
@@ -349,6 +348,11 @@ The breadcrumb is **intended** for the main AI session. Sub-agents have their
 own context loading paths, but host platforms may still run per-turn breadcrumb
 hooks for child turns or inherit main-session per-turn context. MemeRig must not
 rely on categorical breadcrumb invisibility inside sub-agents.
+
+The Python per-turn hook finds its project root by walking up to a
+`.memerig/scripts` directory. A rules-only `~/.memerig` directory does not
+provide the runtime needed for task resolution. Outside a project, the hook
+exits successfully with no breadcrumb.
 
 | Channel | Main session | Hook-inject sub-agent | Pull-prelude sub-agent | Extension-backed sub-agent |
 |---------|:------------:|:---------------------:|:----------------------:|:--------------------------:|

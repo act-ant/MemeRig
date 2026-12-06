@@ -207,9 +207,9 @@ describe("resolvePlaceholders", () => {
       expect(
         resolvePlaceholders("Use {{CMD_REF:finish-work}} when done", cursorCtx),
       ).toBe("Use /memerig-finish-work when done");
-      expect(resolvePlaceholders("Run {{CMD_REF:update-spec}}", cursorCtx)).toBe(
-        "Run /update-spec",
-      );
+      expect(
+        resolvePlaceholders("Run {{CMD_REF:update-spec}}", cursorCtx),
+      ).toBe("Run /update-spec");
     });
 
     it("leaves brand-free skill-invoke prefixes untouched (Codex)", () => {
@@ -546,14 +546,7 @@ describe("resolveSkillsNeutral / resolveAllAsSkillsNeutral", () => {
     // command that CMD_REF references in the shared skills (Codex `$name`,
     // Claude `/memerig:name`, Cursor `/memerig-name`).
     const neutral = resolveSkillsNeutral(AI_TOOLS.codex.templateContext);
-    const cmdRefNames = [
-      "start",
-      "brainstorm",
-      "check",
-      "break-loop",
-      "update-spec",
-      "finish-work",
-    ];
+    const cmdRefNames = ["start", "brainstorm", "update-spec", "finish-work"];
     for (const skill of neutral) {
       for (const name of cmdRefNames) {
         expect(

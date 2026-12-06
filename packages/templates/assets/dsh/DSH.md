@@ -9,7 +9,7 @@ skill-loader tool.
 | Skills (`.agents/skills/<name>/SKILL.md`) | Works — dsh discovers this shared root natively |
 | Entry skills (`.dsh/skills/<name>/SKILL.md`) | Works — dsh's own project skill root (highest rank) |
 | Context hooks | None — pull-based: skills read `.memerig/` files directly |
-| Sub-agents | None shipped — implement/check/research run inline via the workflow skills |
+| Sub-agents | None shipped — implement, check, and research run inline via the workflow phases |
 
 ## Quick start
 
@@ -23,9 +23,8 @@ In dsh:
 1. Open a session in the project root and describe the work in natural
    language. For a new task the agent should load the `start` skill,
    which reads the current task state from `.memerig/` and routes to
-   `brainstorm` (unclear requirements), `before-dev` (about to
-   write code), `check` (done coding), or `update-spec`
-   (learned something worth capturing).
+   `brainstorm` for planning, Phase 2.1 for implementation, Phase 2.2 for
+   review, or `update-spec` for durable findings.
 2. Entry skills are `start` / `continue` / `finish-work`
    in `.dsh/skills/`. You can also ask for them by name at any time.
 3. Type `/memerig:finish-work` is a slash-command convention from other hosts —
@@ -34,11 +33,8 @@ In dsh:
 
 ## File map
 
-- `.agents/skills/` — auto-triggered workflow skills (`before-dev`,
-  `brainstorm`, `check`, `break-loop`,
-  `update-spec`) plus the bundled `meta` /
-  `spec-bootstrap` / `session-insight` skills. Byte-identical
-  to Codex / Gemini CLI / Pi / Kimi writes into the same shared root.
+- `.agents/skills/` — `brainstorm`, `update-spec`, and the bundled skills.
+  This root is shared with Codex, Gemini CLI, Pi, and Kimi Code.
 - `.dsh/skills/` — dsh-private entry skills (`start` /
   `continue` / `finish-work`).
 - `.memerig/` — specs, tasks, workspace memory, and the shared scripts the
@@ -53,4 +49,4 @@ In dsh:
   filesystem/terminal tools the skills assume.
 - dsh has no project-level sub-agent definition surface, so MemeRig ships no
   `memerig-implement` / `memerig-check` / `memerig-research` agent prompts
-  here — the workflow skills run those phases inline in the main session.
+  here — the workflow phases run inline in the main session.

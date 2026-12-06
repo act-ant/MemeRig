@@ -42,7 +42,7 @@ From Step 1 you know the current task and status. Check the task directory:
   ```bash
   python3 ./.memerig/scripts/get_context.py --mode phase --step 2.1 --platform opencode
   ```
-- **No active task** → classify first. For simple conversation / small task, ask only whether this turn should create a MemeRig task. For complex work, ask whether you may create a MemeRig task and enter planning. If the user says no, skip MemeRig for this session.
+- **No active task** → apply the Phase Index request triage. Handle questions and determinate local edits directly. Create and draft a planning task for clear substantive work. Ask about scope only if the request and context leave it ambiguous. Apply step 1.4 before starting implementation.
 
 ---
 
@@ -51,9 +51,9 @@ From Step 1 you know the current task and status. Check the task directory:
 | User intent | Skill |
 |---|---|
 | New feature / unclear requirements | `brainstorm` |
-| About to write code | `before-dev` |
-| Done coding / quality check | `check` |
-| Stuck / fixed same bug multiple times | `break-loop` |
+| About to write code | Phase 2.1 |
+| Done coding / quality check | Phase 2.2 |
+| Stuck / fixed same bug multiple times | `update-spec` retrospective |
 | Learned something worth capturing | `update-spec` |
 
 Full rules + anti-rationalization table in `.memerig/workflow.md`.

@@ -52,9 +52,9 @@ These return `ResolvedTemplate[]` (`{ name, content }`) and are the canonical en
 
 Pi is the exception handled in `configurators/pi.ts`: `session_start` is notify-only and cannot mutate model-visible context, so Pi keeps a generated `.pi/prompts/memerig-start.md` fallback while its extension injects compact startup context through the first `before_agent_start`. The configurator must still derive the fallback through `resolveCommands({ ...ctx, hasHooks: false })` rather than reading common command templates directly, so placeholder rendering and future command transforms stay centralized.
 
-`configurators/shared.ts:resolveSkills` — returns the 5 single-file workflow skills (`brainstorm`, `before-dev`, `check`, `break-loop`, `update-spec`) wrapped with skill frontmatter and platform-specific `{{CMD_REF}}` rendering. Used by "both" platforms — those that emit native commands AND skills (Qoder, Cursor with `.cursor/skills`, Devin).
+`configurators/shared.ts:resolveSkills` returns the two single-file workflow skills (`brainstorm` and `update-spec`) with skill frontmatter and platform-specific command references. Inline setup and checks are in workflow steps 2.1 and 2.2.
 
-`configurators/shared.ts:resolveSkillsNeutral` — same 5 skills, but uses `resolvePlaceholdersNeutral`. Use this for any skill set destined for `.agents/skills/`.
+`configurators/shared.ts:resolveSkillsNeutral` renders the same skills through `resolvePlaceholdersNeutral` for `.agents/skills/`.
 
 `configurators/shared.ts:resolveAllAsSkills` — folds command templates into skill format (unprefixed names and skill frontmatter). Used by skill-only platforms: Kiro, Reasonix, Snow, Kimi. (Codex needs the same fold but writes into `.agents/skills/`, so it uses the neutral variant below.) `start` is filtered out only when `agentCapable && hasHooks` (same rule as `resolveCommands`); skill-only platforms without hooks (Codex, Reasonix) get a `start` skill so `<memerig-bootstrap>` notices and manual `/skill start` invocations resolve.
 

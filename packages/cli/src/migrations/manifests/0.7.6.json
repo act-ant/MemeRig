@@ -1,0 +1,678 @@
+{
+  "version": "0.7.6",
+  "description": "Automated task planning and smaller default workflow skill set",
+  "breaking": false,
+  "recommendMigrate": false,
+  "changelog": "**Enhancements:**\n- Create planning tasks from request context and seed dispatch manifests with available rules and spec indexes. Omitted task descriptions default to the title.\n- Keep brainstorm, update-spec, and bundled skills. Move inline preparation, review, and debug retrospectives into the workflow and update-spec.\n**Upgrade:**\n- Update removes unchanged retired workflow skills matching published templates and preserves customized files.",
+  "migrations": [
+    {
+      "type": "safe-file-delete",
+      "from": ".agent/skills/before-dev/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "30b8a43f4432af5de636bafa24ad46f13e54f60a4f304980a7fcf37f0d3523e3",
+        "344bd1ae0052b41504af70137cecfb4821590433fd7cd1050c678c3e0b9001fe",
+        "51dca235271a5a64cfccab58037019a75de44ece5a9fa38def9bb4e698c76c9d",
+        "6052659de45cb46b06538de21a76b5ab22434a68441c2e7e9dc98799156efd73",
+        "af6d58a4fd9947b3aaca12f0c7a1e1e61ea887af912250278c977e96295810b3",
+        "bb1bec849b2d29e6aec0c0e4a33b58a290ad51110fb291216f5705e3c903efd3",
+        "bee4374f6548aa41c3b1e91d0554f39201e576783244a3df2ade24585ad5ad7c",
+        "e6cb82774c9d5a120eac5aaa8bbecfd85d5283bc3d0cb776a1242fb22fc7708d"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".agent/skills/break-loop/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "788fbdaaf3e1bdf47c5e2d32ffec49f480378d9a6497edd2db3fbff99862ab18"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".agent/skills/check/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "0aca4c6b51dc948f8e2c0632b3335601aece830aff2a53d4825fe282176ee15a",
+        "34c6d27d4b702985fc0e9c61e8713deaa5ee198321a93a97fe5646f5b66223a7",
+        "390a94f0be61190d483336c17d4a905f46a6091e58a6db099ca7424979dc1f23",
+        "55d8196a96b88f372747231501a03be6edbd62da54a22bfbae3a67045d30e8a0",
+        "5ffe60f53e34211348ac07ccf48c591c75a2ebfdd53e44c112002afd6ee4f020",
+        "97ca71ba97b88ad8cc94b35c1c41abbb9bbe867ee2d7e9a0608a1df73604cdcd",
+        "d2c5d1fcfc6cdda587e2c53fcf4f4a16bb41d6890d6a54cfe18ce8391ca33256",
+        "f3e5c1ce7ef035b8edbac0395a90adcd10d1778eaf0150cdec4bd9ece10a6b4b"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".agents/skills/before-dev/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "30b8a43f4432af5de636bafa24ad46f13e54f60a4f304980a7fcf37f0d3523e3",
+        "344bd1ae0052b41504af70137cecfb4821590433fd7cd1050c678c3e0b9001fe",
+        "51dca235271a5a64cfccab58037019a75de44ece5a9fa38def9bb4e698c76c9d",
+        "6052659de45cb46b06538de21a76b5ab22434a68441c2e7e9dc98799156efd73",
+        "af6d58a4fd9947b3aaca12f0c7a1e1e61ea887af912250278c977e96295810b3",
+        "bb1bec849b2d29e6aec0c0e4a33b58a290ad51110fb291216f5705e3c903efd3",
+        "bee4374f6548aa41c3b1e91d0554f39201e576783244a3df2ade24585ad5ad7c",
+        "e6cb82774c9d5a120eac5aaa8bbecfd85d5283bc3d0cb776a1242fb22fc7708d"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".agents/skills/break-loop/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "788fbdaaf3e1bdf47c5e2d32ffec49f480378d9a6497edd2db3fbff99862ab18"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".agents/skills/check/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "0aca4c6b51dc948f8e2c0632b3335601aece830aff2a53d4825fe282176ee15a",
+        "34c6d27d4b702985fc0e9c61e8713deaa5ee198321a93a97fe5646f5b66223a7",
+        "390a94f0be61190d483336c17d4a905f46a6091e58a6db099ca7424979dc1f23",
+        "55d8196a96b88f372747231501a03be6edbd62da54a22bfbae3a67045d30e8a0",
+        "5ffe60f53e34211348ac07ccf48c591c75a2ebfdd53e44c112002afd6ee4f020",
+        "97ca71ba97b88ad8cc94b35c1c41abbb9bbe867ee2d7e9a0608a1df73604cdcd",
+        "d2c5d1fcfc6cdda587e2c53fcf4f4a16bb41d6890d6a54cfe18ce8391ca33256",
+        "f3e5c1ce7ef035b8edbac0395a90adcd10d1778eaf0150cdec4bd9ece10a6b4b"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".claude/skills/before-dev/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "30b8a43f4432af5de636bafa24ad46f13e54f60a4f304980a7fcf37f0d3523e3",
+        "344bd1ae0052b41504af70137cecfb4821590433fd7cd1050c678c3e0b9001fe",
+        "51dca235271a5a64cfccab58037019a75de44ece5a9fa38def9bb4e698c76c9d",
+        "6052659de45cb46b06538de21a76b5ab22434a68441c2e7e9dc98799156efd73",
+        "af6d58a4fd9947b3aaca12f0c7a1e1e61ea887af912250278c977e96295810b3",
+        "bb1bec849b2d29e6aec0c0e4a33b58a290ad51110fb291216f5705e3c903efd3",
+        "bee4374f6548aa41c3b1e91d0554f39201e576783244a3df2ade24585ad5ad7c",
+        "e6cb82774c9d5a120eac5aaa8bbecfd85d5283bc3d0cb776a1242fb22fc7708d"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".claude/skills/break-loop/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "788fbdaaf3e1bdf47c5e2d32ffec49f480378d9a6497edd2db3fbff99862ab18"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".claude/skills/check/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "0aca4c6b51dc948f8e2c0632b3335601aece830aff2a53d4825fe282176ee15a",
+        "34c6d27d4b702985fc0e9c61e8713deaa5ee198321a93a97fe5646f5b66223a7",
+        "390a94f0be61190d483336c17d4a905f46a6091e58a6db099ca7424979dc1f23",
+        "55d8196a96b88f372747231501a03be6edbd62da54a22bfbae3a67045d30e8a0",
+        "5ffe60f53e34211348ac07ccf48c591c75a2ebfdd53e44c112002afd6ee4f020",
+        "97ca71ba97b88ad8cc94b35c1c41abbb9bbe867ee2d7e9a0608a1df73604cdcd",
+        "d2c5d1fcfc6cdda587e2c53fcf4f4a16bb41d6890d6a54cfe18ce8391ca33256",
+        "f3e5c1ce7ef035b8edbac0395a90adcd10d1778eaf0150cdec4bd9ece10a6b4b"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".codebuddy/skills/before-dev/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "30b8a43f4432af5de636bafa24ad46f13e54f60a4f304980a7fcf37f0d3523e3",
+        "344bd1ae0052b41504af70137cecfb4821590433fd7cd1050c678c3e0b9001fe",
+        "51dca235271a5a64cfccab58037019a75de44ece5a9fa38def9bb4e698c76c9d",
+        "6052659de45cb46b06538de21a76b5ab22434a68441c2e7e9dc98799156efd73",
+        "af6d58a4fd9947b3aaca12f0c7a1e1e61ea887af912250278c977e96295810b3",
+        "bb1bec849b2d29e6aec0c0e4a33b58a290ad51110fb291216f5705e3c903efd3",
+        "bee4374f6548aa41c3b1e91d0554f39201e576783244a3df2ade24585ad5ad7c",
+        "e6cb82774c9d5a120eac5aaa8bbecfd85d5283bc3d0cb776a1242fb22fc7708d"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".codebuddy/skills/break-loop/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "788fbdaaf3e1bdf47c5e2d32ffec49f480378d9a6497edd2db3fbff99862ab18"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".codebuddy/skills/check/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "0aca4c6b51dc948f8e2c0632b3335601aece830aff2a53d4825fe282176ee15a",
+        "34c6d27d4b702985fc0e9c61e8713deaa5ee198321a93a97fe5646f5b66223a7",
+        "390a94f0be61190d483336c17d4a905f46a6091e58a6db099ca7424979dc1f23",
+        "55d8196a96b88f372747231501a03be6edbd62da54a22bfbae3a67045d30e8a0",
+        "5ffe60f53e34211348ac07ccf48c591c75a2ebfdd53e44c112002afd6ee4f020",
+        "97ca71ba97b88ad8cc94b35c1c41abbb9bbe867ee2d7e9a0608a1df73604cdcd",
+        "d2c5d1fcfc6cdda587e2c53fcf4f4a16bb41d6890d6a54cfe18ce8391ca33256",
+        "f3e5c1ce7ef035b8edbac0395a90adcd10d1778eaf0150cdec4bd9ece10a6b4b"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".cursor/skills/before-dev/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "30b8a43f4432af5de636bafa24ad46f13e54f60a4f304980a7fcf37f0d3523e3",
+        "344bd1ae0052b41504af70137cecfb4821590433fd7cd1050c678c3e0b9001fe",
+        "51dca235271a5a64cfccab58037019a75de44ece5a9fa38def9bb4e698c76c9d",
+        "6052659de45cb46b06538de21a76b5ab22434a68441c2e7e9dc98799156efd73",
+        "af6d58a4fd9947b3aaca12f0c7a1e1e61ea887af912250278c977e96295810b3",
+        "bb1bec849b2d29e6aec0c0e4a33b58a290ad51110fb291216f5705e3c903efd3",
+        "bee4374f6548aa41c3b1e91d0554f39201e576783244a3df2ade24585ad5ad7c",
+        "e6cb82774c9d5a120eac5aaa8bbecfd85d5283bc3d0cb776a1242fb22fc7708d"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".cursor/skills/break-loop/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "788fbdaaf3e1bdf47c5e2d32ffec49f480378d9a6497edd2db3fbff99862ab18"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".cursor/skills/check/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "0aca4c6b51dc948f8e2c0632b3335601aece830aff2a53d4825fe282176ee15a",
+        "34c6d27d4b702985fc0e9c61e8713deaa5ee198321a93a97fe5646f5b66223a7",
+        "390a94f0be61190d483336c17d4a905f46a6091e58a6db099ca7424979dc1f23",
+        "55d8196a96b88f372747231501a03be6edbd62da54a22bfbae3a67045d30e8a0",
+        "5ffe60f53e34211348ac07ccf48c591c75a2ebfdd53e44c112002afd6ee4f020",
+        "97ca71ba97b88ad8cc94b35c1c41abbb9bbe867ee2d7e9a0608a1df73604cdcd",
+        "d2c5d1fcfc6cdda587e2c53fcf4f4a16bb41d6890d6a54cfe18ce8391ca33256",
+        "f3e5c1ce7ef035b8edbac0395a90adcd10d1778eaf0150cdec4bd9ece10a6b4b"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".devin/skills/before-dev/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "30b8a43f4432af5de636bafa24ad46f13e54f60a4f304980a7fcf37f0d3523e3",
+        "344bd1ae0052b41504af70137cecfb4821590433fd7cd1050c678c3e0b9001fe",
+        "51dca235271a5a64cfccab58037019a75de44ece5a9fa38def9bb4e698c76c9d",
+        "6052659de45cb46b06538de21a76b5ab22434a68441c2e7e9dc98799156efd73",
+        "af6d58a4fd9947b3aaca12f0c7a1e1e61ea887af912250278c977e96295810b3",
+        "bb1bec849b2d29e6aec0c0e4a33b58a290ad51110fb291216f5705e3c903efd3",
+        "bee4374f6548aa41c3b1e91d0554f39201e576783244a3df2ade24585ad5ad7c",
+        "e6cb82774c9d5a120eac5aaa8bbecfd85d5283bc3d0cb776a1242fb22fc7708d"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".devin/skills/break-loop/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "788fbdaaf3e1bdf47c5e2d32ffec49f480378d9a6497edd2db3fbff99862ab18"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".devin/skills/check/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "0aca4c6b51dc948f8e2c0632b3335601aece830aff2a53d4825fe282176ee15a",
+        "34c6d27d4b702985fc0e9c61e8713deaa5ee198321a93a97fe5646f5b66223a7",
+        "390a94f0be61190d483336c17d4a905f46a6091e58a6db099ca7424979dc1f23",
+        "55d8196a96b88f372747231501a03be6edbd62da54a22bfbae3a67045d30e8a0",
+        "5ffe60f53e34211348ac07ccf48c591c75a2ebfdd53e44c112002afd6ee4f020",
+        "97ca71ba97b88ad8cc94b35c1c41abbb9bbe867ee2d7e9a0608a1df73604cdcd",
+        "d2c5d1fcfc6cdda587e2c53fcf4f4a16bb41d6890d6a54cfe18ce8391ca33256",
+        "f3e5c1ce7ef035b8edbac0395a90adcd10d1778eaf0150cdec4bd9ece10a6b4b"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".factory/skills/before-dev/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "30b8a43f4432af5de636bafa24ad46f13e54f60a4f304980a7fcf37f0d3523e3",
+        "344bd1ae0052b41504af70137cecfb4821590433fd7cd1050c678c3e0b9001fe",
+        "51dca235271a5a64cfccab58037019a75de44ece5a9fa38def9bb4e698c76c9d",
+        "6052659de45cb46b06538de21a76b5ab22434a68441c2e7e9dc98799156efd73",
+        "af6d58a4fd9947b3aaca12f0c7a1e1e61ea887af912250278c977e96295810b3",
+        "bb1bec849b2d29e6aec0c0e4a33b58a290ad51110fb291216f5705e3c903efd3",
+        "bee4374f6548aa41c3b1e91d0554f39201e576783244a3df2ade24585ad5ad7c",
+        "e6cb82774c9d5a120eac5aaa8bbecfd85d5283bc3d0cb776a1242fb22fc7708d"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".factory/skills/break-loop/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "788fbdaaf3e1bdf47c5e2d32ffec49f480378d9a6497edd2db3fbff99862ab18"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".factory/skills/check/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "0aca4c6b51dc948f8e2c0632b3335601aece830aff2a53d4825fe282176ee15a",
+        "34c6d27d4b702985fc0e9c61e8713deaa5ee198321a93a97fe5646f5b66223a7",
+        "390a94f0be61190d483336c17d4a905f46a6091e58a6db099ca7424979dc1f23",
+        "55d8196a96b88f372747231501a03be6edbd62da54a22bfbae3a67045d30e8a0",
+        "5ffe60f53e34211348ac07ccf48c591c75a2ebfdd53e44c112002afd6ee4f020",
+        "97ca71ba97b88ad8cc94b35c1c41abbb9bbe867ee2d7e9a0608a1df73604cdcd",
+        "d2c5d1fcfc6cdda587e2c53fcf4f4a16bb41d6890d6a54cfe18ce8391ca33256",
+        "f3e5c1ce7ef035b8edbac0395a90adcd10d1778eaf0150cdec4bd9ece10a6b4b"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".github/skills/before-dev/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "30b8a43f4432af5de636bafa24ad46f13e54f60a4f304980a7fcf37f0d3523e3",
+        "344bd1ae0052b41504af70137cecfb4821590433fd7cd1050c678c3e0b9001fe",
+        "51dca235271a5a64cfccab58037019a75de44ece5a9fa38def9bb4e698c76c9d",
+        "6052659de45cb46b06538de21a76b5ab22434a68441c2e7e9dc98799156efd73",
+        "af6d58a4fd9947b3aaca12f0c7a1e1e61ea887af912250278c977e96295810b3",
+        "bb1bec849b2d29e6aec0c0e4a33b58a290ad51110fb291216f5705e3c903efd3",
+        "bee4374f6548aa41c3b1e91d0554f39201e576783244a3df2ade24585ad5ad7c",
+        "e6cb82774c9d5a120eac5aaa8bbecfd85d5283bc3d0cb776a1242fb22fc7708d"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".github/skills/break-loop/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "788fbdaaf3e1bdf47c5e2d32ffec49f480378d9a6497edd2db3fbff99862ab18"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".github/skills/check/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "0aca4c6b51dc948f8e2c0632b3335601aece830aff2a53d4825fe282176ee15a",
+        "34c6d27d4b702985fc0e9c61e8713deaa5ee198321a93a97fe5646f5b66223a7",
+        "390a94f0be61190d483336c17d4a905f46a6091e58a6db099ca7424979dc1f23",
+        "55d8196a96b88f372747231501a03be6edbd62da54a22bfbae3a67045d30e8a0",
+        "5ffe60f53e34211348ac07ccf48c591c75a2ebfdd53e44c112002afd6ee4f020",
+        "97ca71ba97b88ad8cc94b35c1c41abbb9bbe867ee2d7e9a0608a1df73604cdcd",
+        "d2c5d1fcfc6cdda587e2c53fcf4f4a16bb41d6890d6a54cfe18ce8391ca33256",
+        "f3e5c1ce7ef035b8edbac0395a90adcd10d1778eaf0150cdec4bd9ece10a6b4b"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".grok/skills/before-dev/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "30b8a43f4432af5de636bafa24ad46f13e54f60a4f304980a7fcf37f0d3523e3",
+        "344bd1ae0052b41504af70137cecfb4821590433fd7cd1050c678c3e0b9001fe",
+        "51dca235271a5a64cfccab58037019a75de44ece5a9fa38def9bb4e698c76c9d",
+        "6052659de45cb46b06538de21a76b5ab22434a68441c2e7e9dc98799156efd73",
+        "af6d58a4fd9947b3aaca12f0c7a1e1e61ea887af912250278c977e96295810b3",
+        "bb1bec849b2d29e6aec0c0e4a33b58a290ad51110fb291216f5705e3c903efd3",
+        "bee4374f6548aa41c3b1e91d0554f39201e576783244a3df2ade24585ad5ad7c",
+        "e6cb82774c9d5a120eac5aaa8bbecfd85d5283bc3d0cb776a1242fb22fc7708d"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".grok/skills/break-loop/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "788fbdaaf3e1bdf47c5e2d32ffec49f480378d9a6497edd2db3fbff99862ab18"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".grok/skills/check/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "0aca4c6b51dc948f8e2c0632b3335601aece830aff2a53d4825fe282176ee15a",
+        "34c6d27d4b702985fc0e9c61e8713deaa5ee198321a93a97fe5646f5b66223a7",
+        "390a94f0be61190d483336c17d4a905f46a6091e58a6db099ca7424979dc1f23",
+        "55d8196a96b88f372747231501a03be6edbd62da54a22bfbae3a67045d30e8a0",
+        "5ffe60f53e34211348ac07ccf48c591c75a2ebfdd53e44c112002afd6ee4f020",
+        "97ca71ba97b88ad8cc94b35c1c41abbb9bbe867ee2d7e9a0608a1df73604cdcd",
+        "d2c5d1fcfc6cdda587e2c53fcf4f4a16bb41d6890d6a54cfe18ce8391ca33256",
+        "f3e5c1ce7ef035b8edbac0395a90adcd10d1778eaf0150cdec4bd9ece10a6b4b"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".kilocode/skills/before-dev/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "30b8a43f4432af5de636bafa24ad46f13e54f60a4f304980a7fcf37f0d3523e3",
+        "344bd1ae0052b41504af70137cecfb4821590433fd7cd1050c678c3e0b9001fe",
+        "51dca235271a5a64cfccab58037019a75de44ece5a9fa38def9bb4e698c76c9d",
+        "6052659de45cb46b06538de21a76b5ab22434a68441c2e7e9dc98799156efd73",
+        "af6d58a4fd9947b3aaca12f0c7a1e1e61ea887af912250278c977e96295810b3",
+        "bb1bec849b2d29e6aec0c0e4a33b58a290ad51110fb291216f5705e3c903efd3",
+        "bee4374f6548aa41c3b1e91d0554f39201e576783244a3df2ade24585ad5ad7c",
+        "e6cb82774c9d5a120eac5aaa8bbecfd85d5283bc3d0cb776a1242fb22fc7708d"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".kilocode/skills/break-loop/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "788fbdaaf3e1bdf47c5e2d32ffec49f480378d9a6497edd2db3fbff99862ab18"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".kilocode/skills/check/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "0aca4c6b51dc948f8e2c0632b3335601aece830aff2a53d4825fe282176ee15a",
+        "34c6d27d4b702985fc0e9c61e8713deaa5ee198321a93a97fe5646f5b66223a7",
+        "390a94f0be61190d483336c17d4a905f46a6091e58a6db099ca7424979dc1f23",
+        "55d8196a96b88f372747231501a03be6edbd62da54a22bfbae3a67045d30e8a0",
+        "5ffe60f53e34211348ac07ccf48c591c75a2ebfdd53e44c112002afd6ee4f020",
+        "97ca71ba97b88ad8cc94b35c1c41abbb9bbe867ee2d7e9a0608a1df73604cdcd",
+        "d2c5d1fcfc6cdda587e2c53fcf4f4a16bb41d6890d6a54cfe18ce8391ca33256",
+        "f3e5c1ce7ef035b8edbac0395a90adcd10d1778eaf0150cdec4bd9ece10a6b4b"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".kiro/skills/before-dev/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "30b8a43f4432af5de636bafa24ad46f13e54f60a4f304980a7fcf37f0d3523e3",
+        "344bd1ae0052b41504af70137cecfb4821590433fd7cd1050c678c3e0b9001fe",
+        "51dca235271a5a64cfccab58037019a75de44ece5a9fa38def9bb4e698c76c9d",
+        "6052659de45cb46b06538de21a76b5ab22434a68441c2e7e9dc98799156efd73",
+        "af6d58a4fd9947b3aaca12f0c7a1e1e61ea887af912250278c977e96295810b3",
+        "bb1bec849b2d29e6aec0c0e4a33b58a290ad51110fb291216f5705e3c903efd3",
+        "bee4374f6548aa41c3b1e91d0554f39201e576783244a3df2ade24585ad5ad7c",
+        "e6cb82774c9d5a120eac5aaa8bbecfd85d5283bc3d0cb776a1242fb22fc7708d"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".kiro/skills/break-loop/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "788fbdaaf3e1bdf47c5e2d32ffec49f480378d9a6497edd2db3fbff99862ab18"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".kiro/skills/check/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "0aca4c6b51dc948f8e2c0632b3335601aece830aff2a53d4825fe282176ee15a",
+        "34c6d27d4b702985fc0e9c61e8713deaa5ee198321a93a97fe5646f5b66223a7",
+        "390a94f0be61190d483336c17d4a905f46a6091e58a6db099ca7424979dc1f23",
+        "55d8196a96b88f372747231501a03be6edbd62da54a22bfbae3a67045d30e8a0",
+        "5ffe60f53e34211348ac07ccf48c591c75a2ebfdd53e44c112002afd6ee4f020",
+        "97ca71ba97b88ad8cc94b35c1c41abbb9bbe867ee2d7e9a0608a1df73604cdcd",
+        "d2c5d1fcfc6cdda587e2c53fcf4f4a16bb41d6890d6a54cfe18ce8391ca33256",
+        "f3e5c1ce7ef035b8edbac0395a90adcd10d1778eaf0150cdec4bd9ece10a6b4b"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".omp/skills/before-dev/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "30b8a43f4432af5de636bafa24ad46f13e54f60a4f304980a7fcf37f0d3523e3",
+        "344bd1ae0052b41504af70137cecfb4821590433fd7cd1050c678c3e0b9001fe",
+        "51dca235271a5a64cfccab58037019a75de44ece5a9fa38def9bb4e698c76c9d",
+        "6052659de45cb46b06538de21a76b5ab22434a68441c2e7e9dc98799156efd73",
+        "af6d58a4fd9947b3aaca12f0c7a1e1e61ea887af912250278c977e96295810b3",
+        "bb1bec849b2d29e6aec0c0e4a33b58a290ad51110fb291216f5705e3c903efd3",
+        "bee4374f6548aa41c3b1e91d0554f39201e576783244a3df2ade24585ad5ad7c",
+        "e6cb82774c9d5a120eac5aaa8bbecfd85d5283bc3d0cb776a1242fb22fc7708d"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".omp/skills/break-loop/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "788fbdaaf3e1bdf47c5e2d32ffec49f480378d9a6497edd2db3fbff99862ab18"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".omp/skills/check/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "0aca4c6b51dc948f8e2c0632b3335601aece830aff2a53d4825fe282176ee15a",
+        "34c6d27d4b702985fc0e9c61e8713deaa5ee198321a93a97fe5646f5b66223a7",
+        "390a94f0be61190d483336c17d4a905f46a6091e58a6db099ca7424979dc1f23",
+        "55d8196a96b88f372747231501a03be6edbd62da54a22bfbae3a67045d30e8a0",
+        "5ffe60f53e34211348ac07ccf48c591c75a2ebfdd53e44c112002afd6ee4f020",
+        "97ca71ba97b88ad8cc94b35c1c41abbb9bbe867ee2d7e9a0608a1df73604cdcd",
+        "d2c5d1fcfc6cdda587e2c53fcf4f4a16bb41d6890d6a54cfe18ce8391ca33256",
+        "f3e5c1ce7ef035b8edbac0395a90adcd10d1778eaf0150cdec4bd9ece10a6b4b"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".opencode/skills/before-dev/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "30b8a43f4432af5de636bafa24ad46f13e54f60a4f304980a7fcf37f0d3523e3",
+        "344bd1ae0052b41504af70137cecfb4821590433fd7cd1050c678c3e0b9001fe",
+        "51dca235271a5a64cfccab58037019a75de44ece5a9fa38def9bb4e698c76c9d",
+        "6052659de45cb46b06538de21a76b5ab22434a68441c2e7e9dc98799156efd73",
+        "af6d58a4fd9947b3aaca12f0c7a1e1e61ea887af912250278c977e96295810b3",
+        "bb1bec849b2d29e6aec0c0e4a33b58a290ad51110fb291216f5705e3c903efd3",
+        "bee4374f6548aa41c3b1e91d0554f39201e576783244a3df2ade24585ad5ad7c",
+        "e6cb82774c9d5a120eac5aaa8bbecfd85d5283bc3d0cb776a1242fb22fc7708d"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".opencode/skills/break-loop/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "788fbdaaf3e1bdf47c5e2d32ffec49f480378d9a6497edd2db3fbff99862ab18"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".opencode/skills/check/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "0aca4c6b51dc948f8e2c0632b3335601aece830aff2a53d4825fe282176ee15a",
+        "34c6d27d4b702985fc0e9c61e8713deaa5ee198321a93a97fe5646f5b66223a7",
+        "390a94f0be61190d483336c17d4a905f46a6091e58a6db099ca7424979dc1f23",
+        "55d8196a96b88f372747231501a03be6edbd62da54a22bfbae3a67045d30e8a0",
+        "5ffe60f53e34211348ac07ccf48c591c75a2ebfdd53e44c112002afd6ee4f020",
+        "97ca71ba97b88ad8cc94b35c1c41abbb9bbe867ee2d7e9a0608a1df73604cdcd",
+        "d2c5d1fcfc6cdda587e2c53fcf4f4a16bb41d6890d6a54cfe18ce8391ca33256",
+        "f3e5c1ce7ef035b8edbac0395a90adcd10d1778eaf0150cdec4bd9ece10a6b4b"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".qoder/skills/before-dev/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "30b8a43f4432af5de636bafa24ad46f13e54f60a4f304980a7fcf37f0d3523e3",
+        "344bd1ae0052b41504af70137cecfb4821590433fd7cd1050c678c3e0b9001fe",
+        "51dca235271a5a64cfccab58037019a75de44ece5a9fa38def9bb4e698c76c9d",
+        "6052659de45cb46b06538de21a76b5ab22434a68441c2e7e9dc98799156efd73",
+        "af6d58a4fd9947b3aaca12f0c7a1e1e61ea887af912250278c977e96295810b3",
+        "bb1bec849b2d29e6aec0c0e4a33b58a290ad51110fb291216f5705e3c903efd3",
+        "bee4374f6548aa41c3b1e91d0554f39201e576783244a3df2ade24585ad5ad7c",
+        "e6cb82774c9d5a120eac5aaa8bbecfd85d5283bc3d0cb776a1242fb22fc7708d"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".qoder/skills/break-loop/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "788fbdaaf3e1bdf47c5e2d32ffec49f480378d9a6497edd2db3fbff99862ab18"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".qoder/skills/check/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "0aca4c6b51dc948f8e2c0632b3335601aece830aff2a53d4825fe282176ee15a",
+        "34c6d27d4b702985fc0e9c61e8713deaa5ee198321a93a97fe5646f5b66223a7",
+        "390a94f0be61190d483336c17d4a905f46a6091e58a6db099ca7424979dc1f23",
+        "55d8196a96b88f372747231501a03be6edbd62da54a22bfbae3a67045d30e8a0",
+        "5ffe60f53e34211348ac07ccf48c591c75a2ebfdd53e44c112002afd6ee4f020",
+        "97ca71ba97b88ad8cc94b35c1c41abbb9bbe867ee2d7e9a0608a1df73604cdcd",
+        "d2c5d1fcfc6cdda587e2c53fcf4f4a16bb41d6890d6a54cfe18ce8391ca33256",
+        "f3e5c1ce7ef035b8edbac0395a90adcd10d1778eaf0150cdec4bd9ece10a6b4b"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".reasonix/skills/before-dev/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "30b8a43f4432af5de636bafa24ad46f13e54f60a4f304980a7fcf37f0d3523e3",
+        "344bd1ae0052b41504af70137cecfb4821590433fd7cd1050c678c3e0b9001fe",
+        "51dca235271a5a64cfccab58037019a75de44ece5a9fa38def9bb4e698c76c9d",
+        "6052659de45cb46b06538de21a76b5ab22434a68441c2e7e9dc98799156efd73",
+        "af6d58a4fd9947b3aaca12f0c7a1e1e61ea887af912250278c977e96295810b3",
+        "bb1bec849b2d29e6aec0c0e4a33b58a290ad51110fb291216f5705e3c903efd3",
+        "bee4374f6548aa41c3b1e91d0554f39201e576783244a3df2ade24585ad5ad7c",
+        "e6cb82774c9d5a120eac5aaa8bbecfd85d5283bc3d0cb776a1242fb22fc7708d"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".reasonix/skills/break-loop/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "788fbdaaf3e1bdf47c5e2d32ffec49f480378d9a6497edd2db3fbff99862ab18"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".snow/skills/before-dev/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "30b8a43f4432af5de636bafa24ad46f13e54f60a4f304980a7fcf37f0d3523e3",
+        "344bd1ae0052b41504af70137cecfb4821590433fd7cd1050c678c3e0b9001fe",
+        "51dca235271a5a64cfccab58037019a75de44ece5a9fa38def9bb4e698c76c9d",
+        "6052659de45cb46b06538de21a76b5ab22434a68441c2e7e9dc98799156efd73",
+        "af6d58a4fd9947b3aaca12f0c7a1e1e61ea887af912250278c977e96295810b3",
+        "bb1bec849b2d29e6aec0c0e4a33b58a290ad51110fb291216f5705e3c903efd3",
+        "bee4374f6548aa41c3b1e91d0554f39201e576783244a3df2ade24585ad5ad7c",
+        "e6cb82774c9d5a120eac5aaa8bbecfd85d5283bc3d0cb776a1242fb22fc7708d"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".snow/skills/break-loop/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "788fbdaaf3e1bdf47c5e2d32ffec49f480378d9a6497edd2db3fbff99862ab18"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".snow/skills/check/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "0aca4c6b51dc948f8e2c0632b3335601aece830aff2a53d4825fe282176ee15a",
+        "34c6d27d4b702985fc0e9c61e8713deaa5ee198321a93a97fe5646f5b66223a7",
+        "390a94f0be61190d483336c17d4a905f46a6091e58a6db099ca7424979dc1f23",
+        "55d8196a96b88f372747231501a03be6edbd62da54a22bfbae3a67045d30e8a0",
+        "5ffe60f53e34211348ac07ccf48c591c75a2ebfdd53e44c112002afd6ee4f020",
+        "97ca71ba97b88ad8cc94b35c1c41abbb9bbe867ee2d7e9a0608a1df73604cdcd",
+        "d2c5d1fcfc6cdda587e2c53fcf4f4a16bb41d6890d6a54cfe18ce8391ca33256",
+        "f3e5c1ce7ef035b8edbac0395a90adcd10d1778eaf0150cdec4bd9ece10a6b4b"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".trae/skills/before-dev/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "30b8a43f4432af5de636bafa24ad46f13e54f60a4f304980a7fcf37f0d3523e3",
+        "344bd1ae0052b41504af70137cecfb4821590433fd7cd1050c678c3e0b9001fe",
+        "51dca235271a5a64cfccab58037019a75de44ece5a9fa38def9bb4e698c76c9d",
+        "6052659de45cb46b06538de21a76b5ab22434a68441c2e7e9dc98799156efd73",
+        "af6d58a4fd9947b3aaca12f0c7a1e1e61ea887af912250278c977e96295810b3",
+        "bb1bec849b2d29e6aec0c0e4a33b58a290ad51110fb291216f5705e3c903efd3",
+        "bee4374f6548aa41c3b1e91d0554f39201e576783244a3df2ade24585ad5ad7c",
+        "e6cb82774c9d5a120eac5aaa8bbecfd85d5283bc3d0cb776a1242fb22fc7708d"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".trae/skills/break-loop/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "788fbdaaf3e1bdf47c5e2d32ffec49f480378d9a6497edd2db3fbff99862ab18"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".trae/skills/check/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "0aca4c6b51dc948f8e2c0632b3335601aece830aff2a53d4825fe282176ee15a",
+        "34c6d27d4b702985fc0e9c61e8713deaa5ee198321a93a97fe5646f5b66223a7",
+        "390a94f0be61190d483336c17d4a905f46a6091e58a6db099ca7424979dc1f23",
+        "55d8196a96b88f372747231501a03be6edbd62da54a22bfbae3a67045d30e8a0",
+        "5ffe60f53e34211348ac07ccf48c591c75a2ebfdd53e44c112002afd6ee4f020",
+        "97ca71ba97b88ad8cc94b35c1c41abbb9bbe867ee2d7e9a0608a1df73604cdcd",
+        "d2c5d1fcfc6cdda587e2c53fcf4f4a16bb41d6890d6a54cfe18ce8391ca33256",
+        "f3e5c1ce7ef035b8edbac0395a90adcd10d1778eaf0150cdec4bd9ece10a6b4b"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".zcode/skills/before-dev/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "30b8a43f4432af5de636bafa24ad46f13e54f60a4f304980a7fcf37f0d3523e3",
+        "344bd1ae0052b41504af70137cecfb4821590433fd7cd1050c678c3e0b9001fe",
+        "51dca235271a5a64cfccab58037019a75de44ece5a9fa38def9bb4e698c76c9d",
+        "6052659de45cb46b06538de21a76b5ab22434a68441c2e7e9dc98799156efd73",
+        "af6d58a4fd9947b3aaca12f0c7a1e1e61ea887af912250278c977e96295810b3",
+        "bb1bec849b2d29e6aec0c0e4a33b58a290ad51110fb291216f5705e3c903efd3",
+        "bee4374f6548aa41c3b1e91d0554f39201e576783244a3df2ade24585ad5ad7c",
+        "e6cb82774c9d5a120eac5aaa8bbecfd85d5283bc3d0cb776a1242fb22fc7708d"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".zcode/skills/break-loop/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "788fbdaaf3e1bdf47c5e2d32ffec49f480378d9a6497edd2db3fbff99862ab18"
+      ]
+    },
+    {
+      "type": "safe-file-delete",
+      "from": ".zcode/skills/check/SKILL.md",
+      "description": "Retire standalone workflow skill",
+      "allowed_hashes": [
+        "0aca4c6b51dc948f8e2c0632b3335601aece830aff2a53d4825fe282176ee15a",
+        "34c6d27d4b702985fc0e9c61e8713deaa5ee198321a93a97fe5646f5b66223a7",
+        "390a94f0be61190d483336c17d4a905f46a6091e58a6db099ca7424979dc1f23",
+        "55d8196a96b88f372747231501a03be6edbd62da54a22bfbae3a67045d30e8a0",
+        "5ffe60f53e34211348ac07ccf48c591c75a2ebfdd53e44c112002afd6ee4f020",
+        "97ca71ba97b88ad8cc94b35c1c41abbb9bbe867ee2d7e9a0608a1df73604cdcd",
+        "d2c5d1fcfc6cdda587e2c53fcf4f4a16bb41d6890d6a54cfe18ce8391ca33256",
+        "f3e5c1ce7ef035b8edbac0395a90adcd10d1778eaf0150cdec4bd9ece10a6b4b"
+      ]
+    }
+  ]
+}

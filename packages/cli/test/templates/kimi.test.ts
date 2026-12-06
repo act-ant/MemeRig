@@ -86,9 +86,7 @@ describe("kimi collectKimiTemplates", () => {
     // User-invocable entry points (/skill:<name>)
     expect(files.has(".kimi-code/skills/start/SKILL.md")).toBe(true);
     expect(files.has(".kimi-code/skills/continue/SKILL.md")).toBe(true);
-    expect(files.has(".kimi-code/skills/finish-work/SKILL.md")).toBe(
-      true,
-    );
+    expect(files.has(".kimi-code/skills/finish-work/SKILL.md")).toBe(true);
 
     // MemeRig agent prompts (also installed as `.kimi-code/agents/*.md`)
     expect(files.has(".kimi-code/skills/memerig-implement/SKILL.md")).toBe(
@@ -132,15 +130,13 @@ describe("kimi collectKimiTemplates", () => {
 
   it("writes workflow + bundled skills to the shared .agents/skills/ root", () => {
     const files = collectKimiTemplates();
-    expect(files.has(".agents/skills/check/SKILL.md")).toBe(true);
-    expect(files.has(".agents/skills/before-dev/SKILL.md")).toBe(true);
+    expect(files.has(".agents/skills/brainstorm/SKILL.md")).toBe(true);
+    expect(files.has(".agents/skills/update-spec/SKILL.md")).toBe(true);
     expect(files.has(".agents/skills/meta/SKILL.md")).toBe(true);
     // Command-as-skill files stay Kimi-private (Codex owns the shared
     // start/continue/finish-work fallback copies).
     expect(files.has(".agents/skills/start/SKILL.md")).toBe(false);
-    expect(files.has(".agents/skills/finish-work/SKILL.md")).toBe(
-      false,
-    );
+    expect(files.has(".agents/skills/finish-work/SKILL.md")).toBe(false);
   });
 
   it("renders .agents/skills/ files byte-identically to Pi's shared writes", () => {

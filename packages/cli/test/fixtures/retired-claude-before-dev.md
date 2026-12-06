@@ -1,3 +1,8 @@
+---
+name: before-dev
+description: "Discovers and injects project-specific coding guidelines from .memerig/spec/ before implementation begins. Reads spec indexes, pre-development checklists, and shared thinking guides for the target package. Use when starting a new coding task, before writing any code, switching to a different package, or needing to refresh project conventions and standards."
+---
+
 Read the relevant development guidelines before starting your task.
 
 Execute these steps:
@@ -25,7 +30,7 @@ Execute these steps:
 
 4. **Discover packages and their spec layers**:
    ```bash
-   python3 ./.memerig/scripts/get_context.py --mode packages
+   python ./.memerig/scripts/get_context.py --mode packages
    ```
 
 5. **Identify which specs apply** to your task based on:

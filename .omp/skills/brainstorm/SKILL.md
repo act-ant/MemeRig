@@ -5,7 +5,7 @@ description: "Guides collaborative requirements discovery before implementation.
 
 # Brainstorm - Requirements Discovery (AI Coding Enhanced)
 
-**CoreRule**: Interview me relentlessly about every aspect of this plan until we reach a shared understanding. Walk down each branch of the design tree, resolving dependencies between decisions one-by-one. For each question, provide your recommended answer.
+**Planning rule**. Resolve consequential user-owned decisions one at a time. Use the repository and the conversation to settle clear details.
 
 Ask the questions one at a time.
 
@@ -36,7 +36,7 @@ Triggered from /memerig:start when the user describes a development task, especi
 ## Core Principles (Non-negotiable)
 
 1. **Task-first (capture early)**
-   Always ensure a task exists at the start so the user's ideas are recorded immediately.
+   Create a planning task for clear substantive work. Use the Phase Index triage for questions and determinate edits.
 
 2. **Action before asking**
    If you can derive the answer from repo code, docs, configs, conventions, or quick research — do that first.
@@ -59,9 +59,9 @@ Triggered from /memerig:start when the user describes a development task, especi
 
 ---
 
-## Step 0: Ensure Task Exists (ALWAYS)
+## Step 0: Prepare the Planning Task
 
-Before any Q&A, ensure a task exists. If none exists, create one immediately.
+For substantive work, continue the existing task or create one from the request and repository context.
 
 * Use a **temporary working title** derived from the user's message.
 * It's OK if the title is imperfect — refine later in PRD.
@@ -145,16 +145,9 @@ Write findings into PRD:
 
 ---
 
-## Step 2: Classify Complexity (still useful, not gating task creation)
+## Step 2: Classify Complexity
 
-| Complexity   | Criteria                                               | Action                                      |
-| ------------ | ------------------------------------------------------ | ------------------------------------------- |
-| **Trivial**  | Single-line fix, typo, obvious change                  | Skip brainstorm, implement directly         |
-| **Simple**   | Clear goal, 1–2 files, scope well-defined              | Ask 1 confirm question, then implement      |
-| **Moderate** | Multiple files, some ambiguity                         | Light brainstorm (2–3 high-value questions) |
-| **Complex**  | Vague goal, architectural choices, multiple approaches | Full brainstorm                             |
-
-> Note: Task already exists from Step 0. Classification only affects depth of brainstorming.
+Handle questions and determinate local edits directly. For a clear lightweight task, write the PRD and proceed under workflow step 1.4 when the request or prior context authorizes implementation. If work is exploratory or a product decision remains open, stay in planning. Complex tasks need `design.md`, `implement.md`, and approval of the current plan.
 
 ---
 
@@ -293,9 +286,9 @@ Then ask **one** preference question:
 
 ---
 
-## Step 5: Expansion Sweep (DIVERGE) — Required after initial understanding
+## Step 5: Consider Related Scenarios
 
-After you can summarize the goal, proactively broaden thinking before converging.
+Consider the following when they affect the agreed outcome. Raise only consequential choices the user still needs to make.
 
 ### Expansion categories (keep to 1–2 bullets each)
 
@@ -314,29 +307,7 @@ After you can summarize the goal, proactively broaden thinking before converging
    * Conflicts, offline/network failure, retries, idempotency, compatibility, rollback
    * Input validation, security boundaries, permission checks
 
-### Expansion message template (to user)
-
-```markdown
-I understand you want to implement: <current goal>.
-
-Before diving into design, let me quickly diverge to consider three categories (to avoid rework later):
-
-1. Future evolution: <1–2 bullets>
-2. Related scenarios: <1–2 bullets>
-3. Failure/edge cases: <1–2 bullets>
-
-For this MVP, which would you like to include (or none)?
-
-1. Current requirement only (minimal viable)
-2. Add <X> (reserve for future extension)
-3. Add <Y> (improve robustness/consistency)
-4. Other: describe your preference
-```
-
-Then update PRD:
-
-* What's in MVP → `Requirements`
-* What's excluded → `Out of Scope`
+Record confirmed scope in the PRD. Ask one focused question if a trade-off remains.
 
 ---
 
@@ -409,7 +380,7 @@ Record the outcome in PRD as an ADR-lite section:
 
 ## Step 8: Final Confirmation + Implementation Plan
 
-When open questions are resolved, confirm complete requirements with a structured summary:
+When open questions are resolved, prepare the artifacts. Ask for review when the current complex plan still needs approval. For clear lightweight work, apply the current workflow’s step 1.4 directly.
 
 ### Final confirmation format
 
@@ -517,25 +488,7 @@ Context / Decision / Consequences
 
 ## Integration with Start Workflow
 
-After brainstorm completes (Step 8 confirmation approved), the flow continues to the Task Workflow's **Phase 2: Prepare for Implementation**:
-
-```text
-Brainstorm
-  Step 0: Create task directory + seed PRD
-  Step 1–7: Discover requirements, research, converge
-  Step 8: Final confirmation → user approves
-  ↓
-Task Workflow Phase 2 (Prepare for Implementation)
-  Code-Spec Depth Check (if applicable)
-  → Research codebase (based on confirmed PRD)
-  → Configure code-spec context (jsonl files)
-  → Activate task
-  ↓
-Task Workflow Phase 3 (Execute)
-  Implement → Check → Complete
-```
-
-The task directory and PRD already exist from brainstorm, so Phase 1 of the Task Workflow is skipped entirely.
+Apply step 1.4 in `.memerig/workflow.md`. Use the task’s existing conversation and artifacts to determine whether implementation is authorized.
 
 ---
 

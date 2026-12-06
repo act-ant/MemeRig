@@ -7,9 +7,7 @@ description: "Guides collaborative requirements discovery before implementation.
 
 ## Non-Negotiable Planning Contract
 
-A request to build, implement, fix, refactor, or "go ahead" is not approval to leave planning. Task-creation consent is also not implementation approval.
-
-For every non-trivial task, the user must respond at least once after the initial request before implementation begins. If no clarification is needed, that response must approve the final planning summary described below.
+For clear lightweight work, the request or prior context can authorize implementation. For complex work, obtain the user’s approval of the current plan. Keep requests for exploration in planning.
 
 While any user-owned product, scope, UX, compatibility, risk, or acceptance decision remains unresolved, end the turn with exactly one highest-value question. Do not edit product code, dispatch implementation, or run `task.py start`.
 
@@ -29,7 +27,7 @@ Use this skill during Phase 1 planning to turn the user's request into clear req
 
 ## Preconditions
 
-Use this skill only after task-creation consent has been given and the user is ready to enter MemeRig planning.
+Use this skill for substantive planning. If the user asks a question, requests a read-only check or a determinate local edit, or explicitly skips MemeRig, follow workflow triage and handle it directly.
 
 If no task exists yet, create one:
 
@@ -37,7 +35,7 @@ If no task exists yet, create one:
 TASK_DIR=$(python3 ./.memerig/scripts/task.py create "<short task title>" --description "<one-line summary>" --slug <slug>)
 ```
 
-Use a concise title from the user's request. Both the title and `--description` must be non-empty — `create` rejects blanks, and a record with either one empty is refused at archive. Use a slug without a date prefix. `task.py create` adds the `MM-DD-` directory prefix automatically.
+Use a concise title and derive the description, readable slug, and applicable package from the request and repository. Omit `--description` if the title is sufficient. Use a slug without the `MM-DD-` date prefix.
 
 `task.py create` creates the default `prd.md`. Update that file with the current understanding before asking follow-up questions.
 
@@ -57,8 +55,8 @@ Use a concise title from the user's request. Both the title and `--description` 
 5. After each user answer, update `prd.md`, recompute the decision inventory, and repeat from step 2.
 6. When no user-owned decision remains, create or update `design.md` and `implement.md` for complex tasks.
 7. Run the requirement convergence gate, then the PRD convergence pass.
-8. Present the final planning summary and stop. Do not run `task.py start` or edit product code in the same turn.
-9. Only a subsequent user message that explicitly approves the latest planning summary authorizes `task.py start` and implementation. If the artifacts change materially after approval, repeat the final review.
+8. For a clear lightweight task with execution intent, proceed under workflow step 1.4 once the PRD and any required context are ready. If the user only asked for a proposal, present it and keep the task in planning.
+9. For complex work, present the planning summary and obtain approval of the current plan before `task.py start`. If the user already approved that plan, proceed. Ask for review again if the plan changes materially.
 
 Do not invent a project-specific product/spec hierarchy. If the repository already has product, domain, or spec docs, use them. If it does not, proceed with the evidence that exists.
 
@@ -77,9 +75,7 @@ Do not ask process questions such as whether to search, inspect files, or contin
 
 Recommendations are not default selections. Never choose a recommended product decision on the user's behalf merely because the user asked for implementation.
 
-Do not manufacture clarification questions when the request and repository evidence already resolve every decision. In that case, proceed directly to the final planning summary, which still requires a subsequent explicit approval.
-
-The final review is a required phase-transition gate, not a prohibited process question. Task-creation consent, the initial implementation request, and approval given before the latest final summary do not satisfy this gate.
+When the request and repository evidence resolve every decision, finish the artifacts and apply the activation criteria above.
 
 ## Thinking Framework: First Principles Analysis
 
@@ -135,7 +131,7 @@ Before final review, verify all of the following:
 - blocking open questions are empty
 - technical unknowns are researched or explicitly deferred without changing MVP behavior
 
-Lightweight tasks may omit `design.md` and `implement.md`; they may not skip evidence inspection, requirement convergence, final review, or fresh implementation approval.
+Lightweight tasks may omit `design.md` and `implement.md`. Inspect the evidence and converge requirements before applying the activation criteria.
 
 The final planning summary must show Goal, In Scope, Out of Scope, Acceptance Criteria, Key Decisions, relevant Risks or Deferred Items, and artifact status.
 
@@ -167,7 +163,7 @@ The final planning summary must show Goal, In Scope, Out of Scope, Acceptance Cr
 
 Lightweight tasks may have only `prd.md`. Complex tasks must have `prd.md`, `design.md`, and `implement.md` before `task.py start`.
 
-`implement.md` is not a replacement for `implement.jsonl`. Use JSONL files only for manifest-style spec and research references when the task needs them.
+Review the baseline context seeded by `task.py create` in `implement.jsonl` and `check.jsonl`. Add relevant spec bodies, adopted rule bodies, and research needed for this task. Both manifests need real entries for dispatch, including each applicable adopted rule body. Inline work loads context in step 2.1.
 
 ## PRD Convergence Pass
 
@@ -193,7 +189,5 @@ Before declaring planning ready:
 - Repository-answerable questions have already been answered through inspection.
 - Blocking open questions are empty.
 - Complex tasks have `design.md` and `implement.md`.
-- The latest final planning summary has been presented to the user.
-- In a subsequent message, the user explicitly approved that summary for implementation.
-
-Do not start implementation merely because the user originally asked for implementation.
+- For a clear lightweight task, execution is authorized by the request or prior context.
+- For complex work, the user has approved the current plan.

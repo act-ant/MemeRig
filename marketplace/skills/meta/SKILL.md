@@ -238,8 +238,8 @@ MemeRig transforms AI assistants into structured development partners through **
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
 │                        USER INTERACTION                              │
-│  /memerig:start  /memerig:brainstorm  /memerig:parallel             │
-│  /memerig:finish-work  /memerig:before-dev  /memerig:check          │
+│  start / continue / finish-work                                    │
+│  brainstorm / update-spec                                          │
 └─────────────────────────────────┬───────────────────────────────────┘
                                   │
 ┌─────────────────────────────────▼───────────────────────────────────┐

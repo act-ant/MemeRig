@@ -344,19 +344,9 @@ Before finishing your code-spec update:
 
 ---
 
-## Relationship to Other Commands
+## Debug Retrospective
 
-```
-Development Flow:
-  Learn something -> / -> Knowledge captured
-       ->                                  -> 
-  / ←──────────────────── Future sessions benefit
-  (deep bug analysis)
-```
-
-- `/` - Analyzes bugs deeply, often reveals spec updates needed
-- `/` - Actually makes the updates (this command)
-- `/` - Reminds you to check if specs need updates
+When the same issue recurs, trace the failure to its root cause using code, logs, and reproductions. Explain why each earlier fix missed the cause. Identify a concrete prevention step, such as regression coverage, a shared guard, or a documented contract. Record durable findings in the affected spec and link the evidence.
 
 ---
 

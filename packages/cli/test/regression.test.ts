@@ -63,9 +63,7 @@ import {
   PLATFORM_IDS,
 } from "../src/configurators/index.js";
 import { setWriteMode } from "../src/utils/file-writer.js";
-import {
-  workspaceIndexContent,
-} from "../src/templates/markdown/index.js";
+import { workspaceIndexContent } from "../src/templates/markdown/index.js";
 import * as markdownExports from "../src/templates/markdown/index.js";
 import { MemerigContext } from "../../templates/assets/opencode/lib/memerig-context.js";
 
@@ -1229,7 +1227,10 @@ describe("regression: JSON read/write failure reporting", () => {
       ]).status,
     ).toBe(0);
     const name = `${datePrefix}-latin`;
-    fs.writeFileSync(taskJsonPath(name), Buffer.from([0x7b, 0x22, 0xff, 0x22, 0x7d]));
+    fs.writeFileSync(
+      taskJsonPath(name),
+      Buffer.from([0x7b, 0x22, 0xff, 0x22, 0x7d]),
+    );
 
     const r = runTask(["set-meta", name, "k", "v"]);
     expect(r.status).not.toBe(0);
@@ -5382,8 +5383,7 @@ print(json.dumps({
       ),
     );
 
-    const unicodePrompt =
-      "检查测试质量。\n第二行 TOKEN_CODEBUDDY_HOOK_TEST";
+    const unicodePrompt = "检查测试质量。\n第二行 TOKEN_CODEBUDDY_HOOK_TEST";
     const hookOutput = runPython(
       path.join(".codebuddy", "hooks", "inject-subagent-context.py"),
       JSON.stringify({
@@ -6624,9 +6624,7 @@ print(json.dumps({
     expect(parsed.hookSpecificOutput.additionalContext).toContain(
       "Status: no_task",
     );
-    expect(parsed.hookSpecificOutput.additionalContext).toContain(
-      "brainstorm",
-    );
+    expect(parsed.hookSpecificOutput.additionalContext).toContain("brainstorm");
   });
 
   it("reports task_error when task.json is malformed", () => {
@@ -6652,7 +6650,9 @@ print(json.dumps({
     };
     const context = parsed.hookSpecificOutput.additionalContext;
     expect(context).toContain("Task: issue-106 (task_error)");
-    expect(context).toContain("Repair the active task record before continuing.");
+    expect(context).toContain(
+      "Repair the active task record before continuing.",
+    );
     expect(context).not.toContain("Status: no_task");
   });
 
@@ -6696,7 +6696,9 @@ print(json.dumps({
     };
     const context = parsed.hookSpecificOutput.additionalContext;
     expect(context).toContain("Task: issue-106 (task_error)");
-    expect(context).toContain("Repair the active task record before continuing.");
+    expect(context).toContain(
+      "Repair the active task record before continuing.",
+    );
     expect(context).not.toContain("Status: no_task");
   });
 
@@ -6725,27 +6727,14 @@ print(json.dumps({
     );
   });
 
-  it("[workflow-state] silent exit 0 when not a MemeRig project (no .memerig/ dir)", () => {
-    // No .memerig/ at all — hook should silently exit
-    writeWorkflowStateHook();
-    fs.rmSync(path.join(tmpDir, ".memerig"), { recursive: true, force: true });
-    fs.mkdirSync(path.join(tmpDir, ".memerig", "hooks"), { recursive: true });
-    fs.copyFileSync(
-      path.join(
-        __dirname,
-        "..",
-        "../templates/assets",
-        "shared-hooks",
-        "inject-workflow-state.py",
-      ),
-      path.join(tmpDir, ".memerig", "hooks", "inject-workflow-state.py"),
-    );
-    // Now .memerig/ exists only as a parent for the hook script — need to move
-    // the hook out of .memerig/ so root-finding fails. Use a fully separate dir.
-    const nonMemerigDir = fs.mkdtempSync(
-      path.join(os.tmpdir(), "non-memerig-"),
-    );
+  it("[workflow-state] a home containing only user rules is not a project", () => {
+    const homeDir = fs.mkdtempSync(path.join(os.tmpdir(), "memerig-home-"));
     try {
+      const rules = path.join(homeDir, ".memerig", "rules");
+      fs.mkdirSync(rules, { recursive: true });
+      fs.writeFileSync(path.join(rules, "personal.md"), "# Personal rules\n");
+      const nonMemerigDir = path.join(homeDir, "scratch");
+      fs.mkdirSync(nonMemerigDir);
       const hookPath = path.join(nonMemerigDir, "hook.py");
       fs.copyFileSync(
         path.join(
@@ -6761,10 +6750,11 @@ print(json.dumps({
         cwd: nonMemerigDir,
         input: JSON.stringify({ cwd: nonMemerigDir }),
         encoding: "utf-8",
+        env: { ...process.env, HOME: homeDir, USERPROFILE: homeDir },
       });
       expect(result.trim()).toBe("");
     } finally {
-      fs.rmSync(nonMemerigDir, { recursive: true, force: true });
+      fs.rmSync(homeDir, { recursive: true, force: true });
     }
   });
 
@@ -6867,7 +6857,7 @@ print(json.dumps({
     expect(fs.existsSync(path.join(taskDir, "check.jsonl"))).toBe(false);
   });
 
-  it("[validation-preflight] task.py create writes EMPTY jsonl when a sub-agent platform dir exists", () => {
+  it("[validation-preflight] task.py create writes empty jsonl when no baseline guidance exists", () => {
     setupTaskRepo();
     // Simulate a Claude Code install
     fs.mkdirSync(path.join(tmpDir, ".claude"), { recursive: true });
@@ -6887,13 +6877,12 @@ print(json.dumps({
     for (const jsonlName of ["implement.jsonl", "check.jsonl"]) {
       const jsonlPath = path.join(taskDir, jsonlName);
       expect(fs.existsSync(jsonlPath), `${jsonlName} should exist`).toBe(true);
-      // Empty on create — a placeholder row would pass validate locally and
-      // then fail PR preflight as unresolved scaffolding.
+      // Projects without baseline rules or layer indexes must curate context.
       expect(fs.readFileSync(jsonlPath, "utf-8"), jsonlName).toBe("");
     }
   });
 
-  it("[validation-preflight] task.py create prints jsonl curation instructions instead of writing them into the files", () => {
+  it("[validation-preflight] task.py create tells the caller how to curate missing context", () => {
     setupTaskRepo();
     fs.mkdirSync(path.join(tmpDir, ".claude"), { recursive: true });
     const taskScriptPath = path.join(tmpDir, ".memerig", "scripts", "task.py");
@@ -7075,7 +7064,7 @@ print(len(entries))
     expect(result.trim()).toBe("0");
   });
 
-  it("[#573] task.py validate fails for a freshly created task until manifests are curated", () => {
+  it("[#573] task.py validate fails for a newly created task without baseline context", () => {
     setupTaskRepo();
     fs.mkdirSync(path.join(tmpDir, ".claude"), { recursive: true });
     const taskScriptPath = path.join(tmpDir, ".memerig", "scripts", "task.py");
@@ -7129,7 +7118,12 @@ print(len(entries))
         checkContent,
         "utf-8",
       );
-      const taskScriptPath = path.join(tmpDir, ".memerig", "scripts", "task.py");
+      const taskScriptPath = path.join(
+        tmpDir,
+        ".memerig",
+        "scripts",
+        "task.py",
+      );
       return spawnSync(
         pythonCmd,
         [taskScriptPath, "validate", ".memerig/tasks/issue-106"],
@@ -7140,26 +7134,27 @@ print(len(entries))
     it("rejects a placeholder-only implement.jsonl with file, line, and remediation", () => {
       const result = validateWith(placeholderRow, curatedRow);
       expect(result.status).toBe(1);
-      expect(result.stdout).toContain("implement.jsonl:1: Placeholder `_example` row");
       expect(result.stdout).toContain(
-        '{"file": "<path>", "reason": "<why>"}',
+        "implement.jsonl:1: Placeholder `_example` row",
       );
+      expect(result.stdout).toContain('{"file": "<path>", "reason": "<why>"}');
       expect(result.stdout).toContain("Validation failed (1 errors)");
     });
 
     it("rejects a placeholder row in check.jsonl too", () => {
       const result = validateWith(curatedRow, placeholderRow);
       expect(result.status).toBe(1);
-      expect(result.stdout).toContain("check.jsonl:1: Placeholder `_example` row");
+      expect(result.stdout).toContain(
+        "check.jsonl:1: Placeholder `_example` row",
+      );
     });
 
     it("rejects a placeholder row that sits alongside curated entries", () => {
-      const result = validateWith(
-        `${placeholderRow}${curatedRow}`,
-        curatedRow,
-      );
+      const result = validateWith(`${placeholderRow}${curatedRow}`, curatedRow);
       expect(result.status).toBe(1);
-      expect(result.stdout).toContain("implement.jsonl:1: Placeholder `_example` row");
+      expect(result.stdout).toContain(
+        "implement.jsonl:1: Placeholder `_example` row",
+      );
       expect(result.stdout).toContain("Validation failed (1 errors)");
     });
 
@@ -7183,7 +7178,12 @@ print(len(entries))
         '{"file":".memerig/spec/guides/index.md","reason":"guideline"}\n';
       fs.writeFileSync(path.join(taskDir, "implement.jsonl"), curated, "utf-8");
       fs.writeFileSync(path.join(taskDir, "check.jsonl"), curated, "utf-8");
-      const taskScriptPath = path.join(tmpDir, ".memerig", "scripts", "task.py");
+      const taskScriptPath = path.join(
+        tmpDir,
+        ".memerig",
+        "scripts",
+        "task.py",
+      );
       const result = spawnSync(
         pythonCmd,
         [taskScriptPath, "validate", ".memerig/tasks/issue-106"],
@@ -7202,7 +7202,10 @@ print(len(entries))
     it("reports a non-object row instead of crashing on it", () => {
       // Valid JSON, wrong shape — the row must be an error with a line
       // number, not an AttributeError traceback out of `data.get`.
-      const result = validateWith('"just a string"\n[1, 2]\nnull\n', curatedRow);
+      const result = validateWith(
+        '"just a string"\n[1, 2]\nnull\n',
+        curatedRow,
+      );
       expect(result.status).toBe(1);
       expect(result.stderr).not.toContain("Traceback");
       for (const line of [1, 2, 3]) {
@@ -7224,7 +7227,12 @@ print(len(entries))
         "utf-8",
       );
       fs.writeFileSync(path.join(taskDir, "check.jsonl"), "", "utf-8");
-      const taskScriptPath = path.join(tmpDir, ".memerig", "scripts", "task.py");
+      const taskScriptPath = path.join(
+        tmpDir,
+        ".memerig",
+        "scripts",
+        "task.py",
+      );
       const result = spawnSync(
         pythonCmd,
         [taskScriptPath, "list-context", ".memerig/tasks/issue-106"],
@@ -7256,7 +7264,12 @@ print(len(entries))
         "utf-8",
       );
       fs.writeFileSync(path.join(archivedDir, "check.jsonl"), "", "utf-8");
-      const taskScriptPath = path.join(tmpDir, ".memerig", "scripts", "task.py");
+      const taskScriptPath = path.join(
+        tmpDir,
+        ".memerig",
+        "scripts",
+        "task.py",
+      );
       const result = spawnSync(
         pythonCmd,
         [
@@ -7267,7 +7280,9 @@ print(len(entries))
         { cwd: tmpDir, encoding: "utf-8", env: sessionEnv() },
       );
       expect(result.status).toBe(1);
-      expect(result.stdout).toContain("implement.jsonl:1: Placeholder `_example` row");
+      expect(result.stdout).toContain(
+        "implement.jsonl:1: Placeholder `_example` row",
+      );
     });
   });
 
@@ -7275,10 +7290,17 @@ print(len(entries))
     const curatedRow =
       '{"file":".memerig/spec/guides/index.md","reason":"guideline"}\n';
 
-    function writeManifests(implement: string | null, check: string | null): void {
+    function writeManifests(
+      implement: string | null,
+      check: string | null,
+    ): void {
       const taskDir = path.join(tmpDir, ".memerig", "tasks", "issue-106");
       if (implement !== null) {
-        fs.writeFileSync(path.join(taskDir, "implement.jsonl"), implement, "utf-8");
+        fs.writeFileSync(
+          path.join(taskDir, "implement.jsonl"),
+          implement,
+          "utf-8",
+        );
       }
       if (check !== null) {
         fs.writeFileSync(path.join(taskDir, "check.jsonl"), check, "utf-8");
@@ -7286,7 +7308,12 @@ print(len(entries))
     }
 
     function runStart(...extra: string[]): ReturnType<typeof spawnSync> {
-      const taskScriptPath = path.join(tmpDir, ".memerig", "scripts", "task.py");
+      const taskScriptPath = path.join(
+        tmpDir,
+        ".memerig",
+        "scripts",
+        "task.py",
+      );
       return spawnSync(
         pythonCmd,
         [taskScriptPath, "start", ".memerig/tasks/issue-106", ...extra],
@@ -7766,9 +7793,7 @@ print(len(entries))
     expect(output).not.toContain("Load the `before-dev` skill");
   });
 
-  it("[workflow-v2] --mode phase --platform kilo keeps before-dev routing (agent-less path)", () => {
-    // Symmetric to the codex filter test: agent-less platforms MUST still
-    // see `before-dev` because they write code in the main session.
+  it("[workflow-v2] --mode phase --platform kilo keeps inline guidance", () => {
     writeMemerigScripts();
     writeProjectFile(path.join(".memerig", ".developer"), "name=test\n");
     writeProjectFile(
@@ -7787,7 +7812,8 @@ print(len(entries))
       { cwd: tmpDir, encoding: "utf-8" },
     );
 
-    expect(output).toContain("`before-dev`");
+    expect(output).toContain("read project guidance in 2.1");
+    expect(output).toContain("run inline checks in 2.2");
     expect(output).not.toContain("Dispatch the `memerig-implement` sub-agent");
   });
 
@@ -8119,9 +8145,8 @@ print(len(entries))
       { cwd: tmpDir, encoding: "utf-8" },
     );
 
-    // The [Kilo, Antigravity, Devin] inline block content surfaces:
-    // it tells the main session to load before-dev directly.
-    expect(output).toContain("before-dev");
+    expect(output).toContain(".memerig/rules/index.md");
+    expect(output).toContain("spec indexes and relevant guideline bodies");
     expect(output).toContain("Read `{TASK_DIR}/prd.md`");
     // The Codex sub-agent dispatch text must NOT surface in inline mode.
     expect(output).not.toMatch(/Active task: <task path>/);
@@ -8666,7 +8691,11 @@ print(len(entries))
     setupTaskRepo();
     initTaskGitRepo("main");
     execSync("git checkout -q -b feature/record-me", { cwd: tmpDir });
-    patchIssue106Task({ status: "planning", branch: null, base_branch: "main" });
+    patchIssue106Task({
+      status: "planning",
+      branch: null,
+      base_branch: "main",
+    });
 
     const taskScriptPath = path.join(tmpDir, ".memerig", "scripts", "task.py");
     const result = spawnSync(
@@ -8715,7 +8744,11 @@ print(len(entries))
     setupTaskRepo();
     initTaskGitRepo("main");
     execSync("git checkout -q --detach", { cwd: tmpDir });
-    patchIssue106Task({ status: "planning", branch: null, base_branch: "main" });
+    patchIssue106Task({
+      status: "planning",
+      branch: null,
+      base_branch: "main",
+    });
 
     const taskScriptPath = path.join(tmpDir, ".memerig", "scripts", "task.py");
     const result = spawnSync(
@@ -9135,18 +9168,30 @@ describe("regression: cli_adapter platform support (beta.9, beta.13, beta.16)", 
   // etc.) produces paths that don't resolve.
   it("[migrate-flow-bugs] get_memerig_command_path resolves to generated skill files", () => {
     const pythonCmd = process.platform === "win32" ? "python" : "python3";
-    const scriptsDir = path.join(path.resolve(__dirname, ".."), "..", "templates", "assets", "memerig", "scripts");
+    const scriptsDir = path.join(
+      path.resolve(__dirname, ".."),
+      "..",
+      "templates",
+      "assets",
+      "memerig",
+      "scripts",
+    );
     const probe = [
       "import json, sys",
       "sys.path.insert(0, sys.argv[1])",
       "from common.cli_adapter import CLIAdapter",
       "print(json.dumps({p: CLIAdapter(p).get_memerig_command_path('finish-work') for p in ('codex', 'kiro', 'kimi')}))",
     ].join("\n");
-    const r = spawnSync(pythonCmd, ["-c", probe, scriptsDir], { encoding: "utf-8" });
+    const r = spawnSync(pythonCmd, ["-c", probe, scriptsDir], {
+      encoding: "utf-8",
+    });
     expect(r.status, r.stderr).toBe(0);
     const paths = JSON.parse(r.stdout) as Record<string, string>;
     for (const [id, rel] of Object.entries(paths)) {
-      expect(collectPlatformTemplates(id as AITool)?.has(rel), `${id}: ${rel}`).toBe(true);
+      expect(
+        collectPlatformTemplates(id as AITool)?.has(rel),
+        `${id}: ${rel}`,
+      ).toBe(true);
     }
   });
 
@@ -9177,11 +9222,20 @@ describe("regression: cli_adapter platform support (beta.9, beta.13, beta.16)", 
     // for other agents) and must not trigger codex in that case. Skill dirs
     // carry no brand prefix, so a foreign `meta` skill must not match either.
     const pythonCmd = process.platform === "win32" ? "python" : "python3";
-    const scriptsDir = path.join(path.resolve(__dirname, ".."), "..", "templates", "assets", "memerig", "scripts");
+    const scriptsDir = path.join(
+      path.resolve(__dirname, ".."),
+      "..",
+      "templates",
+      "assets",
+      "memerig",
+      "scripts",
+    );
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "memerig-detect-"));
     try {
       const skill = (frontmatterName: string) => {
-        fs.mkdirSync(path.join(root, ".agents", "skills", "meta"), { recursive: true });
+        fs.mkdirSync(path.join(root, ".agents", "skills", "meta"), {
+          recursive: true,
+        });
         fs.writeFileSync(
           path.join(root, ".agents", "skills", "meta", "SKILL.md"),
           `---\nname: ${frontmatterName}\ndescription: "x"\n---\n`,
@@ -9190,7 +9244,12 @@ describe("regression: cli_adapter platform support (beta.9, beta.13, beta.16)", 
       const detect = () => {
         const r = spawnSync(
           pythonCmd,
-          ["-c", "import sys; from pathlib import Path; sys.path.insert(0, sys.argv[1]); from common.cli_adapter import detect_platform; print(detect_platform(Path(sys.argv[2])))", scriptsDir, root],
+          [
+            "-c",
+            "import sys; from pathlib import Path; sys.path.insert(0, sys.argv[1]); from common.cli_adapter import detect_platform; print(detect_platform(Path(sys.argv[2])))",
+            scriptsDir,
+            root,
+          ],
           { encoding: "utf-8" },
         );
         expect(r.status, r.stderr).toBe(0);
@@ -9263,13 +9322,6 @@ describe("regression: cli_adapter platform support (beta.9, beta.13, beta.16)", 
       'get_codex_dispatch_mode(repo_root) == "auto"',
     );
     expect(commonConfig).toContain("def get_codex_dispatch_mode");
-    // Manifests are created empty — no placeholder row that PR preflight
-    // would later reject as unresolved scaffolding.
-    expect(taskStore as string).not.toMatch(/_write_seed_jsonl/);
-    expect(taskStore as string).not.toContain("_example");
-    expect(taskStore as string).toContain(
-      'jsonl_path.write_text("", encoding="utf-8")',
-    );
     // cmd_create calls into the jsonl-creation path.
     expect(taskStore as string).toMatch(/_has_subagent_platform\(repo_root\)/);
 
@@ -9958,7 +10010,6 @@ describe("regression: cross-platform-thinking-guide dead code removed (0.3.1)", 
       "guidesCrossPlatformThinkingGuideContent",
     );
   });
-
 });
 
 // =============================================================================
@@ -10589,9 +10640,7 @@ describe("regression: Gemini CLI 0.40.x template compatibility (#224)", () => {
     // Must check for command-as-skill markers, not the bare
     // `.agents/skills/` prefix.
     expect(updateSrc).toMatch(/\.agents\/skills\/continue\/SKILL\.md/);
-    expect(updateSrc).toMatch(
-      /\.agents\/skills\/finish-work\/SKILL\.md/,
-    );
+    expect(updateSrc).toMatch(/\.agents\/skills\/finish-work\/SKILL\.md/);
     // Must NOT use the broad `startsWith(".agents/skills/")` heuristic
     // inside needsCodexUpgrade — that would re-introduce the false positive.
     const needsCodexUpgradeBody = updateSrc.match(
@@ -11717,7 +11766,9 @@ print(json.dumps({
     // Says what is left to do, so neither a user nor an agent reading the
     // log has to guess.
     expect(stderr).toContain("only the commit is pending");
-    expect(stderr).toContain(`git commit -m "chore(task): archive ${taskName}"`);
+    expect(stderr).toContain(
+      `git commit -m "chore(task): archive ${taskName}"`,
+    );
     expect(stderr).toContain("Archive moved on disk");
 
     // Consistent state: the move completed, nothing is half-moved.
@@ -11921,7 +11972,9 @@ describe("regression: task.py rename rewrites every reference in one pass", () =
 
   /** Every `<file>:<line>` under .memerig/tasks/ that still names `taskName`. */
   function scanForName(taskName: string): string[] {
-    const pattern = new RegExp(`(?<![0-9A-Za-z_-])${taskName}(?![0-9A-Za-z_-])`);
+    const pattern = new RegExp(
+      `(?<![0-9A-Za-z_-])${taskName}(?![0-9A-Za-z_-])`,
+    );
     const hits: string[] = [];
     const walk = (dir: string): void => {
       for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -11957,7 +12010,9 @@ describe("regression: task.py rename rewrites every reference in one pass", () =
 
     const found = runTask("show", id, "--json");
     expect(found.status, found.stderr).toBe(0);
-    expect(JSON.parse(found.stdout).location.dir).toBe(`.memerig/tasks/${renamed}`);
+    expect(JSON.parse(found.stdout).location.dir).toBe(
+      `.memerig/tasks/${renamed}`,
+    );
     expect(readTaskJson(renamed).name).toBe("renamed");
     expect(readTaskJson(renamed).parent).toBe(parent);
     expect(readTaskJson(parent).children).toEqual([renamed]);
@@ -12128,9 +12183,9 @@ describe("regression: task.py rename rewrites every reference in one pass", () =
     expect(r.status, r.stderr).toBe(0);
 
     const renamed = `${datePrefix}-renamed`;
-    expect(
-      JSON.parse(fs.readFileSync(sessionFile, "utf-8")).current_task,
-    ).toBe(`.memerig/tasks/${renamed}`);
+    expect(JSON.parse(fs.readFileSync(sessionFile, "utf-8")).current_task).toBe(
+      `.memerig/tasks/${renamed}`,
+    );
     // A session on a different task is left exactly as it was.
     expect(
       JSON.parse(fs.readFileSync(bystanderFile, "utf-8")).current_task,
@@ -12247,7 +12302,9 @@ describe("regression: a linked worktree inherits developer identity", () => {
 
   function assigneeOf(cwd: string, slug: string): unknown {
     const tasksDir = path.join(cwd, ".memerig", "tasks");
-    const directory = fs.readdirSync(tasksDir).find((name) => name.slice(6) === slug);
+    const directory = fs
+      .readdirSync(tasksDir)
+      .find((name) => name.slice(6) === slug);
     if (!directory) throw new Error(`Missing task ${slug} in ${tasksDir}`);
     const taskJson = path.join(tasksDir, directory, "task.json");
     return (
@@ -12281,10 +12338,15 @@ describe("regression: a linked worktree inherits developer identity", () => {
     const listed = runTask(worktreeDir, ["list", "--json", "--mine"]);
     expect(listed.status, listed.stderr).toBe(0);
     const tasks = (
-      JSON.parse(listed.stdout) as { tasks: { dir: string; assignee: string }[] }
+      JSON.parse(listed.stdout) as {
+        tasks: { dir: string; assignee: string }[];
+      }
     ).tasks;
     expect(tasks).toHaveLength(1);
-    expect(tasks[0]).toMatchObject({ dir: expect.stringMatching(/-inherited$/), assignee: "main-dev" });
+    expect(tasks[0]).toMatchObject({
+      dir: expect.stringMatching(/-inherited$/),
+      assignee: "main-dev",
+    });
 
     const started = runTask(worktreeDir, ["start", "inherited"]);
     expect(started.status, started.stderr).toBe(0);

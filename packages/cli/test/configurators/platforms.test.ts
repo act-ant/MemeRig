@@ -797,7 +797,9 @@ describe("configurePlatform", () => {
     expect(fs.existsSync(path.join(tmpDir, ".agents", "skills"))).toBe(false);
 
     expect(
-      fs.existsSync(path.join(tmpDir, ".grok", "skills", "check", "SKILL.md")),
+      fs.existsSync(
+        path.join(tmpDir, ".grok", "skills", "brainstorm", "SKILL.md"),
+      ),
     ).toBe(true);
     expect(
       fs.existsSync(
@@ -840,7 +842,9 @@ describe("configurePlatform", () => {
     await configurePlatform("snow", tmpDir);
 
     expect(
-      fs.existsSync(path.join(tmpDir, ".snow", "skills", "check", "SKILL.md")),
+      fs.existsSync(
+        path.join(tmpDir, ".snow", "skills", "brainstorm", "SKILL.md"),
+      ),
     ).toBe(true);
     // hasHooks=true → start is filtered out (session inject replaces it)
     expect(
@@ -1062,7 +1066,7 @@ describe("configurePlatform", () => {
     // Shared workflow skills land in .agents/skills/, entry skills stay private
     expect(
       fs.existsSync(
-        path.join(tmpDir, ".agents", "skills", "check", "SKILL.md"),
+        path.join(tmpDir, ".agents", "skills", "brainstorm", "SKILL.md"),
       ),
     ).toBe(true);
     expect(
@@ -1091,11 +1095,11 @@ describe("configurePlatform", () => {
     await configurePlatform("zcode", tmpDir);
 
     const expectedPrivateSkills = resolveSkills(AI_TOOLS.zcode.templateContext);
-    const expectedCheck = expectedPrivateSkills.find(
-      (skill) => skill.name === "check",
+    const expectedSkill = expectedPrivateSkills.find(
+      (skill) => skill.name === "brainstorm",
     );
-    if (!expectedCheck) {
-      throw new Error("Expected ZCode private skills to include check");
+    if (!expectedSkill) {
+      throw new Error("Expected ZCode private skills to include brainstorm");
     }
 
     expect(
@@ -1129,14 +1133,16 @@ describe("configurePlatform", () => {
       ),
     ).toBe(false);
     expect(
-      fs.existsSync(path.join(tmpDir, ".zcode", "skills", "check", "SKILL.md")),
+      fs.existsSync(
+        path.join(tmpDir, ".zcode", "skills", "brainstorm", "SKILL.md"),
+      ),
     ).toBe(true);
     expect(
       fs.readFileSync(
-        path.join(tmpDir, ".zcode", "skills", "check", "SKILL.md"),
+        path.join(tmpDir, ".zcode", "skills", "brainstorm", "SKILL.md"),
         "utf-8",
       ),
-    ).toBe(replacePythonCommandLiterals(expectedCheck.content));
+    ).toBe(replacePythonCommandLiterals(expectedSkill.content));
     expect(
       fs.existsSync(
         path.join(tmpDir, ".zcode", "agents", "memerig-implement.md"),
@@ -1188,7 +1194,7 @@ describe("configurePlatform", () => {
     expect(templates?.has(".zcode/skills/start/SKILL.md")).toBe(false);
     expect(templates?.has(".zcode/skills/continue/SKILL.md")).toBe(false);
     expect(templates?.has(".zcode/skills/finish-work/SKILL.md")).toBe(false);
-    expect(templates?.has(".zcode/skills/check/SKILL.md")).toBe(true);
+    expect(templates?.has(".zcode/skills/brainstorm/SKILL.md")).toBe(true);
     expect(templates?.has(".zcode/skills/meta/SKILL.md")).toBe(true);
     expect(templates?.has(".zcode/agents/memerig-implement.md")).toBe(true);
     expect(templates?.has(".zcode/agents/memerig-check.md")).toBe(true);
@@ -1459,13 +1465,13 @@ describe("configurePlatform", () => {
       tmpDir,
       ".factory",
       "skills",
-      "check",
+      "brainstorm",
       "SKILL.md",
     );
     expect(fs.existsSync(skillPath)).toBe(true);
     const content = fs.readFileSync(skillPath, "utf-8");
     expect(content.startsWith("---\n")).toBe(true);
-    expect(content).toContain("name: check");
+    expect(content).toContain("name: brainstorm");
   });
 
   it("configurePlatform('pi') creates extension-backed Pi assets", async () => {
@@ -1485,7 +1491,7 @@ describe("configurePlatform", () => {
     ).toBe(true);
     expect(
       fs.existsSync(
-        path.join(tmpDir, ".agents", "skills", "check", "SKILL.md"),
+        path.join(tmpDir, ".agents", "skills", "brainstorm", "SKILL.md"),
       ),
     ).toBe(true);
     expect(
@@ -1595,7 +1601,7 @@ describe("configurePlatform", () => {
     expect(templates?.get(".pi/prompts/memerig-start.md")).toBeDefined();
     expect(templates?.get(".pi/prompts/memerig-finish-work.md")).toBeDefined();
     expect(templates?.get(".pi/prompts/memerig-continue.md")).toBeDefined();
-    expect(templates?.get(".agents/skills/check/SKILL.md")).toBeDefined();
+    expect(templates?.get(".agents/skills/brainstorm/SKILL.md")).toBeDefined();
     expect(
       templates?.get(
         ".agents/skills/meta/references/local-architecture/overview.md",

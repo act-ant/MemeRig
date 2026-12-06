@@ -4,7 +4,7 @@
 Task Management Script.
 
 Usage:
-    python3 task.py create "<title>" --description "<desc>" [--slug <name>] [--assignee <dev>] [--priority P0|P1|P2|P3] [--parent <dir>] [--package <pkg>] [--no-start] [--force]
+    python3 task.py create "<title>" [--description "<desc>"] [--slug <name>] [--assignee <dev>] [--priority P0|P1|P2|P3] [--parent <dir>] [--package <pkg>] [--no-start] [--force]
     python3 task.py add-context <dir> <file> <path> [reason] # Add jsonl entry
     python3 task.py validate <dir>              # Validate jsonl files
     python3 task.py list-context <dir>          # List jsonl entries
@@ -593,10 +593,10 @@ def show_usage() -> None:
     print("""Task Management Script
 
 Usage:
-  python3 task.py create <title> --description <desc>  Create new task directory (both required, non-empty)
-  python3 task.py create <title> --description <desc> --package <pkg>   Create task for a specific package
-  python3 task.py create <title> --description <desc> --parent <dir>    Create task as child of parent
-  python3 task.py create <title> --description <desc> --no-start        Create without making it active in this session
+  python3 task.py create <title> [--description <desc>]  Create new task directory (description defaults to title)
+  python3 task.py create <title> [--description <desc>] --package <pkg>   Create task for a specific package
+  python3 task.py create <title> [--description <desc>] --parent <dir>    Create task as child of parent
+  python3 task.py create <title> [--description <desc>] --no-start        Create without making it active in this session
   python3 task.py add-context <dir> <jsonl> <path> [reason]  Add entry to jsonl
   python3 task.py validate <dir>                     Validate jsonl files
   python3 task.py list-context <dir>                 List jsonl entries
@@ -696,11 +696,11 @@ def main() -> int:
             file=sys.stderr,
         )
         print(
-            "implement.jsonl / check.jsonl are now seeded on `task.py create` for",
+            "implement.jsonl / check.jsonl are now seeded on `task.py create` with",
             file=sys.stderr,
         )
         print(
-            "sub-agent-capable platforms and curated by the AI during planning when needed.",
+            "baseline rules and spec indexes for sub-agent-capable platforms, then curated by the AI.",
             file=sys.stderr,
         )
         print("See .memerig/workflow.md planning artifact guidance or run:", file=sys.stderr)
@@ -729,7 +729,7 @@ def main() -> int:
     p_create.add_argument(
         "--description",
         "-d",
-        help="Task description (required, non-empty — an empty one is refused at archive)",
+        help="Task description (optional; defaults to the title. An explicitly blank value is refused)",
     )
     p_create.add_argument("--parent", help="Parent task directory (establishes subtask link)")
     p_create.add_argument("--package", help="Package name for monorepo projects")

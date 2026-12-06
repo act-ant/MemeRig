@@ -13,7 +13,7 @@ Platform support uses a **centralized registry pattern** (similar to Turborepo's
 - **Shared configurator utilities**: `src/configurators/shared.ts` — renderers (`resolvePlaceholders()`, `resolvePlaceholdersNeutral()`), resolvers (`resolveCommands()`, `resolveSkills()`, `resolveAllAsSkills()`, `resolveBundledSkills()`), map builders (`collectSkillTemplates()`, `collectBothTemplates()`, `collectSharedHooks()`), and the render/write pair (`renderTemplateMap()`, `writeTemplateMap()`). See `configurator-shared.md`
 - **Shared template utilities**: `src/templates/template-utils.ts` — `createTemplateReader()` factory that eliminates boilerplate across platform template modules
 - **Shared hooks**: `src/templates/shared-hooks/` — platform-independent Python hook scripts (session-start, inject-workflow-state, inject-subagent-context, inject-shell-session-context) written as-is to platform hook directories according to `SHARED_HOOKS_BY_PLATFORM`. Claude Code `statusLine` is not installed by default.
-- **Common templates**: `src/templates/common/` — single source of truth for commands (start, finish-work), single-file workflow skills (before-dev, brainstorm, check, break-loop, update-spec), and multi-file bundled skills (channel, meta, session-insight, spec-bootstrap) with `{{placeholder}}` resolution per platform
+- **Common templates** contain session commands (`start`, `continue`, `finish-work`), single-file workflow skills (`brainstorm`, `update-spec`), and multi-file bundled skills (`attractor`, `channel`, `meta`, `session-insight`, `spec-bootstrap`) with platform-specific placeholder rendering.
 - **Shared utilities**: `src/utils/compare-versions.ts` — `compareVersions()` with full prerelease support (used by cli, update, migrations)
 - **Derived helpers**: `ALL_MANAGED_DIRS`, `getConfiguredPlatforms()`, etc. — consumed by update, init, hash tracking
 
@@ -250,10 +250,7 @@ files.set(
 | ------- | ------------- | ---------------------------------------------------------- | -------- |
 | Command | `start`       | Session initialization                                     | Yes      |
 | Command | `finish-work` | Pre-commit checklist                                       | Yes      |
-| Skill   | `before-dev`  | Read development guidelines (auto-discovers package specs) | Yes      |
 | Skill   | `brainstorm`  | Requirements discovery                                     | Yes      |
-| Skill   | `check`       | Check code quality (auto-discovers relevant specs)         | Yes      |
-| Skill   | `break-loop`  | Post-debug analysis                                        | Yes      |
 | Skill   | `update-spec` | Update code-spec docs                                      | Yes      |
 
 > **Rule**: When a new command/single-file workflow skill is added, it is added to `src/templates/common/commands/` or `src/templates/common/skills/` — ALL platforms pick it up automatically via `resolveCommands()` / `resolveSkills()` / `resolveAllAsSkills()`. Check `src/templates/common/` as the reference source.
@@ -1391,16 +1388,16 @@ Lightweight tasks may be PRD-only. Complex tasks must have `prd.md`, `design.md`
 
 ### Lifecycle
 
-1. **Create** — `task.py create` writes `task.json` with `status = planning`, creates the default `prd.md`, and creates empty `implement.jsonl` / `check.jsonl` when a sub-agent-capable platform is detected. Curation instructions are printed to the console, never written into the files.
-2. **Plan** — AI updates `prd.md`. If the task is complex, AI also writes `design.md` and `implement.md`; if sub-agent/spec context is needed, AI curates jsonl entries.
-3. **Review / start** — the user reviews the planning artifacts. `task.py start` is valid when the task's artifact gate is satisfied.
+1. **Create** — `task.py create` writes a planning record and default `prd.md`. Omitted `--description` defaults to the title. Dispatch manifests start with existing baseline project rules and applicable spec indexes.
+2. **Plan** — Update the PRD and add `design.md` and `implement.md` for complex tasks. Add task-specific guidance and research to the seeded context.
+3. **Activate** — Use the request and prior context to determine authorization for clear lightweight work. Obtain approval of the current plan for complex work, then run `task.py start`.
 4. **Consume** — hook, prelude, Pi extension, and OpenCode plugin read context in the same order: jsonl entries, `prd.md`, `design.md` if present, `implement.md` if present.
 
 ### Signatures
 
 **Placeholder row schema** (`{"_example": "..."}`) — written by MemeRig versions before this contract change. `task.py validate` rejects it, matching PR preflight, which treats it as unresolved scaffolding. Remediation: delete the line, or replace it with a curated row.
 
-**Curated row schema** (written by AI):
+**Context entry schema** (seeded at creation or added during planning)
 
 ```json
 { "file": "<repo-relative-path>", "reason": "<one-line rationale>" }
@@ -1424,13 +1421,13 @@ Optional `type: "directory"` is supported for directory entries. Consumers ignor
 
 | Condition                                              | Behavior                                                                                              | Exit / Surface          |
 | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- | ----------------------- |
-| `implement.jsonl` is empty (freshly created)           | `cmd_validate` reports 0 errors; `cmd_list_context` prints "(no curated entries yet)"                 | Exit 0                  |
+| Dispatch manifest has no real entries | `task.py validate` reports missing context. Seed rows refer only to existing guidance files. | Exit 1 |
 | `implement.jsonl` holds a legacy `{"_example": …}` row | `cmd_validate` prints "Placeholder \`_example\` row …" with file, line, and remediation                | Exit 1                  |
 | `implement.jsonl` entry points at non-existent file    | `cmd_validate` prints "File not found: …" per row                                                     | Exit 1                  |
 | Archived self-reference exists in the archive copy     | Resolve inside `.memerig/tasks/archive/<year-month>/<same-task-name>/`; do not rewrite the manifest        | Exit 0                  |
 | Archived self-reference is absent from the archive copy | Report it missing even if an active task with the same name has recreated the path                         | Exit 1                  |
 | Archived self-reference traverses or follows a symlink outside the archive | Reject it as missing; never fall back to the historical active-task path                    | Exit 1                  |
-| Lightweight task has only `prd.md`                     | Valid planning state; SessionStart / continue can ask for start review                                | No error                |
+| Lightweight task has only `prd.md` | Valid planning state. Apply the user-intent criteria in step 1.4. | No error |
 | Complex task is missing `design.md` or `implement.md`  | Stay in planning; ask user to complete missing planning artifacts                                     | Hook / command guidance |
 | Sub-agent platform detected, but jsonl is missing      | Context readers fall back to task artifacts and warn where applicable                                 | No create failure       |
 
@@ -1438,7 +1435,7 @@ Optional `type: "directory"` is supported for directory entries. Consumers ignor
 
 - **Good**: complex task has `prd.md`, `design.md`, `implement.md`, and curated jsonl manifests. Context consumers load jsonl entries first, then all three artifacts.
 - **Good (archived)**: a moved task keeps its JSONL byte-for-byte; validation binds exact historical self-references to files or directories inside its archive copy while unrelated repository paths still resolve from the repository root.
-- **Base**: lightweight task has only `prd.md`. SessionStart / continue treats this as a valid planning state and may ask for start review.
+- **Base**. For a lightweight task, the PRD and any required context are enough to start when user intent authorizes execution.
 - **Bad**: complex task has only `prd.md` plus seed-only jsonl. SessionStart / continue must keep the task in planning; it must not treat jsonl file existence as implementation readiness.
 - **Bad (archived)**: validation resolves a historical self-reference through a recreated active task, or accepts `..` / a symlink that escapes the archived task directory.
 
@@ -1466,7 +1463,7 @@ def planning_next_action(task_dir: Path, is_complex: bool, inline_mode: bool) ->
         return "complete-complex-artifacts"
     if not inline_mode and not has_curated_jsonl(task_dir):
         return "curate-jsonl"
-    return "review-before-start"
+    return "apply-workflow-step-1.4"
 ```
 
 The route depends on task intent, artifact presence, and execution mode. Missing optional artifacts are skipped for lightweight tasks, but complex tasks cannot enter implementation until their planning artifacts are complete.
@@ -1479,9 +1476,9 @@ leave every unrelated path on normal repository-root resolution.
 
 ### Tests Required
 
-- **Create behavior**: `task.py create` creates default `prd.md` and empty jsonl only on sub-agent-capable platforms, and prints the curation instructions to the console.
+- **Create behavior**. Verify the title fallback, baseline rows for the resolved package or single-repository layout, and inline creation without manifests.
 - **Consumer tolerance**: `inject-subagent-context.py` skips rows without a `file` key and still injects task artifacts.
-- **Validate placeholder**: `task.py validate` passes for empty jsonl and fails with a remediation message for a legacy `{"_example": …}` row, in both active and archived tasks.
+- **Validate context**. Cover seeded paths, missing required context, and legacy `{"_example": …}` rows with remediation.
 - **Validate archive binding**: cover archived self files and directories, unrelated paths, a missing archive copy with a recreated active task, traversal, symlink escape, and unchanged active-task behavior.
 - **List-context empty**: `task.py list-context` prints "(no curated entries yet)" for an uncurated jsonl.
 - **Artifact gates**: workflow-state, SessionStart, and continue distinguish PRD-only lightweight tasks from complex tasks that still need `design.md` / `implement.md`.

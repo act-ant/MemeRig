@@ -371,7 +371,9 @@ describe("init() integration", () => {
       ),
     ).toBe(true);
     expect(
-      fs.existsSync(path.join(tmpDir, ".kiro", "skills", "check", "SKILL.md")),
+      fs.existsSync(
+        path.join(tmpDir, ".kiro", "skills", "brainstorm", "SKILL.md"),
+      ),
     ).toBe(true);
     expect(fs.existsSync(path.join(tmpDir, ".claude"))).toBe(false);
     expect(fs.existsSync(path.join(tmpDir, ".cursor"))).toBe(false);
@@ -577,7 +579,7 @@ describe("init() integration", () => {
     // Skills (memerig- prefix)
     expect(
       fs.existsSync(
-        path.join(tmpDir, ".factory", "skills", "check", "SKILL.md"),
+        path.join(tmpDir, ".factory", "skills", "brainstorm", "SKILL.md"),
       ),
     ).toBe(true);
     expect(fs.existsSync(path.join(tmpDir, ".claude"))).toBe(false);
@@ -601,7 +603,7 @@ describe("init() integration", () => {
     ).toBe(true);
     expect(
       fs.existsSync(
-        path.join(tmpDir, ".agents", "skills", "check", "SKILL.md"),
+        path.join(tmpDir, ".agents", "skills", "brainstorm", "SKILL.md"),
       ),
     ).toBe(true);
     expect(
@@ -642,7 +644,7 @@ describe("init() integration", () => {
     // Shared workflow + bundled skills → .agents/skills/
     expect(
       fs.existsSync(
-        path.join(tmpDir, ".agents", "skills", "check", "SKILL.md"),
+        path.join(tmpDir, ".agents", "skills", "brainstorm", "SKILL.md"),
       ),
     ).toBe(true);
     expect(
@@ -804,7 +806,9 @@ describe("init() integration", () => {
       ),
     ).toBe(false);
     expect(
-      fs.existsSync(path.join(tmpDir, ".zcode", "skills", "check", "SKILL.md")),
+      fs.existsSync(
+        path.join(tmpDir, ".zcode", "skills", "brainstorm", "SKILL.md"),
+      ),
     ).toBe(true);
     expect(
       fs.existsSync(

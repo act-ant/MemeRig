@@ -428,9 +428,9 @@ describe("update() integration", () => {
     expect(fs.existsSync(projectFile(".zcode/skills/start/SKILL.md"))).toBe(
       false,
     );
-    expect(fs.existsSync(projectFile(".zcode/skills/check/SKILL.md"))).toBe(
-      true,
-    );
+    expect(
+      fs.existsSync(projectFile(".zcode/skills/brainstorm/SKILL.md")),
+    ).toBe(true);
     expect(
       fs.existsSync(projectFile(".zcode/agents/memerig-research.md")),
     ).toBe(true);
@@ -450,9 +450,9 @@ describe("update() integration", () => {
     expect(fs.existsSync(projectFile(".zcode/skills/start/SKILL.md"))).toBe(
       false,
     );
-    expect(fs.existsSync(projectFile(".zcode/skills/check/SKILL.md"))).toBe(
-      true,
-    );
+    expect(
+      fs.existsSync(projectFile(".zcode/skills/brainstorm/SKILL.md")),
+    ).toBe(true);
     expect(
       fs.existsSync(projectFile(".zcode/agents/memerig-research.md")),
     ).toBe(true);
@@ -551,14 +551,12 @@ describe("update() integration", () => {
       resolveBundledSkills(piCtx),
     );
 
-    const legacyContent = legacyPiSkillFiles.get(
+    // Legacy Pi emitted its own command reference here. Keep the old bytes
+    // distinct from the shared template even if current skill copy converges.
+    legacyPiSkillFiles.set(
       ".pi/skills/update-spec/SKILL.md",
+      "---\nname: update-spec\n---\n\nUse `/skill:update-spec` to record the contract.\n",
     );
-    expect(legacyContent).toBeDefined();
-    // Sanity: the Pi-flavored bytes actually differ from the shared neutral
-    // bytes already on disk (otherwise this test wouldn't be exercising the
-    // reported bug at all).
-    expect(legacyContent).not.toBe(neutralContent);
 
     const hashes = readHashesV2(hashFilePath());
     for (const [relativePath, content] of legacyPiSkillFiles) {
@@ -1332,6 +1330,30 @@ Managed by MemeRig. Edits outside this block are preserved; edits inside may be 
     expect(fs.readFileSync(targetPath, "utf-8")).toBe(
       "# user modified paths.py\n",
     );
+  });
+
+  it("removes an unchanged retired workflow skill and preserves local files", async () => {
+    await setupProject();
+    const retired = ".claude/skills/before-dev/SKILL.md";
+    const extra = ".claude/skills/before-dev/project-notes.md";
+    const customized = ".claude/skills/check/SKILL.md";
+    const pristine = fs.readFileSync(
+      new URL("../fixtures/retired-claude-before-dev.md", import.meta.url),
+      "utf-8",
+    );
+    stageVersionedUpgradeProject({
+      fromVersion: "0.7.5",
+      pristineTemplates: { [retired]: pristine },
+      userModifiedTemplates: { [customized]: "# Project-specific review\n" },
+    });
+    writeProjectFile(extra, "# Local notes\n");
+
+    await update({ force: true });
+
+    expect(fs.existsSync(path.join(tmpDir, retired))).toBe(false);
+    expect(readProjectFile(extra)).toBe("# Local notes\n");
+    expect(readProjectFile(customized)).toBe("# Project-specific review\n");
+    expect(readHashesV2(hashFilePath())).not.toHaveProperty(retired);
   });
 
   it("#18 safe-file-delete preserves user-modified deprecated file", async () => {

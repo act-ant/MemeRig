@@ -124,6 +124,11 @@ src/migrations/
 | `skip-protected` | 路径在 PROTECTED_PATHS 中 | 保留 |
 | `skip-update-skip` | 路径在 config.yaml `update.skip` 中 | 保留 |
 
+The workflow skill retirement in `0.7.6.json` uses hashes from published
+platform templates rendered with both Python command spellings. Each entry
+targets one `SKILL.md`. Custom skill content and sibling files survive the
+update; a directory is removed only after it becomes empty.
+
 ## 分类逻辑
 
 | 分类 | 条件 | 行为 |

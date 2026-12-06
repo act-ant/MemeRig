@@ -139,16 +139,16 @@ python3 ./.memerig/scripts/get_context.py --mode phase --step <X.Y>  # detailed 
 ## Phase Index
 
 ```
-Phase 1: Plan    → classify, get task-creation consent, then write planning artifacts
+Phase 1: Plan    → triage, then create planning artifacts for substantive work
 Phase 2: Execute → implement only after task status is in_progress; use one red test → green implementation → refactor slice per behavior
 Phase 3: Finish  → verify, update spec, commit, and wrap up
 ```
 
 ### Request Triage
 
-- Simple conversation or small task: ask only whether this turn should create a MemeRig task. If the user says no, skip MemeRig for this session.
-- Complex task: ask whether you may create a MemeRig task and enter planning. If the user says no, do not do broad inline implementation; explain, clarify scope, or suggest a smaller split.
-- User approval to create a task is not approval to start implementation. Planning still happens first.
+- Handle questions, read-only checks, determinate local edits, and explicit requests to skip MemeRig directly without creating a task.
+- For clear substantive work, create a planning task and draft the PRD without asking for separate permission. Derive its metadata from the request and repository.
+- If the scope remains ambiguous after checking the context, ask one focused question about the intended outcome or scope.
 
 ### Planning Artifacts
 
@@ -169,24 +169,26 @@ Create new children with `task.py create "<title>" --slug <name> --parent <paren
 <!-- Per-turn breadcrumb: shown when there is no active task (before Phase 1) -->
 
 [workflow-state:no_task]
-No active task. First classify the current turn and ask for task-creation consent before creating any MemeRig task.
-Simple conversation / small task: ask only whether this turn should create a MemeRig task. If the user says no, skip MemeRig for this session.
-Complex task: ask the user if you can create a MemeRig task and enter the planning phase. If the user says no, explain, clarify scope, or suggest a smaller split.
+No active task. Classify the request using its wording and the conversation.
+Handle questions, read-only checks, determinate local edits, and explicit requests to skip MemeRig directly without creating a task.
+For clear substantive work, create a planning task and draft the PRD without asking for separate permission. Derive its metadata from the request and repository.
+If the scope remains ambiguous after checking the context, ask one focused question about the intended outcome or scope.
+Use Phase 1.4 to decide when the user has authorized implementation.
 [/workflow-state:no_task]
 
 ### Phase 1: Plan
-- 1.0 Create task `[required · once]` (only after task-creation consent)
+- 1.0 Create task `[required · once]`
 - 1.1 Requirement exploration `[required · repeatable]` (`prd.md`; complex tasks also need `design.md` + `implement.md`)
 - 1.2 Research `[optional · repeatable]`
 - 1.3 Configure context `[required · once]` — Claude Code, Cursor, OpenCode, Codex, Kiro, Gemini, Qoder, CodeBuddy, Copilot, Droid, Pi (sub-agent-dispatch platforms only; inline platforms skip)
-- 1.4 Activate task `[required · once]` (review gate, then `task.py start`; status → in_progress)
+- 1.4 Activate task `[required · once]` (artifacts and user intent, then `task.py start`; status → in_progress)
 - 1.5 Completion criteria
 
 <!-- Per-turn breadcrumb: shown throughout Phase 1 (status='planning') -->
 
 [workflow-state:planning]
-Load `brainstorm`; stay in planning.
-Lightweight: `prd.md` can be enough. Complex: finish `prd.md`, `design.md`, and `implement.md`; ask for review before `task.py start`.
+Use `brainstorm` to finish planning, then apply the activation criteria in 1.4.
+Lightweight: `prd.md` can be enough. Start when the request or prior context authorizes implementation. Complex: finish `prd.md`, `design.md`, and `implement.md` and obtain approval of the plan before `task.py start`.
 TDD planning gate: record observable behavior slices, the public interface under test, and mock boundaries before `task.py start`.
 Multi-deliverable scope: consider a parent task plus independently verifiable child tasks; dependencies must be written in child artifacts, not implied by tree position.
 Sub-agent mode: curate `implement.jsonl` and `check.jsonl` as spec/research manifests before start.
@@ -194,16 +196,14 @@ Sub-agent mode: curate `implement.jsonl` and `check.jsonl` as spec/research mani
 
 <!-- Per-turn breadcrumb: shown throughout Phase 1 when codex.dispatch_mode=inline.
      Codex-only opt-in alternate to [workflow-state:planning]. The main agent
-     edits code directly in Phase 2, so jsonl curation is skipped —
-     the inline workflow loads `before-dev` instead of injecting JSONL
-     into a sub-agent. -->
+     edits code directly in Phase 2 and reads project guidance in step 2.1. -->
 
 [workflow-state:planning-inline]
-Load `brainstorm`; stay in planning.
-Lightweight: `prd.md` can be enough. Complex: finish `prd.md`, `design.md`, and `implement.md`; ask for review before `task.py start`.
+Use `brainstorm` to finish planning, then apply the activation criteria in 1.4.
+Lightweight: `prd.md` can be enough. Start when the request or prior context authorizes implementation. Complex: finish `prd.md`, `design.md`, and `implement.md` and obtain approval of the plan before `task.py start`.
 TDD planning gate: record observable behavior slices, the public interface under test, and mock boundaries before `task.py start`.
 Multi-deliverable scope: consider a parent task plus independently verifiable child tasks; dependencies must be written in child artifacts, not implied by tree position.
-Inline mode: skip jsonl curation; Phase 2 reads artifacts/specs via `before-dev`.
+Inline mode: skip JSONL curation. Read task context and project guidance in step 2.1.
 [/workflow-state:planning-inline]
 
 ### Phase 2: Execute
@@ -220,7 +220,7 @@ Inline mode: skip jsonl curation; Phase 2 reads artifacts/specs via `before-dev`
 Sub-agent dispatch protocol applies to all platforms and all sub-agents, including class-2 Codex/Copilot/Gemini/Qoder and `memerig-research`: every dispatch prompt starts with `Active task: <task path from task.py current>` before role-specific instructions.
 
 [workflow-state:in_progress]
-Flow: choose one behavior -> red test -> green implementation -> refactor while green -> `check` -> `update-spec` -> commit (Phase 3.4) -> `/memerig:finish-work`.
+Flow: `memerig-implement` (red test -> green implementation -> refactor while green) -> `memerig-check` -> `update-spec` -> commit (Phase 3.4) -> `/memerig:finish-work`.
 Main-session default: dispatch implement/check sub-agents. Sub-agent self-exemption: if already running as `memerig-implement`, do NOT spawn another `memerig-implement` or `memerig-check`; if already running as `memerig-check`, do NOT spawn another `memerig-check` or `memerig-implement`. Dispatch is main session only.
 Dispatch prompt starts with `Active task: <task path from task.py current>`. Read context: jsonl entries -> `prd.md` -> `design.md if present` -> `implement.md if present`.
 [/workflow-state:in_progress]
@@ -231,9 +231,9 @@ Dispatch prompt starts with `Active task: <task path from task.py current>`. Rea
      instead of dispatching sub-agents. -->
 
 [workflow-state:in_progress-inline]
-Flow: `before-dev` -> choose one behavior -> red test -> green implementation -> refactor while green -> `check` -> validation -> `update-spec` -> commit (Phase 3.4) -> `/memerig:finish-work`.
+Flow: load context (2.1) -> red test -> green implementation -> refactor while green -> inline review (2.2) -> `update-spec` -> commit (Phase 3.4) -> `/memerig:finish-work`.
 Do not dispatch implement/check sub-agents in inline mode.
-Read context: `prd.md` -> `design.md if present` -> `implement.md if present`, plus relevant spec/research loaded by skills.
+Read context: `prd.md` -> `design.md if present` -> `implement.md if present`, plus relevant rules, specs, and research.
 [/workflow-state:in_progress-inline]
 
 ### Phase 3: Finish
@@ -268,21 +268,21 @@ When a user request matches one of these intents inside an active task, route fi
 
 - Planning or unclear requirements -> `brainstorm`.
 - `in_progress` implementation/check -> dispatch `memerig-implement` / `memerig-check`.
-- Repeated debugging -> `break-loop`; spec updates -> `update-spec`.
+- Debug retrospective and spec updates -> `update-spec` (3.2 and 3.3).
 
 [/Claude Code, Cursor, OpenCode, codex-sub-agent, Kiro, Gemini, Qoder, CodeBuddy, Copilot, Droid, Pi]
 
 [codex-inline, Kilo, Antigravity, Devin]
 
 - Planning or unclear requirements -> `brainstorm`.
-- Before editing -> `before-dev`; after editing -> `check`.
-- Repeated debugging -> `break-loop`; spec updates -> `update-spec`.
+- Before editing -> read project guidance in 2.1. After editing -> run inline checks in 2.2.
+- Debug retrospective and spec updates -> `update-spec` (3.2 and 3.3).
 
 [/codex-inline, Kilo, Antigravity, Devin]
 
 ### Guardrails
 
-- Task creation approval is not implementation approval; implementation waits for `task.py start` after artifact review.
+- Keep requested exploration and unresolved decisions in planning. Activate clear lightweight work when user intent authorizes it, and confirm the plan for complex work before starting.
 - PRD-only is valid for lightweight tasks; complex tasks need `design.md` + `implement.md`.
 - Planning must be persisted to task artifacts; checks must run before reporting completion.
 
@@ -299,11 +299,11 @@ python3 ./.memerig/scripts/get_context.py --mode phase --step <step>
 
 ## Phase 1: Plan
 
-Goal: classify the request, get task-creation consent when a task is needed, and produce the planning artifacts required before implementation.
+Goal: capture requirements and produce the planning artifacts before starting substantive development.
 
 #### 1.0 Create task `[required · once]`
 
-Create the task directory only after task-creation consent. The command sets status to `planning`, writes `task.json`, creates a default `prd.md`, and auto-targets the new task when session identity is available:
+For clear substantive work, infer a concise title, a readable slug, and the applicable package from the request and repository. Create the planning task and update its `prd.md`. `--description` defaults to the title when omitted.
 
 ```bash
 python3 ./.memerig/scripts/task.py create "<task title>" --slug <name>
@@ -313,15 +313,15 @@ python3 ./.memerig/scripts/task.py create "<task title>" --slug <name>
 
 For task trees, create the parent task first and then create each child with `--parent <parent-dir>`. Do not start the parent just because children exist; start the child that owns the next independently verifiable deliverable.
 
-After this command succeeds, the per-turn breadcrumb auto-switches to `[workflow-state:planning]`, telling the AI to stay in planning.
+After creation, the planning breadcrumb guides requirements and activation.
 
-Run only `create` here — do not also run `start`. `start` flips status to `in_progress`, which switches the breadcrumb to the implementation phase before planning artifacts are reviewed. Save `start` for step 1.4.
+Run `create` here. Evaluate whether to run `start` in step 1.4 after preparing the planning artifacts.
 
 Skip when `python3 ./.memerig/scripts/task.py current --source` already points to a task.
 
 #### 1.1 Requirement exploration `[required · repeatable]`
 
-Load the `brainstorm` skill and explore requirements interactively with the user per the skill's guidance. For this TDD workflow, requirements exploration must produce observable behaviors before implementation starts.
+Load `brainstorm` and record the requirements. Resolve open product decisions with the user. For this TDD workflow, capture observable behaviors before implementing.
 
 The brainstorm skill will guide you to:
 - Ask one question at a time
@@ -375,7 +375,7 @@ Brainstorm and research can interleave freely — pause to research a technical 
 
 [Claude Code, Cursor, OpenCode, codex-sub-agent, Kiro, Gemini, Qoder, CodeBuddy, Copilot, Droid, Pi]
 
-Curate `implement.jsonl` and `check.jsonl` so the Phase 2 sub-agents get the right spec/research context. These files were seeded on `task create` with a single self-describing `_example` line; your job here is to fill in real entries.
+Review the baseline context seeded by `task.py create` in `implement.jsonl` and `check.jsonl`. Add relevant spec bodies, adopted rule bodies, and research needed for this task.
 
 **Location**: `{TASK_DIR}/implement.jsonl` and `{TASK_DIR}/check.jsonl` (already exist).
 
@@ -413,7 +413,6 @@ python3 ./.memerig/scripts/task.py add-context "$TASK_DIR" implement "<path>" "<
 python3 ./.memerig/scripts/task.py add-context "$TASK_DIR" check "<path>" "<reason>"
 ```
 
-Delete the seed `_example` line once real entries exist (optional — it's skipped automatically by consumers).
 
 Ready gate: both `implement.jsonl` and `check.jsonl` must contain at least one real `{"file": "...", "reason": "..."}` entry before `task.py start`. The seed `_example` row alone is not ready.
 
@@ -423,13 +422,13 @@ Skip this step only when both files already have real curated entries.
 
 [codex-inline, Kilo, Antigravity, Devin]
 
-Skip this step. Context is loaded directly by the `before-dev` skill in Phase 2.
+Skip manifest curation in inline mode. Load task context and project guidance in step 2.1.
 
 [/codex-inline, Kilo, Antigravity, Devin]
 
 #### 1.4 Activate task `[required · once]`
 
-After artifact review, flip the task status to `in_progress`:
+Review the task artifacts and the user’s intent. Start a clear lightweight task when the request or prior context authorizes implementation. For complex work, obtain the user’s approval of the current plan. Keep exploratory requests and unresolved decisions in planning.
 
 ```bash
 python3 ./.memerig/scripts/task.py start <task-dir>
@@ -446,7 +445,7 @@ If `task.py start` errors with a session-identity message (no context key from h
 | Condition | Required |
 |------|:---:|
 | `prd.md` exists | ✅ |
-| User confirms task should enter implementation | ✅ |
+| User intent authorizes implementation under step 1.4 | ✅ |
 | `task.py start` has been run (status = in_progress) | ✅ |
 | `research/` has artifacts (complex tasks) | recommended |
 | `design.md` exists (complex tasks) | ✅ |
@@ -529,7 +528,7 @@ The platform prelude auto-handles the context load requirement:
 
 [codex-inline, Kilo, Antigravity, Devin]
 
-1. Load the `before-dev` skill to read project guidelines
+1. Read `.memerig/rules/index.md` and each applicable rule body. Use `get_context.py --mode packages` to find the affected layers, then read their spec indexes and relevant guideline bodies.
 2. Read `{TASK_DIR}/prd.md`, then `design.md` if present, then `implement.md` if present
 3. Consult materials under `{TASK_DIR}/research/`
 4. Run the behavior-slice loop above until the accepted behavior in the task artifacts is green
@@ -559,7 +558,7 @@ The check agent's job:
 
 [codex-inline, Kilo, Antigravity, Devin]
 
-Load the `check` skill and verify the code per its guidance:
+Review the changes against the task artifacts, project rules, and relevant specs:
 - Spec compliance
 - Behavior tests pass through public interfaces
 - New tests fail for the right reason when the implementation is removed or disabled
@@ -587,12 +586,7 @@ Goal: ensure code quality, capture lessons, record the work.
 
 #### 3.2 Debug retrospective `[on demand]`
 
-If this task involved repeated debugging (the same issue was fixed multiple times), load the `break-loop` skill to:
-- Classify the root cause
-- Explain why earlier fixes failed
-- Propose prevention
-
-The goal is to capture debugging lessons so the same class of issue doesn't recur.
+If this task involved repeated debugging, use the retrospective in `update-spec` to record the root cause, why earlier fixes failed, and how to prevent recurrence.
 
 #### 3.3 Spec update `[required · once]`
 
@@ -668,7 +662,7 @@ This section is for developers who want to modify the MemeRig workflow itself. A
 ### Changing what a step means
 
 Edit the corresponding step's walkthrough body in the Phase 1 / 2 / 3 sections above. Critical invariants:
-- No active task must triage first and ask for task-creation consent before creating a MemeRig task.
+- Triage by request and context. Create planning tasks for clear substantive work and apply the step 1.4 activation criteria.
 - Planning must distinguish lightweight PRD-only tasks from complex tasks that require `prd.md`, `design.md`, and `implement.md` before start.
 - Every required execution path must keep the Phase 3.4 commit reminder reachable before `/memerig:finish-work`.
 

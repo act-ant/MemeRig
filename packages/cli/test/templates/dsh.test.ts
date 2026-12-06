@@ -27,15 +27,13 @@ describe("dsh collectDshTemplates", () => {
 
   it("writes workflow + bundled skills to the shared .agents/skills/ root only", () => {
     const files = collectDshTemplates();
-    expect(files.has(".agents/skills/check/SKILL.md")).toBe(true);
-    expect(files.has(".agents/skills/before-dev/SKILL.md")).toBe(true);
+    expect(files.has(".agents/skills/brainstorm/SKILL.md")).toBe(true);
+    expect(files.has(".agents/skills/update-spec/SKILL.md")).toBe(true);
     expect(files.has(".agents/skills/meta/SKILL.md")).toBe(true);
     // Command-as-skill files stay dsh-private (Codex owns the shared
     // start/continue/finish-work fallback copies).
     expect(files.has(".agents/skills/start/SKILL.md")).toBe(false);
-    expect(files.has(".agents/skills/finish-work/SKILL.md")).toBe(
-      false,
-    );
+    expect(files.has(".agents/skills/finish-work/SKILL.md")).toBe(false);
   });
 
   it("renders .agents/skills/ files byte-identically to Pi's shared writes", () => {

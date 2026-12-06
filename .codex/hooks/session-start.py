@@ -232,8 +232,8 @@ def _get_task_status(memerig_dir: Path, hook_input: dict) -> str:
     if not active.task_path:
         return (
             "Status: NO ACTIVE TASK\n"
-            "Next: Classify the current turn and ask for task-creation consent "
-            "before creating any MemeRig task."
+            "Next: Apply request triage in the Phase Index. Handle simple work directly; "
+            "create a planning task for clear substantive work."
         )
 
     task_ref = active.task_path
@@ -280,10 +280,10 @@ def _get_task_status(memerig_dir: Path, hook_input: dict) -> str:
 
     if task_status == "planning":
         if has_design and has_implement:
-            next_action = "Review planning artifacts with the user before `task.py start`."
+            next_action = "Apply Phase 1.4. Start after the user has approved the current plan."
         else:
             next_action = (
-                "Lightweight task can ask for start review with PRD-only; "
+                "Start clear lightweight work with PRD-only when user intent authorizes it; "
                 "complex task must add design.md and implement.md before `task.py start`."
             )
         return (

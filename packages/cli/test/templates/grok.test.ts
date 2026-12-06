@@ -79,7 +79,7 @@ describe("grok collectGrokTemplates", () => {
 
   it("includes private skills under .grok/skills/", () => {
     const files = collectGrokTemplates();
-    expect(files.has(".grok/skills/check/SKILL.md")).toBe(true);
-    expect(files.has(".grok/skills/before-dev/SKILL.md")).toBe(true);
+    expect(files.has(".grok/skills/brainstorm/SKILL.md")).toBe(true);
+    expect(files.has(".grok/skills/update-spec/SKILL.md")).toBe(true);
   });
 });
