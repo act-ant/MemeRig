@@ -247,3 +247,30 @@ Corrected attractor scope, modality, provenance, and maintenance boundaries; com
 ### Status
 
 [OK] **Completed**
+
+
+## Session 9: Automate task planning and trim default workflow skills
+<!-- memerig-session: v=2 fp=7759563f3e9dfce5 -->
+
+**Date**: 2026-12-06
+**Task**: Automate task planning and trim default workflow skills
+**Package**: cli
+**Branch**: `main`
+
+### Summary
+
+Make task routing intent-driven, seed dispatch context, and retire redundant standalone workflow skills while preserving customized installations.
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `ad75393945` | feat(workflow): automate task planning and retire redundant default skills |
+
+### Testing
+
+- [OK] Full pre-commit suite, lint, typecheck, CLI build, and fresh-install and 0.7.5 upgrade smoke tests passed.
+
+### Status
+
+[OK] **Completed**

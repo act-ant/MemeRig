@@ -1,0 +1,10 @@
+{"file":".memerig/rules/index.md","reason":"Adopted rule index"}
+{"file":".memerig/rules/core.md","reason":"Project engineering rules"}
+{"file":".memerig/spec/cli/backend/index.md","reason":"CLI development guidance"}
+{"file":".memerig/spec/cli/backend/script-conventions.md","reason":"Python runtime and dogfood parity"}
+{"file":".memerig/spec/cli/backend/filesystem-safety.md","reason":"Managed file ownership and safe writes"}
+{"file":".memerig/spec/cli/backend/migrations.md","reason":"Safe upgrade and template ownership"}
+{"file":".memerig/spec/cli/backend/configurator-shared.md","reason":"Platform template contracts"}
+{"file":".memerig/spec/cli/backend/task-protocol.md","reason":"Task lifecycle and record contract"}
+{"file":".memerig/spec/cli/backend/workflow-state-contract.md","reason":"Workflow rendering and task lifecycle"}
+{"file":".memerig/spec/cli/unit-test/conventions.md","reason":"CLI test conventions"}
