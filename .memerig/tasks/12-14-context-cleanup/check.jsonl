@@ -1,0 +1,11 @@
+{"file": ".memerig/rules/index.md", "reason": "Adopted rule index"}
+{"file": ".memerig/rules/core.md", "reason": "Baseline engineering rules"}
+{"file": ".memerig/spec/cli/backend/index.md", "reason": "Applicable spec index"}
+{"file": ".memerig/spec/cli/unit-test/index.md", "reason": "Applicable spec index"}
+{"file": ".memerig/tasks/12-14-context-cleanup/research/repository.md", "reason": "Primary pilot evidence: observed behavior, negative controls and delivery limits"}
+{"file": ".memerig/tasks/12-14-context-cleanup/research/precision.md", "reason": "Preserve obligation strength, Pi fallback and Core entry guards"}
+{"file": ".memerig/tasks/12-14-context-cleanup/research/lifecycle.md", "reason": "When to retire an instruction versus keep compatibility"}
+{"file": ".memerig/tasks/12-14-context-cleanup/research/agent-context.md", "reason": "Paired evaluation by reading path; limits of published evidence"}
+{"file": ".memerig/spec/cli/backend/project-setup.md", "reason": "Section 9: adopted guidance and user-owned intent must survive updates"}
+{"file": ".memerig/spec/cli/backend/directory-structure.md", "reason": "Private template workspace is canonical; generated copies and distribution checks"}
+{"file": ".memerig/spec/cli/unit-test/conventions.md", "reason": "Test isolation, meaningful integration behavior, avoid wording assertions"}

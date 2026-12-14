@@ -274,3 +274,36 @@ Make task routing intent-driven, seed dispatch context, and retire redundant sta
 ### Status
 
 [OK] **Completed**
+
+
+## Session 10: Ship context-cleanup for written guidance and host configuration
+<!-- memerig-session: v=2 fp=6a91cc7fbeb4a356 -->
+
+**Date**: 2026-12-14
+**Task**: Ship context-cleanup for written guidance and host configuration
+**Package**: cli
+**Branch**: `main`
+
+### Summary
+
+Added an explicit audit and approval workflow for stale, ambiguous, conflicting and duplicate agent context.
+
+### Main Changes
+
+- Ship two lazy guides for written instructions, skill routing, MCP registration, hooks and settings; preserve local overrides and block stale approvals.
+- Used the existing template map to install only the new skill in configured roots, without a broad self-upgrade.
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `fc3bbe4954` | feat(cli): bundle the context-cleanup skill |
+
+### Testing
+
+- [OK] Build, pack dry-run, 11 targeted Vitest cases, CLI typecheck and targeted ESLint passed. All 22 template maps resolved the guides. Fresh init and update probes verified tracking and customization preservation.
+- [OK] Two isolated review trials left 10 files unchanged. Applying one approved group retained the independent guard; changed rollback evidence blocked MCP deletion.
+
+### Status
+
+[OK] **Completed**

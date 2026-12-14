@@ -8,8 +8,8 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 9
-- **Last Active**: 2026-12-06
+- **Total Sessions**: 10
+- **Last Active**: 2026-12-14
 <!-- @@@/auto:current-status -->
 
 ---
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~276 | Active |
+| `journal-1.md` | ~309 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 10 | 2026-12-14 | Ship context-cleanup for written guidance and host configuration | `fc3bbe4954` | `main` |
 | 9 | 2026-12-06 | Automate task planning and trim default workflow skills | `ad75393945` | `main` |
 | 8 | 2026-11-25 | Refine attractor intent preservation and verify actual tool behavior | `0930776280e4986f504835ccb41fff361bb54d96` | `main` |
 | 7 | 2026-11-25 | Publish 0.7.5 and evaluate attractor with agy | `e9a775a6314dabadcfe91e2d897502bb1d8105f4`, `211e55d118de104648141f3baa341d2a48100121` | `main` |
