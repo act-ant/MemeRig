@@ -242,6 +242,18 @@
     ".opencode/commands/memerig/finish-work.md": "653f64a3a3a6c180880127a8f9e28cfb3eb24a115c11c7c3ed6d36843e76b6c8",
     ".pi/agents/memerig-research.md": "a889d8458fde5ddc712a791ccdef9be322d01f8a6db874886a04599faf655986",
     ".claude/skills/update-spec/SKILL.md": "55d8b943f61cb190c6d0894ba2f5cebf42e00360e6c6f3329c4f805b9a162eaf",
-    ".opencode/skills/update-spec/SKILL.md": "55d8b943f61cb190c6d0894ba2f5cebf42e00360e6c6f3329c4f805b9a162eaf"
+    ".opencode/skills/update-spec/SKILL.md": "55d8b943f61cb190c6d0894ba2f5cebf42e00360e6c6f3329c4f805b9a162eaf",
+    ".claude/skills/context-cleanup/references/configuration.md": "2d35d83d5480b13c0f12061a1afcfe0cbbf10a6b8100c3ccfd60c01b4a8041fd",
+    ".claude/skills/context-cleanup/references/instructions.md": "77410deeb734db815f15d5686988caebf357aaa58ecf7db641d2e27380899dd1",
+    ".claude/skills/context-cleanup/SKILL.md": "fbcd51232650167fd5a22822b653588369cf7893632d7db89a78504a3d919af9",
+    ".cursor/skills/context-cleanup/references/configuration.md": "2d35d83d5480b13c0f12061a1afcfe0cbbf10a6b8100c3ccfd60c01b4a8041fd",
+    ".cursor/skills/context-cleanup/references/instructions.md": "77410deeb734db815f15d5686988caebf357aaa58ecf7db641d2e27380899dd1",
+    ".cursor/skills/context-cleanup/SKILL.md": "fbcd51232650167fd5a22822b653588369cf7893632d7db89a78504a3d919af9",
+    ".opencode/skills/context-cleanup/references/configuration.md": "2d35d83d5480b13c0f12061a1afcfe0cbbf10a6b8100c3ccfd60c01b4a8041fd",
+    ".opencode/skills/context-cleanup/references/instructions.md": "77410deeb734db815f15d5686988caebf357aaa58ecf7db641d2e27380899dd1",
+    ".opencode/skills/context-cleanup/SKILL.md": "fbcd51232650167fd5a22822b653588369cf7893632d7db89a78504a3d919af9",
+    ".agents/skills/context-cleanup/references/configuration.md": "2d35d83d5480b13c0f12061a1afcfe0cbbf10a6b8100c3ccfd60c01b4a8041fd",
+    ".agents/skills/context-cleanup/references/instructions.md": "77410deeb734db815f15d5686988caebf357aaa58ecf7db641d2e27380899dd1",
+    ".agents/skills/context-cleanup/SKILL.md": "fbcd51232650167fd5a22822b653588369cf7893632d7db89a78504a3d919af9"
   }
 }

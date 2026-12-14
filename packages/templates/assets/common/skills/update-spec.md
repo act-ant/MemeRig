@@ -133,6 +133,8 @@ Before editing, read the current code-spec to:
 cat .memerig/spec/<category>/<file>.md
 ```
 
+Look for the same command, field or decision in neighboring specs. Amend the owning contract instead of appending a second version. Align in-scope examples and failure cases; keep guards needed by independent readers. If another scope disagrees, report the specific conflict. Leave broader reconciliation to an explicitly requested `context-cleanup` review.
+
 ### Step 4: Make the Update
 
 Follow these principles:

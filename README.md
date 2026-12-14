@@ -57,6 +57,8 @@ MemeRig runs each task through four phases:
 3. **Check.** The `memerig-check` sub-agent reviews the diff against the specs and runs lint, type checks, and tests.
 4. **Finish.** `/memerig:finish-work` completes the task in place and records the session journal. The `update-spec` skill writes new lessons back into `.memerig/spec/`.
 
+**Optional maintenance.** Ask your agent: “Use `context-cleanup` to review this project's specs, rules, instructions, skills, MCP registrations and hooks. Report only.” It groups conflicts, obsolete guidance, ambiguous wording and duplicates by decision. After review, say “Apply C1 only.” The skill calls for static checks of host settings without starting services or printing secrets. It does not run as a task phase.
+
 | Path | Holds |
 | --- | --- |
 | `.memerig/spec/` | Current coding contracts and explicitly adopted project guidance |

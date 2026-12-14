@@ -4,7 +4,7 @@ When the user wants to change AI entry points, auto-trigger rules, or explicit c
 
 Before editing, classify the skill you are about to touch:
 
-- **Bundled upstream skill** — `meta`, `spec-bootstrap`, `session-insight`, `channel`, `attractor`. Source of truth lives in the MemeRig CLI repo under `packages/templates/assets/common/bundled-skills/<name>/`; auto-dispatched to every platform's skill root by `getBundledSkillTemplates()` on `memerig init` / `memerig update`. Local edits here are tracked by `.memerig/.template-hashes.json` and will be flagged on the next update. Installation is not adoption: the `attractor` skill applies only when the selected project/template adopts construction or the user explicitly asks for it.
+- **Bundled upstream skill** — see the [current bundled skills](../local-architecture/bundled-skills.md#current-bundled-skills). The source lives in `packages/templates/assets/common/bundled-skills/<name>/` in the MemeRig repo. `memerig init` and `memerig update` distribute it to platform skill roots and track local changes through `.memerig/.template-hashes.json`. Installation is not adoption: `attractor` applies only when the selected project/template adopts construction or the user explicitly asks for it.
 - **Project-local skill** — anything else under `.{platform}/skills/`. Owned by the user; not refreshed by `memerig update`.
 
 The remainder of this file uses "skill" for the local file; the override and conflict rules differ between the two cases.
@@ -52,7 +52,7 @@ Do not write vague descriptions such as "helpful project skill"; they can trigge
 
 The same directory shape is used by two very different ownership models:
 
-| Aspect | Bundled (`meta`, `spec-bootstrap`, `session-insight`, `channel`, `attractor`) | Project-local |
+| Aspect | Bundled | Project-local |
 | --- | --- | --- |
 | Source of truth | `packages/templates/assets/common/bundled-skills/<name>/` in MemeRig CLI repo | Inside the user project itself |
 | Dispatch | Auto-dispatched to every platform skill root by `getBundledSkillTemplates()` (`packages/cli/src/templates/common/index.ts`) on `memerig init` / `memerig update` | Created by the user (or another skill) and never moved |
@@ -92,7 +92,7 @@ If a command only repeats workflow rules, prefer making it reference/read `.meme
 | ZCode | `.zcode/skills/`, `.zcode/commands/` |
 | Kilo / Antigravity / Devin | workflows + skills |
 
-Every directory above is a deploy target for the five bundled skills. Each platform receives a full copy on `memerig init` and refresh on `memerig update`; nothing has to be wired by hand.
+Every directory above is a deploy target for bundled skills. Each platform receives a full copy on `memerig init` and refresh on `memerig update`; nothing has to be wired by hand.
 
 ## Add A Project-Local Skill
 
@@ -105,21 +105,13 @@ If the user wants to document team-private customizations, create a project-loca
 
 For multi-platform projects, add equivalent versions in each platform skill directory, or use `.agents/skills/` on platforms that support the shared layer (Codex, Gemini CLI).
 
-Pick a name that does **not** collide with the bundled set:
-
-- `meta`
-- `spec-bootstrap`
-- `session-insight`
-- `channel`
-- `attractor`
-
-A reused name causes `getBundledSkillTemplates()` to overwrite the project-local copy on the next update. A common convention is to prefix the project name: `acme-memerig-deploy`, `acme-memerig-onboarding`.
+Avoid collisions with [bundled names](../local-architecture/bundled-skills.md#current-bundled-skills). A reused name puts local files in the same paths as managed templates. Consider a project prefix: `acme-memerig-deploy`, `acme-memerig-onboarding`.
 
 ## Notes
 
 - Do not mix every platform's syntax into one file.
 - Do not change only one platform entry point while claiming all platforms are supported.
 - Do not hide long-term engineering conventions inside a command; write them to `.memerig/spec/`.
-- Do not hand-edit files inside `meta/`, `spec-bootstrap/`, `session-insight/`, `channel/`, or `attractor/` under any `.{platform}/skills/` directory expecting the change to persist — they are bundled and refreshed by `memerig update`. Either contribute upstream or add a project-local skill that complements them.
+- For a persistent change to a bundled skill, contribute upstream or add a complementary project-local skill. A local edit can conflict with the next `memerig update`.
 - Treat an installed `attractor` skill or an existing `.memerig/spec/attractor.md` as available content, not as proof that the project adopted attractor construction.
 - After `memerig update` reports a "modified by you" conflict on a bundled skill file, choose **keep** only if you accept maintaining the divergence by hand; otherwise accept the overwrite and re-apply the intent as a project-local skill.

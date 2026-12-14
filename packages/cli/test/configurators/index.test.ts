@@ -382,6 +382,13 @@ describe("collectPlatformTemplates", () => {
           `${skillRoot}/meta/references/local-architecture/overview.md`,
         ),
       ).toBe(true);
+      for (const file of [
+        "SKILL.md",
+        "references/instructions.md",
+        "references/configuration.md",
+      ]) {
+        expect(result?.has(`${skillRoot}/context-cleanup/${file}`)).toBe(true);
+      }
       expect(result?.has(`${skillRoot}/spec-bootstrap/SKILL.md`)).toBe(true);
       expect(
         result?.has(`${skillRoot}/spec-bootstrap/references/spec-writing.md`),

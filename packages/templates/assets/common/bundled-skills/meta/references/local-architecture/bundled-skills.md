@@ -25,6 +25,7 @@ The set is discovered at runtime by listing directories under `packages/template
 | `meta` | This skill. Explains the local MemeRig architecture and customization entry points to an AI working inside a user project. |
 | `session-insight` | Wraps the `memerig mem` CLI so an AI knows when and how to reach into past Claude Code / Codex / Pi Agent conversation logs. |
 | `spec-bootstrap` | Platform-neutral workflow for creating or refreshing `.memerig/spec/` from the real codebase (with optional GitNexus / ABCoder integration). |
+| `context-cleanup` | On request, review specs, rules, instructions, skills, MCP, hooks and host settings for conflicts, stale guidance, ambiguity and duplication. Apply only approved groups. |
 | `channel` | Capability skill teaching an AI when to reach for `memerig channel` for multi-agent collaboration, forum/thread persistent boards, and dispatcher-wait patterns. |
 | `attractor` | Optional entry point for adopted repository-attractor construction. It resolves the selected project method and never activates the capability by installation alone. |
 

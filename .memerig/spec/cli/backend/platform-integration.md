@@ -13,7 +13,7 @@ Platform support uses a **centralized registry pattern** (similar to Turborepo's
 - **Shared configurator utilities**: `src/configurators/shared.ts` — renderers (`resolvePlaceholders()`, `resolvePlaceholdersNeutral()`), resolvers (`resolveCommands()`, `resolveSkills()`, `resolveAllAsSkills()`, `resolveBundledSkills()`), map builders (`collectSkillTemplates()`, `collectBothTemplates()`, `collectSharedHooks()`), and the render/write pair (`renderTemplateMap()`, `writeTemplateMap()`). See `configurator-shared.md`
 - **Shared template utilities**: `src/templates/template-utils.ts` — `createTemplateReader()` factory that eliminates boilerplate across platform template modules
 - **Shared hooks**: `src/templates/shared-hooks/` — platform-independent Python hook scripts (session-start, inject-workflow-state, inject-subagent-context, inject-shell-session-context) written as-is to platform hook directories according to `SHARED_HOOKS_BY_PLATFORM`. Claude Code `statusLine` is not installed by default.
-- **Common templates** contain session commands (`start`, `continue`, `finish-work`), single-file workflow skills (`brainstorm`, `update-spec`), and multi-file bundled skills (`attractor`, `channel`, `meta`, `session-insight`, `spec-bootstrap`) with platform-specific placeholder rendering.
+- **Common templates** contain session commands (`start`, `continue`, `finish-work`), single-file workflow skills (`brainstorm`, `update-spec`), and multi-file bundled skills discovered under `packages/templates/assets/common/bundled-skills/` with platform-specific placeholder rendering.
 - **Shared utilities**: `src/utils/compare-versions.ts` — `compareVersions()` with full prerelease support (used by cli, update, migrations)
 - **Derived helpers**: `ALL_MANAGED_DIRS`, `getConfiguredPlatforms()`, etc. — consumed by update, init, hash tracking
 
@@ -244,7 +244,7 @@ files.set(
 
 > Note: `collectDevinTemplates()` (`devin.ts:10-16`) is one `collectBothTemplates()` call — `resolveCommands()` for `.devin/workflows/memerig-{name}.md`, `resolveSkills()` for `.devin/skills/`. Devin gets **no shared hooks at all**: it is not a key in `SHARED_HOOKS_BY_PLATFORM` and has no hook surface. No platform-specific template files needed.
 
-**Required commands/skills**: All platforms must include the following (adapted to each platform's format). Content comes from `src/templates/common/`:
+**Required commands/skills**: All platforms must include the following (adapted to each platform's format). Content comes from `packages/templates/assets/common/`:
 
 | Type    | Name          | Purpose                                                    | Required |
 | ------- | ------------- | ---------------------------------------------------------- | -------- |
@@ -253,15 +253,15 @@ files.set(
 | Skill   | `brainstorm`  | Requirements discovery                                     | Yes      |
 | Skill   | `update-spec` | Update code-spec docs                                      | Yes      |
 
-> **Rule**: When a new command/single-file workflow skill is added, it is added to `src/templates/common/commands/` or `src/templates/common/skills/` — ALL platforms pick it up automatically via `resolveCommands()` / `resolveSkills()` / `resolveAllAsSkills()`. Check `src/templates/common/` as the reference source.
+> **Rule**: Add commands and single-file workflow skills under `packages/templates/assets/common/commands/` or `packages/templates/assets/common/skills/`. The common reader in `packages/cli/src/templates/common/` supplies them to `resolveCommands()` / `resolveSkills()` / `resolveAllAsSkills()`.
 
-**Bundled built-in skills**: Multi-file skills with references/assets live under `src/templates/common/bundled-skills/<skill-name>/` and are installed through the same platform skill roots as workflow skills.
+**Bundled built-in skills**: Multi-file skills with references/assets live under `packages/templates/assets/common/bundled-skills/<skill-name>/` and are installed through the same platform skill roots as workflow skills.
 
 #### Scenario: Multi-file bundled skills
 
 ##### 1. Scope / Trigger
 
-Use bundled skills when a built-in skill needs files beyond `SKILL.md`, such as `references/`, examples, or assets. Do not flatten large reference trees into `src/templates/common/skills/*.md`; single-file workflow skills stay there, while multi-file built-ins use `src/templates/common/bundled-skills/<skill-name>/`.
+Use bundled skills when a built-in skill needs files beyond `SKILL.md`. For example, `context-cleanup` loads only the relevant review guide from `references/`. Preserve its relative links and keep the review opt-in; distributing a skill does not activate it as a workflow phase.
 
 ##### 2. Signatures
 
@@ -273,7 +273,7 @@ Use bundled skills when a built-in skill needs files beyond `SKILL.md`, such as 
 
 ##### 3. Contracts
 
-- Bundled skill source path: `src/templates/common/bundled-skills/<skill-name>/`.
+- Bundled skill source path: `packages/templates/assets/common/bundled-skills/<skill-name>/`.
 - Bundled skill target path: `<platform-skill-root>/<skill-name>/<relative-file>`.
 - `SKILL.md` inside a bundled skill owns its own YAML frontmatter; `wrapWithSkillFrontmatter()` must not be applied to bundled files.
 - Relative file paths returned from the common template reader are POSIX-style, stable, and relative to the skill directory.
@@ -330,7 +330,7 @@ for (const [filePath, content] of collectSkillTemplates(
 
 **Release rule**: A bundled skill is not release-ready until it has passed the
 source, dist, generated-files, and update-tracking chain:
-`src/templates/common/bundled-skills/<skill>/` ->
+`packages/templates/assets/common/bundled-skills/<skill>/` ->
 `dist/templates/common/bundled-skills/<skill>/` -> platform skill roots after
 built-binary `memerig init` -> `.memerig/.template-hashes.json` -> built-binary
 `memerig update --dry-run` with no pending changes.

@@ -60,7 +60,7 @@ Pi is the exception handled in `configurators/pi.ts`: `session_start` is notify-
 
 `configurators/shared.ts:resolveAllAsSkillsNeutral` — same, but neutral. Used by Codex for command-as-skill files in `.agents/skills/` (`continue/SKILL.md`, `finish-work/SKILL.md`, and — on no-hook platforms — `start/SKILL.md`). When multiple platforms write to `.agents/skills/`, byte-identity is required; running through the neutral renderer is what makes that hold. Platforms with their own command surface, such as ZCode, should keep command entrypoints in that command surface and use `resolveSkills()` for the platform skill root.
 
-`configurators/shared.ts:resolveBundledSkills` — resolves multi-file built-in skills (`channel`, `meta`, `session-insight`, `spec-bootstrap` — everything under `templates/common/bundled-skills/`) into `ResolvedSkillFile[]`. Each entry has a POSIX-relative path under the skill name (e.g. `meta/references/core/template-pipeline.md`). Bundled `SKILL.md` already owns its frontmatter — this helper does **not** wrap it. Pass the result to `collectSkillTemplates()` as its third argument; omitting it drops every bundled skill from that platform.
+`configurators/shared.ts:resolveBundledSkills` resolves every directory under `packages/templates/assets/common/bundled-skills/` into `ResolvedSkillFile[]`. Each entry has a POSIX-relative path under the skill name (e.g. `context-cleanup/references/configuration.md`). Bundled `SKILL.md` already owns its frontmatter — this helper does **not** wrap it. Pass the result to `collectSkillTemplates()` as its third argument; omitting it drops every bundled skill from that platform.
 
 ### Map builders
 

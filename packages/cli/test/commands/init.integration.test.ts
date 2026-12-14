@@ -346,6 +346,10 @@ describe("init() integration", () => {
     expect(trackedPaths).toContain(
       ".agents/skills/meta/references/local-architecture/overview.md",
     );
+    expect(trackedPaths).toContain(".agents/skills/context-cleanup/SKILL.md");
+    expect(trackedPaths).toContain(
+      ".agents/skills/context-cleanup/references/configuration.md",
+    );
     expect(trackedPaths).toContain(".agents/skills/spec-bootstrap/SKILL.md");
     expect(trackedPaths).toContain(
       ".agents/skills/spec-bootstrap/references/spec-writing.md",

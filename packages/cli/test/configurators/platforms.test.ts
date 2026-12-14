@@ -50,6 +50,7 @@ import {
 const BUNDLED_SKILL_NAMES = [
   "attractor",
   "channel",
+  "context-cleanup",
   "meta",
   "session-insight",
   "spec-bootstrap",
