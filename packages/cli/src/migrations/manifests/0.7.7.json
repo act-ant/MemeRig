@@ -1,0 +1,9 @@
+{
+  "version": "0.7.7",
+  "description": "Opt-in context-cleanup skill for project instructions and agent configuration",
+  "breaking": false,
+  "recommendMigrate": false,
+  "changelog": "**Enhancements:**\n- Use context-cleanup to review specs, rules, skills, MCP registrations, hooks and host settings for conflicts, obsolete guidance, ambiguity and duplication. Review is read-only until you approve specific changes.\n- update-spec now checks related guidance before adding a competing instruction.",
+  "migrations": [],
+  "notes": "Run memerig update to install the skill. No migration required."
+}
