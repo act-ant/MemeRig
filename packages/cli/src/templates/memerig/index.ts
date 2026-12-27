@@ -116,6 +116,7 @@ export function getAllScripts(): Map<string, string> {
   scripts.set("common/memerig_config.py", commonMemerigConfig);
   scripts.set("common/safe_commit.py", commonSafeCommit);
   for (const module of [
+    "agent_tasks",
     "file_lock",
     "project",
     "task_execution",
@@ -133,6 +134,10 @@ export function getAllScripts(): Map<string, string> {
   scripts.set("get_developer.py", getDeveloperScript);
   scripts.set("init_developer.py", initDeveloperScript);
   scripts.set("task.py", taskScript);
+  scripts.set(
+    "execution_worker.py",
+    readTemplate("scripts/execution_worker.py"),
+  );
   scripts.set("get_context.py", getContextScript);
   scripts.set("add_session.py", addSessionScript);
   scripts.set("project.py", readTemplate("scripts/project.py"));

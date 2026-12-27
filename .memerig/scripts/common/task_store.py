@@ -33,6 +33,7 @@ from .config import (
     resolve_package,
     validate_package,
 )
+from .file_lock import file_lock
 from .git import (
     INDEX_LOCK_RETRY_ATTEMPTS,
     branch_exists_locally,
@@ -75,6 +76,7 @@ from .task_protocol import (
     TaskExistsError,
     TaskProtocolError,
     create_task_record,
+    lock_path_for,
     parse_extension_pairs,
     resolve_owner,
 )
@@ -1471,11 +1473,26 @@ def cmd_archive(args: argparse.Namespace) -> int:
                 )
                 return 1
 
-            data["status"] = "completed"
-            closed_at = utc_now()
-            data["closedAt"] = closed_at
-            data["completedAt"] = closed_at
-            if not write_json(task_json_path, data):
+            # A runner may have claimed the task during branch validation.
+            # Legacy archive must never bypass delivery or hide unread runs.
+            try:
+                with file_lock(lock_path_for(tasks_dir)):
+                    current, _ = read_json_checked(task_json_path)
+                    if current != data:
+                        print("Task changed during archive. Refresh before retrying.", file=sys.stderr)
+                        return 1
+                    if "memerig.execution" in (data.get("extensions") or {}):
+                        print("Managed tasks stay in place. Use task.py execution deliver.", file=sys.stderr)
+                        return 1
+                    data["status"] = "completed"
+                    closed_at = utc_now()
+                    data["closedAt"] = closed_at
+                    data["completedAt"] = closed_at
+                    written = write_json(task_json_path, data)
+            except OSError as exc:
+                print(f"Cannot archive {task_name}: {exc}", file=sys.stderr)
+                return 1
+            if not written:
                 _report_write_failure(task_json_path)
                 print(
                     f"Not archived: {_repo_relative_path(task_dir, repo_root)} is unchanged. "

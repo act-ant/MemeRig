@@ -17,14 +17,15 @@
  *
  * Silently skips when:
  *   - No .memerig/ directory
- *   - No active task in the session runtime context
- *   - task.json malformed or missing status
+ *   - No user message, a disabled hook, or a MemeRig sub-agent turn
  */
 
+import { execFileSync } from "node:child_process"
 import { existsSync, readFileSync } from "fs"
 import { join } from "path"
 import {
   MESSAGES_TRANSFORM_HOOK,
+  findLatestUserMessageIndex,
   latestUserPromptText,
   platformInputFromMessages,
   prependEphemeralText,
@@ -178,9 +179,29 @@ function buildBreadcrumb(id, status, templates) {
   return `<workflow-state>\n${header}\n${body}\n</workflow-state>`
 }
 
+function readAgentTasks(directory, contextKey) {
+  const script = join(directory, ".memerig", "scripts", "task.py")
+  if (!existsSync(script)) return ""
+  try {
+    const python = process.platform === "win32" ? "python" : "python3"
+    return execFileSync(python, [script, "execution", "summary"], {
+      cwd: directory,
+      env: { ...process.env, MEMERIG_CONTEXT_ID: contextKey ?? "", PYTHONUTF8: "1" },
+      encoding: "utf-8",
+      stdio: ["ignore", "pipe", "pipe"],
+      timeout: 1500,
+      windowsHide: true,
+    }).trim()
+  } catch {
+    return ""
+  }
+}
+
 // OpenCode 1.2.x expects plugins to be factory functions (see inject-subagent-context.js comment).
 export default async ({ directory }) => {
   const ctx = new MemerigContext(directory)
+  // OpenCode replays the same user message for each tool continuation.
+  let lastTurn
   debugLog("workflow-state", "Plugin loaded, directory:", directory)
 
   return {
@@ -188,6 +209,7 @@ export default async ({ directory }) => {
         try {
           const messages = output?.messages
           const platformInput = platformInputFromMessages(messages)
+          if (!platformInput) return
           // Skip MemeRig sub-agent turns — the per-turn breadcrumb is for the
           // main session only; sub-agent context comes from the parent's
           // tool.execute.before injection.
@@ -220,7 +242,19 @@ export default async ({ directory }) => {
             ? buildBreadcrumb(task.id, task.status, templates, task.source)
             : buildBreadcrumb(null, "no_task", templates)
 
-          prependEphemeralText(messages, breadcrumb)
+          let summary = ""
+          if (!process.env.MEMERIG_RUN_ID && process.env.MEMERIG_SUBAGENT_CHILD !== "1") {
+            const latest = messages[findLatestUserMessageIndex(messages)]
+            const messageID = latest.info.id ?? latest.parts?.find(part => part?.messageID)?.messageID
+            const contextKey = ctx.getContextKey(platformInput)
+            if (messageID && lastTurn?.messageID === messageID && lastTurn.contextKey === contextKey) {
+              summary = lastTurn.summary
+            } else {
+              summary = readAgentTasks(directory, contextKey)
+              lastTurn = { messageID, contextKey, summary }
+            }
+          }
+          prependEphemeralText(messages, summary ? `${breadcrumb}\n\n${summary}` : breadcrumb)
           debugLog(
             "workflow-state",
             "Injected breadcrumb for task",

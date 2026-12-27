@@ -68,6 +68,19 @@ MemeRig 把每个任务分成四个阶段：
 | `.memerig/attractor-guide.md` | 可用的默认构建方法，仅在采用或明确请求时使用 |
 | `.agents/skills/` | 遵循 agentskills.io 目录约定、跨宿主共享的技能 |
 
+### 一个 Agent 同时推进多个任务
+
+Agent 可以在独立的 Git 工作树里并行处理 A 和 B，同时和你讨论 C。需要跨会话接收结果时，把 `MEMERIG_AGENT_ID` 设成相同的非敏感标识。未设置时，结果归当前会话。在任务所属的项目中运行以下命令，把任务名和执行命令换成项目里的实际值。
+
+```sh
+python .memerig/scripts/task.py execution run --background login -- ./implement-login
+python .memerig/scripts/task.py execution run --background search -- ./implement-search
+python .memerig/scripts/task.py execution focus docs
+python .memerig/scripts/task.py execution status
+```
+
+每个执行进程都从项目已提交的 `HEAD` 开始，结束时需要留下交付提交且工作树干净。切换焦点或执行 `task.py finish` 不会停止后台进程。每轮可以处理多项结果，记录阻塞原因，继续推进其他独立任务。重启后仍能找回未处理的回执。确认已读、评审和交付各自独立。详见[命令、恢复方法与适用边界](.memerig/spec/cli/backend/task-protocol.md#12-one-agent-with-concurrent-tasks)。
+
 ## 开发 MemeRig
 
 MemeRig 用 MemeRig 自己开发：仓库里的 `.memerig/`、`.claude/`、`.cursor/`、`.opencode/`、`.codex/`、`.pi/`、`.agents/skills/` 由命令行根据 `packages/templates/assets/` 生成。

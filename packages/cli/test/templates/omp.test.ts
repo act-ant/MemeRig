@@ -11,6 +11,7 @@ import {
   getExtensionTemplate,
 } from "../../src/templates/omp/index.js";
 import { collectOmpTemplates } from "../../src/configurators/omp.js";
+import { installSummaryProbe } from "./summary-probe.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const templateDir = path.resolve(__dirname, "../../../templates/assets/omp");
@@ -21,7 +22,7 @@ type OmpExtension = (pi: {
   sendMessage?: (message: unknown) => Promise<void>;
 }) => void;
 
-function loadOmpExtension(): OmpExtension {
+function loadOmpExtension(env: NodeJS.ProcessEnv = {}): OmpExtension {
   const compiled = ts.transpileModule(getExtensionTemplate(), {
     compilerOptions: {
       esModuleInterop: true,
@@ -34,6 +35,11 @@ function loadOmpExtension(): OmpExtension {
   const sandboxProcess = Object.create(process) as NodeJS.Process;
   const sandboxEnv = { ...process.env };
   delete sandboxEnv.MEMERIG_CONTEXT_ID;
+  delete sandboxEnv.PI_BLOCKED_AGENT;
+  delete sandboxEnv.PI_SUBAGENT_CHILD;
+  delete sandboxEnv.MEMERIG_SUBAGENT_CHILD;
+  delete sandboxEnv.MEMERIG_RUN_ID;
+  Object.assign(sandboxEnv, env);
   Object.defineProperty(sandboxProcess, "env", { value: sandboxEnv });
   const sandbox = vm.createContext({
     Buffer,
@@ -45,33 +51,56 @@ function loadOmpExtension(): OmpExtension {
   });
   vm.runInContext(compiled, sandbox);
   const extension = moduleObject.exports.default;
-  if (!extension) throw new Error("OMP extension template has no default export");
+  if (!extension)
+    throw new Error("OMP extension template has no default export");
   return extension;
 }
 
-function captureOmpHandlers(): Map<string, OmpEventHandler> {
+function captureOmpHandlers(
+  env?: NodeJS.ProcessEnv,
+): Map<string, OmpEventHandler> {
   const handlers = new Map<string, OmpEventHandler>();
-  loadOmpExtension()({
+  loadOmpExtension(env)({
     on: (event, handler) => handlers.set(event, handler),
   });
   return handlers;
 }
 
-function makeOmpProject(): { root: string; taskDir: string; sessionId: string } {
-  const root = fs.mkdtempSync(path.join(process.env.TMPDIR ?? "/tmp", "memerig-omp-") );
+function makeOmpProject(): {
+  root: string;
+  taskDir: string;
+  sessionId: string;
+} {
+  const root = fs.mkdtempSync(
+    path.join(process.env.TMPDIR ?? "/tmp", "memerig-omp-"),
+  );
   const taskDir = path.join(root, ".memerig", "tasks", "08-13-context-limits");
   const sessionId = "context_limits";
-  fs.mkdirSync(path.join(root, ".memerig", ".runtime", "sessions"), { recursive: true });
+  fs.mkdirSync(path.join(root, ".memerig", ".runtime", "sessions"), {
+    recursive: true,
+  });
   fs.mkdirSync(taskDir, { recursive: true });
-  fs.writeFileSync(path.join(taskDir, "task.json"), JSON.stringify({ status: "in_progress", title: "Context limits" }));
   fs.writeFileSync(
-    path.join(root, ".memerig", ".runtime", "sessions", "omp_context_limits.json"),
+    path.join(taskDir, "task.json"),
+    JSON.stringify({ status: "in_progress", title: "Context limits" }),
+  );
+  fs.writeFileSync(
+    path.join(
+      root,
+      ".memerig",
+      ".runtime",
+      "sessions",
+      "omp_context_limits.json",
+    ),
     JSON.stringify({ current_task: ".memerig/tasks/08-13-context-limits" }),
   );
   return { root, taskDir, sessionId };
 }
 
-async function runSessionStart(root: string, sessionId: string): Promise<string> {
+async function runSessionStart(
+  root: string,
+  sessionId: string,
+): Promise<string> {
   const messages: { customType?: string; content?: string }[] = [];
   const handlers = new Map<string, OmpEventHandler>();
   loadOmpExtension()({
@@ -82,12 +111,18 @@ async function runSessionStart(root: string, sessionId: string): Promise<string>
   } as never);
   const handler = handlers.get("session_start");
   if (!handler) throw new Error("OMP extension did not register session_start");
-  await handler({}, {
-    cwd: root,
-    sessionManager: { getSessionId: () => sessionId },
-    ui: { notify: () => undefined },
-  });
-  return messages.find((message) => message.customType === "memerig-task-context")?.content ?? "";
+  await handler(
+    {},
+    {
+      cwd: root,
+      sessionManager: { getSessionId: () => sessionId },
+      ui: { notify: () => undefined },
+    },
+  );
+  return (
+    messages.find((message) => message.customType === "memerig-task-context")
+      ?.content ?? ""
+  );
 }
 
 describe("omp templates", () => {
@@ -127,7 +162,9 @@ describe("omp templates", () => {
     expect(extension).not.toContain("process.env.MEMERIG_CONTEXT_ID =");
     expect(extension).toContain('buildContextKey("omp", "session", sessionId)');
     expect(extension).toContain("realpathSync");
-    expect(extension).toContain("resolveProjectFile(projectRoot, file, trustedRoots)");
+    expect(extension).toContain(
+      "resolveProjectFile(projectRoot, file, trustedRoots)",
+    );
     expect(extension).toContain("readFilePrefix(targetPath");
     expect(extension).toContain("if (!key) return null;");
     expect(extension).toContain("return key;");
@@ -152,7 +189,12 @@ describe("omp templates", () => {
     };
 
     handler(
-      { type: "tool_call", toolName: "bash", toolCallId: "call-1", input: params },
+      {
+        type: "tool_call",
+        toolName: "bash",
+        toolCallId: "call-1",
+        input: params,
+      },
       { sessionManager: { getSessionId: () => "session/a" } },
     );
 
@@ -171,7 +213,12 @@ describe("omp templates", () => {
     };
 
     handler(
-      { type: "tool_call", toolName: "bash", toolCallId: "call-2", input: params },
+      {
+        type: "tool_call",
+        toolName: "bash",
+        toolCallId: "call-2",
+        input: params,
+      },
       { sessionManager: { getSessionId: () => "session/b" } },
     );
 
@@ -185,7 +232,12 @@ describe("omp templates", () => {
     const params: Record<string, unknown> = { path: "README.md" };
 
     handler(
-      { type: "tool_call", toolName: "read", toolCallId: "call-3", input: params },
+      {
+        type: "tool_call",
+        toolName: "read",
+        toolCallId: "call-3",
+        input: params,
+      },
       { sessionManager: { getSessionId: () => "session/c" } },
     );
 
@@ -212,6 +264,55 @@ describe("omp templates", () => {
     // Agent-type-specific jsonl selection
     expect(extension).toContain("implement.jsonl");
     expect(extension).toContain("check.jsonl");
+  });
+
+  it("refreshes agent tasks once per main turn and removes older summaries from context", async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "memerig omp-"));
+    try {
+      const calls = installSummaryProbe(root);
+      const ctx = {
+        cwd: root,
+        sessionManager: { getSessionId: () => "session/a" },
+      };
+      const handlers = captureOmpHandlers({ MEMERIG_CONTEXT_ID: "foreign" });
+      const turn = async (text: string) => {
+        await handlers.get("input")?.({ text }, ctx);
+        const result = (await handlers.get("before_agent_start")?.(
+          { prompt: text },
+          ctx,
+        )) as { message: { content: string; customType: string } } | undefined;
+        return result?.message;
+      };
+      const first = await turn("first");
+      expect(first?.content).toContain("<agent-tasks>任务 1</agent-tasks>");
+      const second = await turn("second");
+      expect(second?.content).toContain("<agent-tasks>任务 2</agent-tasks>");
+      const messages = [first, second].map((message) => ({
+        role: "custom",
+        ...message,
+      }));
+      const context = handlers.get("context");
+      const projected = (await context?.({ messages }, ctx)) as {
+        messages: unknown[];
+      };
+      expect(projected.messages).toEqual([messages[1]]);
+      expect(await context?.(projected, ctx)).toBeUndefined();
+      expect(await turn("no-memerig")).toBeUndefined();
+      expect(await context?.({ messages }, ctx)).toEqual({ messages: [] });
+      for (const [child, childCtx] of [
+        [captureOmpHandlers({ PI_BLOCKED_AGENT: "memerig-check" }), ctx],
+        [captureOmpHandlers(), { ...ctx, agent: { kind: "sub" } }],
+      ] as const) {
+        await child.get("before_agent_start")?.({}, childCtx);
+        const isolated = await child.get("context")?.({ messages }, childCtx);
+        expect(JSON.stringify(isolated ?? messages)).not.toContain(
+          "<agent-tasks>",
+        );
+      }
+      expect(calls()).toEqual(["omp_session_a", "omp_session_a"]);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
   });
 
   it("deduplicates files referenced by both main-session manifests", async () => {
@@ -291,9 +392,16 @@ describe("omp templates", () => {
   });
 
   it("refreshes task context when a referenced file changes mid-session", async () => {
-    const projectRoot = fs.mkdtempSync(path.join(os.tmpdir(), "memerig-omp-refresh-"));
+    const projectRoot = fs.mkdtempSync(
+      path.join(os.tmpdir(), "memerig-omp-refresh-"),
+    );
     const taskDir = path.join(projectRoot, ".memerig", "tasks", "demo-task");
-    const sessionsDir = path.join(projectRoot, ".memerig", ".runtime", "sessions");
+    const sessionsDir = path.join(
+      projectRoot,
+      ".memerig",
+      ".runtime",
+      "sessions",
+    );
     const referencedFile = path.join(projectRoot, "docs", "changing.md");
     const messages: { customType?: string; content?: string }[] = [];
 
@@ -301,7 +409,10 @@ describe("omp templates", () => {
       fs.mkdirSync(taskDir, { recursive: true });
       fs.mkdirSync(sessionsDir, { recursive: true });
       fs.mkdirSync(path.dirname(referencedFile), { recursive: true });
-      fs.writeFileSync(path.join(taskDir, "task.json"), JSON.stringify({ status: "in_progress" }));
+      fs.writeFileSync(
+        path.join(taskDir, "task.json"),
+        JSON.stringify({ status: "in_progress" }),
+      );
       fs.writeFileSync(referencedFile, "old context body");
       fs.writeFileSync(
         path.join(taskDir, "implement.jsonl"),
@@ -315,11 +426,13 @@ describe("omp templates", () => {
       const handlers = new Map<string, OmpEventHandler>();
       loadOmpExtension()({
         on: (event, handler) => handlers.set(event, handler),
-        sendMessage: async (message) => messages.push(message as { customType?: string; content?: string }),
+        sendMessage: async (message) =>
+          messages.push(message as { customType?: string; content?: string }),
       });
       const sessionStart = handlers.get("session_start");
       const context = handlers.get("context");
-      if (!sessionStart || !context) throw new Error("OMP extension did not register required handlers");
+      if (!sessionStart || !context)
+        throw new Error("OMP extension did not register required handlers");
       const ctx = {
         cwd: projectRoot,
         sessionManager: { getSessionId: () => "session/refresh" },
@@ -327,27 +440,45 @@ describe("omp templates", () => {
       };
 
       await sessionStart({}, ctx);
-      const initial = messages.find((message) => message.customType === "memerig-task-context");
+      const initial = messages.find(
+        (message) => message.customType === "memerig-task-context",
+      );
       expect(initial?.content).toContain("old context body");
       expect(initial?.content).not.toContain("created later body");
 
       fs.writeFileSync(referencedFile, "new context body with changed size");
-      fs.writeFileSync(path.join(projectRoot, "docs", "created-later.md"), "created later body");
-      const result = await context(
+      fs.writeFileSync(
+        path.join(projectRoot, "docs", "created-later.md"),
+        "created later body",
+      );
+      const result = (await context(
         {
           messages: [
-            { role: "custom", customType: "memerig-task-context", content: initial?.content },
-            { role: "custom", customType: "memerig-workflow-state", content: "workflow" },
+            {
+              role: "custom",
+              customType: "memerig-task-context",
+              content: initial?.content,
+            },
+            {
+              role: "custom",
+              customType: "memerig-workflow-state",
+              content: "workflow",
+            },
           ],
         },
         ctx,
-      ) as { messages?: { customType?: string; content?: string }[] } | undefined;
+      )) as
+        | { messages?: { customType?: string; content?: string }[] }
+        | undefined;
 
-      const refreshed = result?.messages?.filter(
-        (message) => message.customType === "memerig-task-context",
-      ) ?? [];
+      const refreshed =
+        result?.messages?.filter(
+          (message) => message.customType === "memerig-task-context",
+        ) ?? [];
       expect(refreshed).toHaveLength(1);
-      expect(refreshed[0]?.content).toContain("new context body with changed size");
+      expect(refreshed[0]?.content).toContain(
+        "new context body with changed size",
+      );
       expect(refreshed[0]?.content).toContain("created later body");
       expect(refreshed[0]?.content).not.toContain("old context body");
 
@@ -369,11 +500,17 @@ describe("omp templates", () => {
       );
       const earlierFile = path.join(project.root, "earlier.md");
       fs.writeFileSync(earlierFile, "a".repeat(450));
-      fs.writeFileSync(path.join(project.root, "later.md"), "later content ".repeat(25));
+      fs.writeFileSync(
+        path.join(project.root, "later.md"),
+        "later content ".repeat(25),
+      );
       fs.writeFileSync(
         path.join(project.taskDir, "implement.jsonl"),
         [
-          JSON.stringify({ file: "earlier.md", reason: "earlier budget consumer" }),
+          JSON.stringify({
+            file: "earlier.md",
+            reason: "earlier budget consumer",
+          }),
           JSON.stringify({ file: "later.md", reason: "later candidate" }),
         ].join("\n") + "\n",
       );
@@ -490,8 +627,12 @@ describe("omp templates", () => {
         " ".repeat(1024 * 1024 + 1),
       );
       const context = await runSessionStart(project.root, project.sessionId);
-      expect(context).toContain(".memerig/tasks/08-13-context-limits/implement.jsonl [omitted]");
-      expect(context).toContain("required_read: .memerig/tasks/08-13-context-limits/implement.jsonl");
+      expect(context).toContain(
+        ".memerig/tasks/08-13-context-limits/implement.jsonl [omitted]",
+      );
+      expect(context).toContain(
+        "required_read: .memerig/tasks/08-13-context-limits/implement.jsonl",
+      );
       expect(context).toContain("manifest exceeds 1048576 byte parse limit");
     } finally {
       fs.rmSync(project.root, { recursive: true, force: true });
@@ -505,10 +646,14 @@ describe("omp templates", () => {
         path.join(project.root, ".memerig", "config.yaml"),
         "context_injection:\n  max_file_bytes: 3\n  max_artifact_bytes: 64\n  max_total_bytes: 2000\n",
       );
-      fs.writeFileSync(path.join(project.root, "invalid.md"), Buffer.from([0x61, 0x62, 0x63, 0x80, 0x64]));
+      fs.writeFileSync(
+        path.join(project.root, "invalid.md"),
+        Buffer.from([0x61, 0x62, 0x63, 0x80, 0x64]),
+      );
       fs.writeFileSync(
         path.join(project.taskDir, "implement.jsonl"),
-        JSON.stringify({ file: "invalid.md", reason: "invalid boundary" }) + "\n",
+        JSON.stringify({ file: "invalid.md", reason: "invalid boundary" }) +
+          "\n",
       );
 
       const context = await runSessionStart(project.root, project.sessionId);
@@ -534,7 +679,10 @@ describe("omp templates", () => {
         fs.writeFileSync(path.join(project.root, name), Buffer.from(bytes));
         fs.writeFileSync(
           path.join(project.taskDir, "implement.jsonl"),
-          JSON.stringify({ file: name, reason: "invalid second-byte boundary" }) + "\n",
+          JSON.stringify({
+            file: name,
+            reason: "invalid second-byte boundary",
+          }) + "\n",
         );
 
         const context = await runSessionStart(project.root, project.sessionId);
@@ -556,12 +704,15 @@ describe("omp templates", () => {
       fs.writeFileSync(path.join(project.root, "unicode.md"), "a€tail");
       fs.writeFileSync(
         path.join(project.taskDir, "implement.jsonl"),
-        JSON.stringify({ file: "unicode.md", reason: "unicode boundary" }) + "\n",
+        JSON.stringify({ file: "unicode.md", reason: "unicode boundary" }) +
+          "\n",
       );
 
       const context = await runSessionStart(project.root, project.sessionId);
       expect(context).toContain("unicode.md [truncated]");
-      expect(context).toContain("### unicode.md [truncated]\n\na\n[MemeRig: truncated at 3 bytes");
+      expect(context).toContain(
+        "### unicode.md [truncated]\n\na\n[MemeRig: truncated at 3 bytes",
+      );
       expect(context).not.toContain("€");
       expect(context).not.toContain("unicode.md [omitted]");
     } finally {
@@ -579,7 +730,10 @@ describe("omp templates", () => {
       fs.writeFileSync(path.join(project.root, "unicode-end.md"), "a€tail");
       fs.writeFileSync(
         path.join(project.taskDir, "implement.jsonl"),
-        JSON.stringify({ file: "unicode-end.md", reason: "unicode end boundary" }) + "\n",
+        JSON.stringify({
+          file: "unicode-end.md",
+          reason: "unicode end boundary",
+        }) + "\n",
       );
 
       const context = await runSessionStart(project.root, project.sessionId);
@@ -605,10 +759,15 @@ describe("omp templates", () => {
         fs.writeFileSync(path.join(project.root, file), "x".repeat(2000));
         rows.push(JSON.stringify({ file, reason: "budget regression" }));
       }
-      fs.writeFileSync(path.join(project.taskDir, "implement.jsonl"), `${rows.join("\n")}\n`);
+      fs.writeFileSync(
+        path.join(project.taskDir, "implement.jsonl"),
+        `${rows.join("\n")}\n`,
+      );
 
       const context = await runSessionStart(project.root, project.sessionId);
-      expect(Buffer.byteLength(context, "utf-8")).toBeLessThanOrEqual(maxTotalBytes);
+      expect(Buffer.byteLength(context, "utf-8")).toBeLessThanOrEqual(
+        maxTotalBytes,
+      );
       const omittedCount = context.match(/\[omitted\]/g)?.length ?? 0;
       expect(omittedCount).toBeGreaterThan(0);
       expect(omittedCount).toBeLessThan(20);

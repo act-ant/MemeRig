@@ -233,7 +233,7 @@ python3 .memerig/scripts/task.py update <id> --next-action "resume here" --json
 python3 .memerig/scripts/task.py complete <id> --json
 python3 .memerig/scripts/task.py complete <id> --json   # same version, same path
 python3 .memerig/scripts/task.py list --closed --json
-diff -rq .memerig/scripts packages/cli/src/templates/memerig/scripts -x __pycache__
+diff -rq .memerig/scripts packages/templates/assets/memerig/scripts -x __pycache__
 ```
 
 ---
@@ -291,3 +291,53 @@ Deliver verifies the approved commit is reachable from the local target branch b
 `task.py execution schema runs|reviews|deliveries` exports the versioned JSON Schema for each receipt kind. Runtime validation additionally checks ownership and the receipt filename. `task.py execution evidence check|artifact|progress <value>` records evidence under the active lease and carries it into the terminal receipt. Codex registers startup, supported subagent startup, and turn-end events through its configured hooks. Turn-end records are progress only. For a rewritten delivery, `execution deliver <task-id> --landed-commit <sha>` verifies the landed commit is on the target branch and preserves the reviewed file changes.
 
 For a document delivered outside Git, register the repository-relative source with `execution evidence artifact <path>` and review the commit containing it. Run `execution deliver <task-id> --artifact-path <path> --artifact-file <published-file> --artifact-ref <stable-reference>` to compare the published file's bytes with the reviewed Git blob. The receipt records the stable reference and blob ID. The caller supplies the published file and reference.
+
+## 12. One agent with concurrent tasks
+
+Each session has zero or one conversational focus. Each logical agent can own many live executions in the same project. Any number of completed, failed or interrupted attempts can await attention. Project awareness includes tasks owned by other agents. Visibility alone grants no authority to start work.
+
+### Start and resume
+
+Choose a printable, non-secret `MEMERIG_AGENT_ID` of at most 160 characters for continuity across host sessions. Its value can appear in versioned run receipts. This label is a routing convention in a trusted checkout. Anyone with access to that checkout can set it. Without a label, the exact context key is hashed for the receipt. An unidentified shell can run a foreground command and read project metadata. Background work and receipt decisions require an identity. Focus always needs a session key, such as `MEMERIG_CONTEXT_ID`.
+
+```sh
+python .memerig/scripts/task.py execution run --background A -- ./work-on-a
+python .memerig/scripts/task.py execution run --background B -- ./work-on-b
+python .memerig/scripts/task.py execution focus C
+python .memerig/scripts/task.py execution status --json
+python .memerig/scripts/task.py finish
+python .memerig/scripts/task.py execution summary
+```
+
+Replace A, B and C with existing task selectors. Only dispatch authorized work with its own plan and checks. Launch returns `taskId`, `runId`, `agentId` and `logPath` once the supervisor has claimed the task. Checkout and command failures after that point produce a failed receipt. Each worker starts from committed `HEAD` in `.memerig/worktrees/<runId>` and receives `MEMERIG_TASK_OWNER`, `MEMERIG_TASK_ID`, `MEMERIG_RUN_ID` and a run-scoped `MEMERIG_CONTEXT_ID`. Use the owner's `task.py current --json` if the checkout predates the task. Worktrees isolate files. Coordinate shared services, ports, databases and conflicting edits separately.
+
+### Decide what to do this turn
+
+`execution status` returns JSON by default. The status read takes the task store lock and never consumes work.
+
+| Field | Meaning |
+| --- | --- |
+| `agentId`, `focus` | Resolved controller and the session's task summary, either of which can be null |
+| `executions` | Owned live claims with run ID, worktree, lease expiry, progress and checks |
+| `recoveryRequired` | Owned active pointers with no valid live claim. Inspect and use `execution recover TASK` before retrying |
+| `pending` | Unacknowledged results grouped by task in service order. Each receipt carries the exact run ID, outcome, finish time and optional deferral reason |
+| `followUps` | Owned current candidates that still need review, revision after rejection or verification of an approved delivery |
+| `awareness` | Project tasks outside the legacy archive, including in-place closures. Inspect priority, next action, related files, path and opaque version token |
+| `problems` | Unreadable records that need investigation |
+
+Read `task.py show TASK --json` and `runs/<runId>.json` under the returned task path for details. Start with the head of `pending`, then use the same turn to handle other independent work. Consider user priorities, dependencies, shared files and available resources. Inspect failures before restarting. Use the current candidate and named evidence for review. An approved result still needs the delivery checks in section 11. Re-read status after processing a batch.
+
+```sh
+python .memerig/scripts/task.py execution triage --defer A RUN_A "waiting for CI" --ack B RUN_B --ack C RUN_C
+python .memerig/scripts/task.py execution ack A RUN_A
+```
+
+Each repeatable option names one observed receipt. `ack` accepts several run IDs for one task. Invalid, conflicting or foreign decisions abort the entire batch. Deferral retains the receipt with its reason. A later acknowledgement clears that reason. An old batch cannot reopen an acknowledged receipt. Neither operation changes approval, focus, running work or task status.
+
+### Durability and fairness
+
+An atomic file in `.memerig/.runtime/inboxes/` holds the agent label, rotation cursor, acknowledged `(taskId, runId)` pairs and deferral reasons. Recover by using the same project and identity. Restarting the session preserves that local file. Deleting local state can replay receipts. Legacy receipts without an owner remain available in the task directory. A corrupt inbox fails closed. Managed tasks stay in place through delivery, and legacy archive and forced overwrite refuse them.
+
+Sort pending task IDs after the cursor first and wrap once. Advance the cursor to the first serviced task in this order, regardless of option order. If A and C are serviced while B waits, B gets the next turn. Newly arrived IDs stay unread. A version token supports equality checks only. Never interpret it as a sequence number.
+
+The fairness guarantee requires a finite task set, repeated turns processing the head and successful persistence. Deferral guarantees another opportunity to inspect the result. It cannot unblock an external dependency. No daemon wakes a suspended host. If a supervisor dies, wait for lease expiry and recover. A late worker cannot settle the replacement run. See the [finite models and counterexamples](../../../tasks/12-27-agent-multitask/research/README.md).

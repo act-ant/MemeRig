@@ -5801,15 +5801,12 @@ print(json.dumps({
       hookSpecificOutput: { additionalContext: string };
     };
 
-    expect(parsed.hookSpecificOutput.additionalContext).toContain(
-      "Task: cursor-task (in_progress)",
-    );
-    expect(parsed.hookSpecificOutput.additionalContext).not.toContain(
-      "Source:",
-    );
-    expect(parsed.hookSpecificOutput.additionalContext).not.toContain(
-      "issue-106",
-    );
+    const [breadcrumb, overview] =
+      parsed.hookSpecificOutput.additionalContext.split("<agent-tasks>");
+    expect(breadcrumb).toContain("Task: cursor-task (in_progress)");
+    expect(breadcrumb).not.toContain("Source:");
+    expect(breadcrumb).not.toContain("issue-106");
+    expect(overview).toContain("Issue 106 task");
   });
 
   it("[session-current-task] OpenCode resolver ignores legacy .current-task and uses plugin sessionID", () => {
@@ -6449,6 +6446,60 @@ print(json.dumps({
       JSON.stringify(inputData),
     );
   }
+
+  it("[workflow-state] refreshes project tasks without focus and excludes isolated agents", () => {
+    writeMemerigScripts();
+    writeWorkflowStateHook();
+    writeProjectFile(".memerig/config.yaml", "task_owner: self\n");
+    writeWorkflowMd(
+      "[workflow-state:no_task]\nNo focus\n[/workflow-state:no_task]\n",
+    );
+    const task = path.join(".memerig", "scripts", "task.py");
+    const turn = (extra: object = {}): string => {
+      const output = runInjectWorkflowStateWithInput({
+        cwd: tmpDir,
+        session_id: "workflow-a",
+        ...extra,
+      });
+      const parsed: { hookSpecificOutput: { additionalContext: string } } =
+        JSON.parse(output);
+      return parsed.hookSpecificOutput.additionalContext;
+    };
+    expect(turn()).not.toContain("<agent-tasks>");
+    execFileSync(
+      pythonCmd,
+      [
+        task,
+        "create",
+        "Review routing",
+        "--no-start",
+        "--json",
+        "--base-branch",
+        "main",
+      ],
+      { cwd: tmpDir, env: sessionEnv(), stdio: "pipe" },
+    );
+    const summary = turn();
+    expect(summary).toContain("Status: no_task");
+    expect(summary).toContain("<agent-tasks>");
+    expect(summary).toContain("Review routing");
+    expect(turn({ agent_type: "memerig-check" })).not.toContain(
+      "<agent-tasks>",
+    );
+    expect(
+      runInjectWorkflowStateWithInput({ cwd: tmpDir, prompt: "no-memerig" }),
+    ).toBe("");
+  });
+
+  it("[workflow-state] preserves the breadcrumb when the task projection is unavailable", () => {
+    writeMemerigScripts();
+    writeWorkflowStateHook();
+    writeProjectFile(
+      ".memerig/scripts/common/agent_tasks.py",
+      "raise RuntimeError('unavailable')\n",
+    );
+    expect(runInjectWorkflowState()).toContain("Status: no_task");
+  });
 
   it("[workflow-state] missing/empty workflow.md degrades to generic line (post-R5: no fallback dict)", () => {
     setupTaskRepo();

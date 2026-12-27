@@ -318,7 +318,7 @@ def _read_location(
     )
 
 
-def _iter_task_dirs(tasks_root: Path) -> Iterable[tuple[Path, bool, str | None]]:
+def _iter_task_dirs(tasks_root: Path, *, include_archive: bool) -> Iterable[tuple[Path, bool, str | None]]:
     if not tasks_root.is_dir():
         return
     tasks_real = tasks_root.resolve()
@@ -335,6 +335,8 @@ def _iter_task_dirs(tasks_root: Path) -> Iterable[tuple[Path, bool, str | None]]
             continue
         yield child, False, None
 
+    if not include_archive:
+        return
     archive_root = tasks_root / DIR_ARCHIVE
     if not archive_root.is_dir():
         return
@@ -373,9 +375,7 @@ def scan_task_locations(
 ) -> ScanResult:
     locations: list[TaskLocation] = []
     problems: list[dict] = []
-    for directory, archived, month in _iter_task_dirs(tasks_root):
-        if archived and not include_archive:
-            continue
+    for directory, archived, month in _iter_task_dirs(tasks_root, include_archive=include_archive):
         location = _read_location(
             directory,
             owner,
@@ -593,6 +593,8 @@ def create_task_record(
                     f"refusing to overwrite {task_json}: {problem}",
                     details={"path": str(task_json), "hint": hint},
                 )
+            if "memerig.execution" in (data.get("extensions") or {}):
+                raise TaskValidationError(["Cannot overwrite a managed task and its run history"])
 
         current = dict(record)
         current["parent"] = None

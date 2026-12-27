@@ -273,27 +273,27 @@ function resolveActiveTaskStatus(
 
 const SESSION_CONTEXT_TIMEOUT_MS = 5000;
 
-function buildSessionContext(projectRoot: string, contextKey: string | null): string {
-   const script = join(projectRoot, ".memerig", "scripts", "get_context.py");
+function runContextScript(projectRoot: string, contextKey: string | null, name: string, ...args: string[]): string {
+   const script = join(projectRoot, ".memerig", "scripts", name);
    if (!existsSync(script)) return "";
-
    try {
-      const result = spawnSync("python3", [script], {
+      const python = process.platform === "win32" ? "python" : "python3";
+      const result = spawnSync(python, [script, ...args], {
          cwd: projectRoot,
          encoding: "utf-8",
-         env: contextKey
-            ? { ...process.env, MEMERIG_CONTEXT_ID: contextKey }
-            : process.env,
+         env: { ...process.env, MEMERIG_CONTEXT_ID: contextKey ?? "", PYTHONUTF8: "1" },
          timeout: SESSION_CONTEXT_TIMEOUT_MS,
          windowsHide: true,
       });
-      if (result.status !== 0 || !result.stdout?.trim()) {
-         return "";
-      }
-      return `<session-context>\n${result.stdout.trim()}\n</session-context>`;
+      return result.status === 0 ? result.stdout.trim() : "";
    } catch {
       return "";
    }
+}
+
+function buildSessionContext(projectRoot: string, contextKey: string | null): string {
+   const context = runContextScript(projectRoot, contextKey, "get_context.py");
+   return context ? `<session-context>\n${context}\n</session-context>` : "";
 }
 
 // ---------------------------------------------------------------------------
@@ -795,28 +795,19 @@ const SESSION_OVERVIEW_TEXT =
 
 class TurnContextCache {
    private key: string | null = null;
-   private timestamp = 0;
    private workflowMsg = "";
    private skipThisTurn = false;
-   private static readonly TTL_MS = 1500;
 
-   // Called once per user turn (input event) with the skip decision for that
-   // turn; invalidates the cache so every reader in the cascade
-   // (before_agent_start, context) resolves the same turn state.
+   // Tool continuations and compaction reuse this snapshot until the next turn.
    beginTurn(skipThisTurn: boolean): void {
       this.skipThisTurn = skipThisTurn;
       this.key = null;
    }
 
-   get(projectRoot: string, contextKey: string | null): { workflowMsg: string } {
-      const now = Date.now();
-      const cacheKey = `${projectRoot}:${contextKey ?? ""}`;
-      if (
-         this.key === cacheKey &&
-         now - this.timestamp < TurnContextCache.TTL_MS
-      ) {
-         return { workflowMsg: this.workflowMsg };
-      }
+   get(projectRoot: string, contextKey: string | null, isolated: boolean): string {
+      if (this.skipThisTurn) return "";
+      const cacheKey = `${projectRoot}:${contextKey ?? ""}:${isolated}`;
+      if (this.key === cacheKey) return this.workflowMsg;
 
       const { status } = resolveActiveTaskStatus(projectRoot, contextKey);
 
@@ -836,14 +827,13 @@ class TurnContextCache {
          workflowBody = "Refer to workflow.md for current step.";
       }
 
-      // When skip keyword is present, skip workflow state injection this turn
-      this.workflowMsg = this.skipThisTurn
+      const summary = isolated || process.env.MEMERIG_HOOKS === "0" || process.env.MEMERIG_DISABLE_HOOKS === "1"
          ? ""
-         : `<workflow-state>\n${workflowBody}\n</workflow-state>\n\n<session-overview>\n${SESSION_OVERVIEW_TEXT}\n</session-overview>`;
-
+         : runContextScript(projectRoot, contextKey, "task.py", "execution", "summary");
+      this.workflowMsg = `<workflow-state>\n${workflowBody}\n</workflow-state>\n\n<session-overview>\n${SESSION_OVERVIEW_TEXT}\n</session-overview>`;
+      if (summary) this.workflowMsg += `\n\n${summary}`;
       this.key = cacheKey;
-      this.timestamp = now;
-      return { workflowMsg: this.workflowMsg };
+      return this.workflowMsg;
    }
 }
 
@@ -900,13 +890,15 @@ export default function(pi: ExtensionAPI): void {
    let projectRoot: string | null = null;
    const turnCache = new TurnContextCache();
    const agentType = detectAgentType();
-   const isSubAgent = agentType !== null;
+   // OMP rebinds extensions in-process for native subagents. Older hosts
+   // identify a child only through the inherited environment.
+   const isolated = (ctx: { agent?: { kind?: string } }): boolean =>
+      ctx.agent?.kind === "sub" || !!process.env.PI_BLOCKED_AGENT ||
+      process.env.PI_SUBAGENT_CHILD === "1" || process.env.MEMERIG_SUBAGENT_CHILD === "1" ||
+      !!process.env.MEMERIG_RUN_ID;
    let taskContextCache: TaskContextCache | null = null;
 
-   // Tracks compaction boundaries — context handler skips scanning when no
-   // compaction has occurred since last injection.
-   let lastCompactionTs = 0;
-   let lastInjectionTs = 0;
+   let pendingSkip: boolean | undefined;
 
    const rememberContextKey = (ctx?: { sessionManager?: { getSessionId?: () => string | undefined; getSessionFile?: () => string | undefined } }): string | null => {
       const key = deriveContextKey(ctx);
@@ -930,7 +922,7 @@ export default function(pi: ExtensionAPI): void {
 
       if (!projectRoot) return;
 
-      if (isSubAgent) {
+      if (isolated(ctx)) {
          // Sub-agent: inject precise task context once
          const { taskDir } = resolveActiveTaskStatus(projectRoot, contextKey);
          if (taskDir) {
@@ -970,28 +962,25 @@ export default function(pi: ExtensionAPI): void {
       }
    });
 
-   pi.on("session_before_compact", async () => {
-      lastCompactionTs = Date.now();
-   });
-
-   pi.on("before_agent_start", async (_event, ctx) => {
+   pi.on("before_agent_start", async (event, ctx) => {
       if (!projectRoot) {
          projectRoot = findProjectRoot(ctx.cwd);
       }
       if (!projectRoot) return;
       const contextKey = rememberContextKey(ctx);
 
-      // Persistent injection: workflow state for this turn
-      const cached = turnCache.get(projectRoot, contextKey);
-      lastInjectionTs = Date.now();
-
-      // Skip turn: inject nothing (escape hatch)
-      if (!cached.workflowMsg) return;
+      // Some host paths start an agent without first emitting input.
+      if (pendingSkip === undefined) {
+         turnCache.beginTurn(shouldSkipWorkflowState(event.prompt ?? "", readPromptInjectionSkipKeyword(projectRoot)));
+      }
+      pendingSkip = undefined;
+      const workflowMsg = turnCache.get(projectRoot, contextKey, isolated(ctx));
+      if (!workflowMsg) return;
 
       return {
          message: {
             customType: "memerig-workflow-state",
-            content: cached.workflowMsg,
+            content: workflowMsg,
             display: false,
          },
       };
@@ -1029,46 +1018,32 @@ export default function(pi: ExtensionAPI): void {
          if (replacement && !replaced) projectedMessages.push(replacement);
       }
 
-      // Resolve the turn state before the fast path: a skip turn must still
-      // run breadcrumb cleanup even when nothing else changed.
-      const cached = turnCache.get(projectRoot, contextKey);
-      const skipping = !cached.workflowMsg;
-
-      // Fast path: no task change, no compaction, not skipping — all persisted context is current.
-      if (!taskContextChanged && !skipping && lastInjectionTs > lastCompactionTs) return;
-
-      if (skipping) {
-         // Skip turn (escape hatch): drop any persisted breadcrumb from an
-         // earlier turn so the skip actually takes effect.
-         const withoutBreadcrumb = projectedMessages.filter(
-            (message) => !(message.role === "custom" && message.customType === "memerig-workflow-state"),
-         );
-         if (withoutBreadcrumb.length === projectedMessages.length && !taskContextChanged) return;
-         lastInjectionTs = Date.now();
-         return { messages: withoutBreadcrumb };
-      }
-
-      // Post-compaction: reverse-scan to confirm absence before injecting
+      // Keep exactly the latest snapshot in the model payload, including
+      // after compaction or a fork that inherited the parent's messages.
+      const workflowMsg = turnCache.get(projectRoot, contextKey, isolated(ctx));
+      const isWorkflow = (message: typeof messages[number]) =>
+         message.role === "custom" && message.customType === "memerig-workflow-state";
+      let keep = -1;
+      let obsolete = false;
       for (let i = projectedMessages.length - 1; i >= 0; i--) {
-         if (projectedMessages[i].role === "custom" && projectedMessages[i].customType === "memerig-workflow-state") {
-            lastInjectionTs = Date.now();
-            return taskContextChanged ? { messages: projectedMessages } : undefined;
-         }
+         const message = projectedMessages[i];
+         if (!isWorkflow(message)) continue;
+         if (keep < 0 && workflowMsg && message.content === workflowMsg) keep = i;
+         else obsolete = true;
       }
-
-      lastInjectionTs = Date.now();
-      return {
-         messages: [
-            ...projectedMessages,
-            {
-               role: "custom" as const,
-               customType: "memerig-workflow-state",
-               content: cached.workflowMsg,
-               display: false,
-               timestamp: Date.now(),
-            },
-         ],
-      };
+      if (obsolete) {
+         projectedMessages = projectedMessages.filter((message, i) => i === keep || !isWorkflow(message));
+      }
+      if (workflowMsg && keep < 0) {
+         return { messages: [...projectedMessages, {
+            role: "custom" as const,
+            customType: "memerig-workflow-state",
+            content: workflowMsg,
+            display: false,
+            timestamp: Date.now(),
+         }] };
+      }
+      if (obsolete || taskContextChanged) return { messages: projectedMessages };
    });
 
    // OMP passes Bash event.input through to the tool execution parameters, so
@@ -1089,17 +1064,8 @@ export default function(pi: ExtensionAPI): void {
       if (!projectRoot) {
          projectRoot = findProjectRoot(ctx.cwd);
       }
-      // Resolve projectRoot on first input if session_start missed it
       if (!projectRoot) return;
-      const contextKey = rememberContextKey(ctx);
-
-      // Check if this turn should skip workflow state injection
-      const skipKeyword = readPromptInjectionSkipKeyword(projectRoot);
-      const skipThisTurn = shouldSkipWorkflowState(event.text ?? "", skipKeyword);
-
-      // Record the turn's skip decision and pre-warm the cache so
-      // before_agent_start and context can use it
-      turnCache.beginTurn(skipThisTurn);
-      turnCache.get(projectRoot, contextKey);
+      pendingSkip = shouldSkipWorkflowState(event.text ?? "", readPromptInjectionSkipKeyword(projectRoot));
+      turnCache.beginTurn(pendingSkip);
    });
 }

@@ -33,7 +33,7 @@ DIR_SHELL_TICKETS = "shell-tickets"
 # platform that works today.
 DIR_LEGACY_CURSOR_SHELL_TICKETS = "cursor-shell"
 SHELL_TICKET_TTL_SECONDS = 30
-TASK_SESSION_COMMANDS = {"start", "current", "finish"}
+TASK_SESSION_COMMANDS = {"start", "current", "finish", "execution"}
 
 _SESSION_KEYS = ("session_id", "sessionId", "sessionID")
 _CONVERSATION_KEYS = ("conversation_id", "conversationId", "conversationID")
@@ -423,6 +423,15 @@ def _pending_ticket_matches_args(ticket: dict[str, Any], repo_root: Path) -> boo
         if not isinstance(subcommand, dict):
             continue
         if _string_value(subcommand.get("name")) != command_name:
+            continue
+        if command_name == "execution":
+            if len(args) < 2 or subcommand.get("action") != args[1]:
+                continue
+            if args[1] in {"status", "summary"}:
+                return True
+            index = 3 if args[1] == "triage" or args[1:3] == ("run", "--background") else 2
+            if len(args) > index and _task_refs_match(_string_value(subcommand.get("task_ref")), args[index], repo_root):
+                return True
             continue
         if command_name != "start":
             return True

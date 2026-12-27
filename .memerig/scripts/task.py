@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -331,13 +332,21 @@ def cmd_finish(args: argparse.Namespace) -> int:
 
 
 def cmd_current(args: argparse.Namespace) -> int:
-    """Show active task."""
+    """Show conversation focus or the exact managed run binding."""
     try:
-        repo_root = resolve_owner()
+        if os.environ.get("MEMERIG_RUN_ID"):
+            from common.agent_tasks import worker_context
+
+            repo_root, active = worker_context()
+        else:
+            repo_root = resolve_owner()
+            active = resolve_active_task(repo_root)
     except TaskProtocolError as exc:
         print_protocol_error(exc, args.json)
         return 1
-    active = resolve_active_task(repo_root)
+    except (OSError, ValueError) as exc:
+        print(f"Execution error: {exc}", file=sys.stderr)
+        return 1
 
     if getattr(args, "json", False):
         task_obj = None
@@ -603,6 +612,11 @@ Usage:
   python3 task.py start <dir>                        Set active task; records the checked-out branch when unset
   python3 task.py current [--source]                 Show active task
   python3 task.py finish                             Clear active task
+  python3 task.py execution run [--background] <task> -- <command> [args]
+  python3 task.py execution status                   Show focus, live runs, pending receipts and project tasks
+  python3 task.py execution focus <task>             Change only the conversation focus
+  python3 task.py execution ack <task> <run> [run ...]  Acknowledge processed receipts
+  python3 task.py execution triage --ack TASK RUN --defer TASK RUN REASON  Batch decisions (repeatable)
   python3 task.py set-branch <dir> <branch>          Set git branch
   python3 task.py set-base-branch <dir> <branch>     Set PR target branch
   python3 task.py set-scope <dir> <scope>            Set scope for PR title
@@ -680,6 +694,12 @@ Examples:
 
 def main() -> int:
     """CLI entry point."""
+    if os.environ.get("MEMERIG_RUN_ID") and (
+        sys.argv[1:2] in (["start"], ["finish"])
+        or (len(sys.argv) > 2 and sys.argv[1] == "execution" and sys.argv[2] in {"focus", "ack", "triage"})
+    ):
+        print("Managed workers have a fixed task. Change focus or acknowledge results from the controller.", file=sys.stderr)
+        return 1
     if sys.argv[1:2] == ["execution"]:
         from common.task_execution import main as execution_main
 
@@ -720,6 +740,8 @@ def main() -> int:
     )
     subparsers = parser.add_subparsers(dest="command", help="Commands")
 
+    # Execution has its own parser and is dispatched before the lifecycle commands.
+    subparsers.add_parser("execution", help="Run concurrent tasks, inspect status, focus or acknowledge results")
     # create
     p_create = subparsers.add_parser("create", help="Create new task")
     p_create.add_argument("title", help="Task title (required, non-empty)")

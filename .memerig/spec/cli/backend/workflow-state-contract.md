@@ -8,8 +8,8 @@
 
 ## Overview
 
-The breadcrumb is the **only** per-turn channel that fires while a MemeRig task
-is active. It is intended for the main AI session, while sub-agent context
+The breadcrumb identifies the phase of the session's focused task.
+It is intended for the main AI session, while sub-agent context
 normally arrives through `inject-subagent-context` on class-1 platforms or a
 pull-based prelude on class-2 platforms. Host behavior can still surface the
 breadcrumb inside sub-agent turns, though, and hooks do not currently expose a
@@ -25,6 +25,14 @@ breadcrumb body lives in `.memerig/workflow.md`; this spec covers everything
 **around** it (parsers, writers, lifecycle, reachability).
 
 ---
+
+## Concurrent task awareness
+
+A separate `<agent-tasks>` block can accompany the main turn even when the breadcrumb says `no_task`. The shared Python hook, OMP, Pi and OpenCode obtain it from `common.agent_tasks.render_summary` directly or through `task.py execution summary`. Use the same exact context key as the session pointer. An explicit `MEMERIG_AGENT_ID` shares the inbox across windows and leaves their focus independent.
+
+Refresh on each main turn. Repeated transformations of one message may reuse its projection. Respect host skip settings and omit it for managed workers and identified child agents. An absent store, unavailable projection or lock timeout must leave the phase breadcrumb usable. An empty projection on a later turn must not revive old pending work.
+
+Bound the number of entries per section and escape task data. Include unread counts and outcomes, running work, recovery needs, open reviews or deliveries and recent project metadata. Keep raw commands, worker logs and task documents out of the prompt. The projection cannot start, acknowledge, review or deliver work. Use [execution status](task-protocol.md#12-one-agent-with-concurrent-tasks) to inspect all entries and obtain exact IDs. The host must schedule another turn for the agent to act.
 
 ## Marker syntax
 
