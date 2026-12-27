@@ -44,6 +44,7 @@ from common.paths import (
 )
 from common.active_task import (
     clear_active_task,
+    is_delegated,
     resolve_active_task,
     resolve_context_key,
     set_active_task,
@@ -616,7 +617,7 @@ Usage:
   python3 task.py execution status                   Show focus, live runs, pending receipts and project tasks
   python3 task.py execution focus <task>             Change only the conversation focus
   python3 task.py execution ack <task> <run> [run ...]  Acknowledge processed receipts
-  python3 task.py execution triage --ack TASK RUN --defer TASK RUN REASON  Batch decisions (repeatable)
+  python3 task.py execution triage --revision N --ack TASK RUN --defer TASK RUN REASON  Batch decisions (repeatable)
   python3 task.py set-branch <dir> <branch>          Set git branch
   python3 task.py set-base-branch <dir> <branch>     Set PR target branch
   python3 task.py set-scope <dir> <scope>            Set scope for PR title
@@ -694,11 +695,8 @@ Examples:
 
 def main() -> int:
     """CLI entry point."""
-    if os.environ.get("MEMERIG_RUN_ID") and (
-        sys.argv[1:2] in (["start"], ["finish"])
-        or (len(sys.argv) > 2 and sys.argv[1] == "execution" and sys.argv[2] in {"focus", "ack", "triage"})
-    ):
-        print("Managed workers have a fixed task. Change focus or acknowledge results from the controller.", file=sys.stderr)
+    if is_delegated() and sys.argv[1:2] in (["start"], ["finish"]):
+        print("Only the controller can change focus.", file=sys.stderr)
         return 1
     if sys.argv[1:2] == ["execution"]:
         from common.task_execution import main as execution_main
@@ -947,6 +945,8 @@ def main() -> int:
     p_listarch.add_argument("month", nargs="?", help="Month (YYYY-MM)")
 
     args = parser.parse_args()
+    if args.command == "create" and is_delegated():
+        args.no_start = True
 
     if not args.command:
         show_usage()

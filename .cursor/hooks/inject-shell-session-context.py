@@ -35,7 +35,7 @@ if callable(_stdin_reconfigure):
 DIR_WORKFLOW = ".memerig"
 DIR_RUNTIME = ".runtime"
 DIR_SHELL_TICKETS = "shell-tickets"
-SESSION_SUBCOMMANDS = {"start", "current", "finish", "execution"}
+SESSION_SUBCOMMANDS = {"start", "current", "finish"}
 TICKET_TTL_SECONDS = 30
 CONTEXT_IDENTITY_KEYS = (
     "session_id",
@@ -174,20 +174,12 @@ def _extract_task_subcommands(command: str) -> list[dict[str, str]]:
         if Path(token.strip("\"'")).name != "task.py":
             continue
         name = tokens[index + 1]
+        if name == "execution":
+            # Neither lend a window identity nor ticket a nested worker command.
+            return []
         if name not in SESSION_SUBCOMMANDS:
             continue
         item = {"name": name}
-        if name == "execution":
-            if index + 2 >= len(tokens) or tokens[index + 2] not in {"run", "ack", "triage", "focus", "status", "summary"}:
-                continue
-            item["action"] = tokens[index + 2]
-            if item["action"] in {"run", "ack", "triage", "focus"}:
-                target = index + 3
-                if item["action"] == "triage" or tokens[target:target + 1] == ["--background"]:
-                    target += 1
-                if target >= len(tokens):
-                    continue
-                item["task_ref"] = tokens[target].strip("\"'")
         if name == "start" and index + 2 < len(tokens):
             item["task_ref"] = tokens[index + 2]
         subcommands.append(item)
@@ -249,8 +241,7 @@ def _write_ticket(
         "cwd": str(root),
         # Kept separately so a wrong host cwd stays visible when debugging.
         "host_cwd": _string_value(hook_input.get("cwd")),
-        # Worker arguments can contain private input. Matching only uses the selector.
-        "command": "" if any(item["name"] == "execution" for item in subcommands) else command,
+        "command": command,
         "subcommands": subcommands,
         "created_at_epoch": now,
         "expires_at_epoch": now + TICKET_TTL_SECONDS,

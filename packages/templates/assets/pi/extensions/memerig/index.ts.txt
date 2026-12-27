@@ -1113,6 +1113,11 @@ function containInRoot(root: string, candidate: string): string | null {
 
 function readTaskDir(root: string, key: string | null): string | null {
   if (!key) return null;
+  if (process.env.MEMERIG_RUN_ID) {
+    const dir = runContextScript(root, key, ["current"], "task.py");
+    const owner = process.env.MEMERIG_TASK_OWNER;
+    return dir && owner ? containInRoot(owner, dir) : null;
+  }
   try {
     const ctx = JSON.parse(
       readText(join(root, ".memerig", ".runtime", "sessions", `${key}.json`)),
@@ -1165,7 +1170,8 @@ function workflowBreadcrumb(root: string, key: string | null): string {
 
 // ── Session Overview ───────────────────────────────────────────────────
 function runContextScript(root: string, key: string | null, args: string[], name = "get_context.py"): string {
-  const script = join(root, ".memerig", "scripts", name);
+  const scriptRoot = process.env.MEMERIG_RUN_ID && process.env.MEMERIG_TASK_OWNER || root;
+  const script = join(scriptRoot, ".memerig", "scripts", name);
   if (!exists(script)) return "";
   try {
     const py = process.platform === "win32" ? "python" : "python3";
@@ -1805,7 +1811,8 @@ export default function memerigExtension(pi: {
   let curKey: string | null = null;
 
   const getKey = (input?: unknown, ctx?: PiExtensionContext) => {
-    const k = contextKey(input, ctx) ?? curKey ?? procKey;
+    const k = process.env.MEMERIG_RUN_ID && process.env.MEMERIG_CONTEXT_ID
+      ? process.env.MEMERIG_CONTEXT_ID : contextKey(input, ctx) ?? curKey ?? procKey;
     curKey = k;
     return k;
   };
@@ -2172,7 +2179,10 @@ export default function memerigExtension(pi: {
       const rest = text.slice(length).trimStart();
       if (rest) projected.push({ ...message, content: rest });
     }
-    if (current && !found) lastSentSummary.delete(key);
+    if (current && !found) {
+      projected ??= [];
+      projected.unshift({ role: "custom", customType: "memerig-runtime-context", content: current, display: false, timestamp: Date.now() });
+    }
     if (projected) {
       while (right > 0) projected.push(messages[--right]);
       return { messages: projected.reverse() };

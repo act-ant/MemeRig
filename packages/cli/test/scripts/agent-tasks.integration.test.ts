@@ -17,16 +17,25 @@ const python = ["python3", "python"].find(
 );
 const session = { MEMERIG_AGENT_ID: "builder", MEMERIG_CONTEXT_ID: "window1" };
 let repo: string;
+const hostFreeEnv = Object.fromEntries(
+  Object.entries(process.env).filter(
+    ([key]) =>
+      !/(?:_SESSION_?ID|_THREAD_ID|_CONVERSATION_?ID|_TRANSCRIPT_PATH|_SUBAGENT_CHILD|PI_BLOCKED_AGENT|MEMERIG_(?:CONTEXT|RUN|AGENT)_ID)$/i.test(
+        key,
+      ),
+  ),
+);
 
 function run(env: NodeJS.ProcessEnv, ...args: string[]) {
   return spawnSync(python ?? "python", [".memerig/scripts/task.py", ...args], {
     cwd: repo,
-    env: { ...process.env, ...env },
+    env: { ...hostFreeEnv, ...env },
     encoding: "utf8",
   });
 }
 
 interface View {
+  inboxRevision: number;
   focus: { taskId: string } | null;
   pending: { taskId: string; runIds: string[] }[];
   awareness: { taskId: string; status: string }[];
@@ -165,6 +174,8 @@ describe.skipIf(!python)("managed agent view", () => {
     const batch = [
       "execution",
       "triage",
+      "--revision",
+      String(status().inboxRevision),
       "--defer",
       a,
       blocked,
@@ -197,6 +208,8 @@ describe.skipIf(!python)("managed agent view", () => {
         resumed,
         "execution",
         "triage",
+        "--revision",
+        String(status().inboxRevision),
         "--defer",
         a,
         blocked,
@@ -210,6 +223,58 @@ describe.skipIf(!python)("managed agent view", () => {
     expect(status().pending).toMatchObject([{ taskId: b, runIds: [late] }]);
   });
 
+  it("rejects stale deferrals after restart without skipping the next pending task", () => {
+    const c = "00000000-0000-4000-8000-000000000003";
+    const ra = receipt(task(a), a);
+    const rb = receipt(task(b), b);
+    const rc = receipt(task(c), c);
+    const defer = ["--defer", a, ra, "blocked", "--defer", c, rc, "blocked"];
+    const apply = (revision: number) =>
+      run(
+        { ...session, MEMERIG_CONTEXT_ID: "resumed" },
+        "execution",
+        "triage",
+        "--revision",
+        String(revision),
+        ...defer,
+      );
+    const initial = status();
+    expect(run(session, "execution", "triage", ...defer).status).toBe(1);
+    expect(apply(initial.inboxRevision).status).toBe(0);
+    const next = status();
+    expect(next.pending[0]).toMatchObject({ taskId: b, runIds: [rb] });
+    expect(apply(initial.inboxRevision).status).toBe(1);
+    expect(status()).toEqual(next);
+    expect(run(session, "execution", "ack", b, rb).status).toBe(0);
+    expect(status().pending[0].taskId).toBe(c);
+    expect(apply(status().inboxRevision).status).toBe(0);
+    expect(status().pending[0].taskId).toBe(a);
+  });
+
+  it.each(["PI_SUBAGENT_CHILD", "MEMERIG_SUBAGENT_CHILD", "PI_BLOCKED_AGENT"])(
+    "isolates %s from inherited session and explicit controller identities",
+    (marker) => {
+      const parent = { MEMERIG_CONTEXT_ID: "parent" };
+      const dir = task(a);
+      task(b);
+      const runId = receipt(dir, a, status(parent).agentId);
+      expect(run(parent, "execution", "focus", a).status).toBe(0);
+      const child = { ...parent, [marker]: "1" };
+      expect(status(child)).toMatchObject({ agentId: null, pending: [] });
+      expect(
+        status({ ...child, MEMERIG_AGENT_ID: "builder" }).agentId,
+      ).toBeNull();
+      expect(run(child, "execution", "ack", a, runId).status).toBe(1);
+      expect(run(child, "execution", "focus", b).status).toBe(1);
+      expect(run(child, "finish").status).toBe(1);
+      expect(run(child, "current").stdout).toContain(a);
+      expect(status(parent)).toMatchObject({
+        focus: { taskId: a },
+        pending: [{ runIds: [runId] }],
+      });
+    },
+  );
+
   it("keeps actionable review and delivery work visible after reading a successful result", () => {
     const dir = task(a),
       runId = randomUUID(),
@@ -221,9 +286,14 @@ describe.skipIf(!python)("managed agent view", () => {
       nextAction: "Check import",
       relatedFiles: ["parser.ts"],
     };
-    const setCandidate = (candidateRunId: string, review?: string) =>
+    const setCandidate = (
+      candidateRunId: string,
+      review?: string,
+      requiredChecks = "test",
+    ) =>
       save(join(dir, "task.json"), {
         ...record,
+        meta: { requiredChecks },
         extensions: {
           "memerig.execution": { candidateRunId, reviewId: review },
         },
@@ -274,6 +344,13 @@ describe.skipIf(!python)("managed agent view", () => {
       });
       expect(status().followUps).toMatchObject([{ taskId: a, runId, action }]);
     }
+    setCandidate(runId, reviewId, "test,lint");
+    expect(status().followUps).toMatchObject([
+      { taskId: a, runId, action: "review" },
+    ]);
+    expect(run(session, "execution", "deliver", a).stderr).toContain(
+      "required checks",
+    );
     setCandidate(randomUUID(), reviewId);
     expect(status().followUps).toEqual([]);
   });
@@ -331,7 +408,7 @@ describe.skipIf(!python)("managed agent view", () => {
     expect(readFileSync(file, "utf8")).toBe(before);
   });
 
-  it("routes shell tickets by execution action and selector without borrowing another window", () => {
+  it("never borrows an execution ticket from another window", () => {
     task(a);
     task(b);
     const hook = join(repo, ".cursor/hooks/inject-shell-session-context.py");
@@ -355,14 +432,19 @@ describe.skipIf(!python)("managed agent view", () => {
         input: JSON.stringify({
           cwd: repo,
           session_id: sid,
-          command: `python .memerig/scripts/task.py execution focus ${id}`,
+          command:
+            id === a
+              ? "python .memerig/scripts/task.py execution status"
+              : `python .memerig/scripts/task.py execution focus ${id}`,
         }),
       });
       expect(result.status, result.stderr).toBe(0);
     }
-    for (const id of [a, b])
-      expect(run({}, "execution", "focus", id).status).toBe(0);
-    expect(status({}).focus).toBeNull();
+    expect(run({}, "execution", "focus", b).status).toBe(1);
+    expect(
+      run({ MEMERIG_CONTEXT_ID: "cursor_one" }, "execution", "focus", a).status,
+    ).toBe(0);
+    expect(status({})).toMatchObject({ agentId: null, focus: null });
     const view = status({ MEMERIG_CONTEXT_ID: "cursor_one" });
     expect(view.focus?.taskId).toBe(a);
   });

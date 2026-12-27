@@ -30,7 +30,7 @@ import {
   platformInputFromMessages,
   prependEphemeralText,
 } from "../lib/context-visibility.js"
-import { MemerigContext, debugLog, isMemerigSubagent } from "../lib/memerig-context.js"
+import { MemerigContext, debugLog } from "../lib/memerig-context.js"
 
 // Supports STATUS values with letters, digits, underscores, hyphens
 // (so "in-review" / "blocked-by-team" work alongside "in_progress").
@@ -143,7 +143,11 @@ function loadBreadcrumbs(directory) {
  * Get (taskId, status) from active task, or null if no active task.
  */
 function getActiveTask(ctx, platformInput = null) {
-  const active = ctx.getActiveTask(platformInput)
+  if (process.env.MEMERIG_RUN_ID) {
+    const raw = readTaskCommand(ctx.directory, ctx.getContextKey(platformInput), ["current", "--json"])
+    return raw ? JSON.parse(raw).current_task : null
+  }
+  const active = ctx.getActiveTask(platformInput, false)
   const taskRef = active.taskPath
   if (!taskRef) return null
   const taskDir = ctx.resolveTaskDir(taskRef)
@@ -179,12 +183,13 @@ function buildBreadcrumb(id, status, templates) {
   return `<workflow-state>\n${header}\n${body}\n</workflow-state>`
 }
 
-function readAgentTasks(directory, contextKey) {
-  const script = join(directory, ".memerig", "scripts", "task.py")
+function readTaskCommand(directory, contextKey, args) {
+  const root = process.env.MEMERIG_RUN_ID && process.env.MEMERIG_TASK_OWNER || directory
+  const script = join(root, ".memerig", "scripts", "task.py")
   if (!existsSync(script)) return ""
   try {
     const python = process.platform === "win32" ? "python" : "python3"
-    return execFileSync(python, [script, "execution", "summary"], {
+    return execFileSync(python, [script, ...args], {
       cwd: directory,
       env: { ...process.env, MEMERIG_CONTEXT_ID: contextKey ?? "", PYTHONUTF8: "1" },
       encoding: "utf-8",
@@ -198,7 +203,7 @@ function readAgentTasks(directory, contextKey) {
 }
 
 // OpenCode 1.2.x expects plugins to be factory functions (see inject-subagent-context.js comment).
-export default async ({ directory }) => {
+export default async ({ directory, client }) => {
   const ctx = new MemerigContext(directory)
   // OpenCode replays the same user message for each tool continuation.
   let lastTurn
@@ -210,13 +215,6 @@ export default async ({ directory }) => {
           const messages = output?.messages
           const platformInput = platformInputFromMessages(messages)
           if (!platformInput) return
-          // Skip MemeRig sub-agent turns — the per-turn breadcrumb is for the
-          // main session only; sub-agent context comes from the parent's
-          // tool.execute.before injection.
-          if (isMemerigSubagent(platformInput)) {
-            debugLog("workflow-state", "Skipping memerig subagent turn:", platformInput?.agent)
-            return
-          }
           if (process.env.MEMERIG_HOOKS === "0" || process.env.MEMERIG_DISABLE_HOOKS === "1") {
             return
           }
@@ -227,6 +225,7 @@ export default async ({ directory }) => {
             return
           }
 
+          if (await ctx.isChildSession(client, platformInput)) return
           const originalText = latestUserPromptText(messages)
 
           // Escape hatch (issue #427): user prompt contains the skip keyword
@@ -250,7 +249,7 @@ export default async ({ directory }) => {
             if (messageID && lastTurn?.messageID === messageID && lastTurn.contextKey === contextKey) {
               summary = lastTurn.summary
             } else {
-              summary = readAgentTasks(directory, contextKey)
+              summary = readTaskCommand(directory, contextKey, ["execution", "summary"])
               lastTurn = { messageID, contextKey, summary }
             }
           }

@@ -73,12 +73,12 @@ them to task JSONL manifests: they are local, not shareable project context.
 
 One agent can run several authorized, independent tasks at once. Keep one conversational focus per session. Dispatch each worker with its own task path, worktree and run identity. Serialize conflicting external resources. A visible project task does not grant permission to start it.
 
-- Use a stable, non-secret `MEMERIG_AGENT_ID` to resume across sessions. Otherwise the exact session identifies the controller.
+- Use a stable, non-secret `MEMERIG_AGENT_ID` to resume across sessions. Otherwise the exact session identifies the controller. If the shell lacks a native session identity, set `MEMERIG_CONTEXT_ID` for focus. Execution commands ignore shell tickets.
 - Run `task.py execution run --background <task> -- <command> [args]` for each approved task. Keep the returned task and run IDs. The command must leave a clean delivery commit.
 - Use `task.py execution focus <task>` to change topics. `task.py finish` clears the focus. Neither stops the worker.
 - At each main turn or resume, read the summary and inspect `task.py execution status`. Reconcile expired claims with `task.py execution recover <task>`. Check changes in priority, next actions, shared files and reported progress. Read task records before acting on them.
 - Start with the first pending task for fairness. In the same turn advance all other independent, authorized work that is ready. Do not wait for a slow worker or a blocked dependency while other work can proceed. Preserve the user's current topic.
-- Record outcomes with `task.py execution triage --ack TASK RUN --defer OTHER_TASK OTHER_RUN "waiting for CI"`. Repeat either option as needed. Defer blocked results with a specific reason, revisit them on later turns, and acknowledge only receipts actually processed. For a single task use `task.py execution ack <task> <run> [run ...]`.
+- Record outcomes with `task.py execution triage --revision N --ack TASK RUN --defer OTHER_TASK OTHER_RUN "waiting for CI"`. Use the `inboxRevision` from status for N whenever deferring. If the revision changed, refresh and reassess. Repeat either option as needed. Revisit blocked receipts on later turns and acknowledge only those actually processed. For one task use `task.py execution ack <task> <run> [run ...]`.
 - Inspect failures and interrupted work before retrying. Follow up current candidates even after acknowledgement. Review successful changes, revise rejected work and verify approved commits on the target branch before delivery. Re-read status after a batch so late results stay visible.
 - For managed runs use `execution review` and `execution deliver` against the current candidate. Keep normal planning and validation gates for each task.
 

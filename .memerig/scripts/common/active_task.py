@@ -33,7 +33,7 @@ DIR_SHELL_TICKETS = "shell-tickets"
 # platform that works today.
 DIR_LEGACY_CURSOR_SHELL_TICKETS = "cursor-shell"
 SHELL_TICKET_TTL_SECONDS = 30
-TASK_SESSION_COMMANDS = {"start", "current", "finish", "execution"}
+TASK_SESSION_COMMANDS = {"start", "current", "finish"}
 
 _SESSION_KEYS = ("session_id", "sessionId", "sessionID")
 _CONVERSATION_KEYS = ("conversation_id", "conversationId", "conversationID")
@@ -178,6 +178,11 @@ class ActiveTask:
             return f"session-fallback:{self.context_key}"
         return self.source_type
 
+
+def is_delegated() -> bool:
+    """An inherited context permits task reads but grants no controller role."""
+    return bool(os.environ.get("MEMERIG_RUN_ID") or os.environ.get("PI_BLOCKED_AGENT")
+                or os.environ.get("MEMERIG_SUBAGENT_CHILD") == "1" or os.environ.get("PI_SUBAGENT_CHILD") == "1")
 
 def normalize_task_ref(task_ref: str) -> str:
     """Normalize a task ref for stable storage and comparison."""
@@ -423,15 +428,6 @@ def _pending_ticket_matches_args(ticket: dict[str, Any], repo_root: Path) -> boo
         if not isinstance(subcommand, dict):
             continue
         if _string_value(subcommand.get("name")) != command_name:
-            continue
-        if command_name == "execution":
-            if len(args) < 2 or subcommand.get("action") != args[1]:
-                continue
-            if args[1] in {"status", "summary"}:
-                return True
-            index = 3 if args[1] == "triage" or args[1:3] == ("run", "--background") else 2
-            if len(args) > index and _task_refs_match(_string_value(subcommand.get("task_ref")), args[index], repo_root):
-                return True
             continue
         if command_name != "start":
             return True

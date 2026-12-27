@@ -397,6 +397,34 @@ describe("pi templates", () => {
     expect(handlers.has("context")).toBe(true);
   });
 
+  it("keeps the managed run key when a host session opens", () => {
+    const root = createMinimalMemerigRoot();
+    try {
+      const run = "08a87e79-159f-4d2b-a425-29830e39f718";
+      const { memerigExtension } = loadExtensionInternals(root, {
+        MEMERIG_CONTEXT_ID: run,
+        MEMERIG_RUN_ID: run,
+      });
+      const handlers = new Map<
+        string,
+        (event: unknown, ctx?: unknown) => unknown
+      >();
+      memerigExtension({
+        on: (event, handler) => handlers.set(event, handler),
+      });
+      const input = { command: "task.py current" };
+      handlers.get("tool_call")?.(
+        { toolName: "bash", input },
+        { sessionManager: { getSessionId: () => "native" } },
+      );
+      expect(input.command).toBe(
+        `export MEMERIG_CONTEXT_ID='${run}'; task.py current`,
+      );
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
   it("refreshes agent tasks on rapid turns without changing the system prompt", () => {
     const root = createMinimalMemerigRoot();
     try {
@@ -437,6 +465,17 @@ describe("pi templates", () => {
       const projected = context?.({ messages }, ctx) as { messages: unknown[] };
       expect(JSON.stringify(projected.messages)).not.toContain("任务 1");
       expect(projected.messages).toContainEqual(messages[1]);
+      const compacted = context?.({ messages: [] }, ctx) as {
+        messages: unknown[];
+      };
+      expect(compacted.messages).toMatchObject([
+        {
+          role: "custom",
+          content: "<agent-tasks>任务 2</agent-tasks>",
+          display: false,
+        },
+      ]);
+      expect(context?.(compacted, ctx)).toBeUndefined();
       writeFileSync(
         join(root, ".memerig", "config.yaml"),
         "prompt_injection:\n  skip_keyword: quiet\n",

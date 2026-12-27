@@ -180,6 +180,22 @@ describe("omp templates", () => {
     expect(extension).not.toContain("currentContextKey");
   });
 
+  it("keeps managed shell identity and marks in-process child calls", () => {
+    const sessionManager = { getSessionId: () => "host" };
+    const run = "08a87e79-159f-4d2b-a425-29830e39f718";
+    const params = { command: "task.py current", env: {} };
+    captureOmpHandlers({ MEMERIG_RUN_ID: run, MEMERIG_CONTEXT_ID: run }).get(
+      "tool_call",
+    )?.({ toolName: "bash", input: params }, { sessionManager });
+    expect(params.env).toMatchObject({ MEMERIG_CONTEXT_ID: run });
+    const child = { command: "task.py execution status", env: {} };
+    captureOmpHandlers({ MEMERIG_AGENT_ID: "controller" }).get("tool_call")?.(
+      { toolName: "bash", input: child },
+      { agent: { kind: "sub" }, sessionManager },
+    );
+    expect(child.env).toMatchObject({ MEMERIG_SUBAGENT_CHILD: "1" });
+  });
+
   it("injects the derived context key into the original Bash params", () => {
     const handler = captureOmpHandlers().get("tool_call");
     if (!handler) throw new Error("OMP extension did not register tool_call");
@@ -297,6 +313,26 @@ describe("omp templates", () => {
       };
       expect(projected.messages).toEqual([messages[1]]);
       expect(await context?.(projected, ctx)).toBeUndefined();
+      const taskDir = path.join(root, ".memerig/tasks/new");
+      const sessions = path.join(root, ".memerig/.runtime/sessions");
+      fs.mkdirSync(taskDir, { recursive: true });
+      fs.mkdirSync(sessions, { recursive: true });
+      fs.writeFileSync(
+        path.join(root, ".memerig/workflow.md"),
+        "[workflow-state:in_progress]\nNew phase\n[/workflow-state:in_progress]",
+      );
+      fs.writeFileSync(
+        path.join(taskDir, "task.json"),
+        JSON.stringify({ status: "in_progress" }),
+      );
+      fs.writeFileSync(
+        path.join(sessions, "omp_session_a.json"),
+        JSON.stringify({ current_task: ".memerig/tasks/new" }),
+      );
+      const changed = JSON.stringify(await context?.(projected, ctx));
+      expect(changed).toContain("New phase");
+      expect(changed).toContain("任务 2");
+      fs.rmSync(path.join(sessions, "omp_session_a.json"));
       expect(await turn("no-memerig")).toBeUndefined();
       expect(await context?.({ messages }, ctx)).toEqual({ messages: [] });
       for (const [child, childCtx] of [

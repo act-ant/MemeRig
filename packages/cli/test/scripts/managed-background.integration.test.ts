@@ -36,8 +36,14 @@ assert 'MEMERIG_AGENT_ID' not in os.environ
 assert Path.cwd() == owner / '.memerig' / 'worktrees' / run
 task = [sys.executable, owner / '.memerig/scripts/task.py']
 if 'check-current' in sys.argv:
+    subprocess.run([*task, 'create', 'Found ' + run], cwd=owner, check=True)
     current = json.loads(subprocess.check_output([*task, 'current', '--json']))
     assert current['current_task']['id'] == os.environ['MEMERIG_TASK_ID']
+    directory = Path(current['current_task']['dir'])
+    assert (directory / 'prd.md').read_text() == os.environ['MEMERIG_TASK_ID']
+    rule = json.loads((directory / 'implement.jsonl').read_text())['file']
+    assert (owner / rule).read_text() == 'Keep changes isolated.'
+    assert subprocess.check_output([*task, 'current'], text=True).strip() == str(directory)
 subprocess.run([*task, 'execution', 'evidence', 'progress', os.environ['MEMERIG_TASK_ID']], check=True)
 print('waiting for release', run, flush=True)
 deadline = time.monotonic() + 30
@@ -156,8 +162,16 @@ describe.skipIf(!python)("managed background execution", () => {
   }
 
   it("keeps two commands live, refuses a competing writer and settles independently of focus", async () => {
+    fs.mkdirSync(path.join(root, ".omp"));
+    fs.mkdirSync(path.join(root, ".memerig/rules"));
+    fs.writeFileSync(
+      path.join(root, ".memerig/rules/core.md"),
+      "Keep changes isolated.",
+    );
     const a = create("Alpha");
     const b = create("Beta");
+    for (const target of [a, b])
+      fs.writeFileSync(path.join(target.directory, "prd.md"), target.id);
     expect(task("start", a.id).status).toBe(0);
     const first = start(a, python ?? "python", "-c", worker, "check-current");
     const second = start(b, python ?? "python", "-c", worker, "check-current");
@@ -249,6 +263,47 @@ describe.skipIf(!python)("managed background execution", () => {
       ]),
     });
   }, 40_000);
+
+  it("renews past a contended store lock while the lease is still valid", () => {
+    const target = create("Contention");
+    const program = `
+import sys
+from pathlib import Path
+sys.path.insert(0, '.memerig/scripts')
+from common import task_execution as execution
+from common.file_lock import file_lock
+# Scale down both the default lock timeout and the worker lease.
+file_lock.__wrapped__.__kwdefaults__['timeout'] = 0.05
+execution.LEASE_SECONDS = 3
+worker = '''
+import os, sys, time
+from pathlib import Path
+owner = Path(os.environ['MEMERIG_TASK_OWNER'])
+sys.path.insert(0, str(owner / '.memerig/scripts'))
+from common.task_execution import lock
+with lock(owner):
+    time.sleep(1.3)
+sys.exit(7)
+'''
+sys.exit(execution.execute(Path.cwd(), sys.argv[1], [sys.executable, '-c', worker], 'controller'))
+`;
+    const result = spawnSync(python ?? "python", ["-c", program, target.id], {
+      cwd: root,
+      env,
+      encoding: "utf8",
+      timeout: 8000,
+    });
+    expect(result.status, result.stderr).toBe(1);
+    const runs = path.join(target.directory, "runs");
+    const receipts = fs
+      .readdirSync(runs)
+      .map((file) =>
+        JSON.parse(fs.readFileSync(path.join(runs, file), "utf8")),
+      );
+    expect(receipts).toMatchObject([
+      { taskId: target.id, outcome: "failed", exitCode: 7, error: null },
+    ]);
+  });
 
   it.each(["expired", "missing"])(
     "recovers when the claim is %s and fences the old process",

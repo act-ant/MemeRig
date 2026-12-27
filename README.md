@@ -79,7 +79,7 @@ python .memerig/scripts/task.py execution focus docs
 python .memerig/scripts/task.py execution status
 ```
 
-Each command starts from the owner's committed `HEAD` and must leave a clean delivery commit. Changing focus or running `task.py finish` leaves workers running. On each turn the agent can handle multiple results, defer blocked ones with a reason and keep advancing independent work. Pending receipts survive a restart. Review and delivery remain separate decisions. See the [commands, recovery and limits](.memerig/spec/cli/backend/task-protocol.md#12-one-agent-with-concurrent-tasks).
+Each command starts from the owner's committed `HEAD` and must leave a clean delivery commit. Changing focus or running `task.py finish` leaves workers running. On each turn the agent can handle multiple results, defer blocked ones with a reason and keep advancing independent work. Pending receipts survive a restart. Review and delivery remain separate decisions. See the [commands, recovery and limits](https://github.com/act-ant/MemeRig/blob/main/.memerig/spec/cli/backend/task-protocol.md#12-one-agent-with-concurrent-tasks).
 
 ## Developing MemeRig
 

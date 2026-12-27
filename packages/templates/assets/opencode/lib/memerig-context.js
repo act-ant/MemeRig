@@ -368,16 +368,27 @@ export class MemerigContext {
     }
   }
 
-  /**
-   * Get active task from session runtime context.
-   *
-   * Resolution order (mirrors Python `active_task.resolve_active_task`):
-   *   1. Lookup the runtime file for the input-derived context key.
-   *   2. If that misses and exactly one session runtime file exists locally,
-   *      use it (`_resolveSingleSessionFallback`). Refuses to guess when 0 or
-   *      ≥2 files exist so multi-window isolation holds.
-   */
-  getActiveTask(platformInput = null) {
+  // Native and custom OpenCode agents can run under any name. Parentage
+  // is immutable for the lifetime of a session, including tool continuations.
+  async isChildSession(client, input) {
+    if (isMemerigSubagent(input)) return true
+    const id = input?.sessionID
+    if (!client?.session?.get) return false
+    if (!id) return true
+    if (this.lastSession?.id === id) return this.lastSession.child
+    try {
+      const { data } = await client.session.get({ path: { id }, query: { directory: this.directory } })
+      if (data?.id !== id) return true
+      this.lastSession = { id, child: Boolean(data.parentID) }
+      return this.lastSession.child
+    } catch {
+      return true
+    }
+  }
+
+  // Main prompts require an exact key. Legacy delegated callers may opt
+  // into the single-session fallback if that key has no active pointer.
+  getActiveTask(platformInput = null, allowFallback = true) {
     const contextKey = this.getContextKey(platformInput)
     if (contextKey) {
       const context = this.readContext(contextKey)
@@ -392,7 +403,7 @@ export class MemerigContext {
       }
     }
 
-    const fallback = this._resolveSingleSessionFallback()
+    const fallback = allowFallback && this._resolveSingleSessionFallback()
     if (fallback) {
       return fallback
     }

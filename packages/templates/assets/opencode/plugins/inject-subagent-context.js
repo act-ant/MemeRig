@@ -437,7 +437,7 @@ function injectMemerigContextIntoBash(ctx, input, output, hostPlatform, env) {
 // (packages/opencode/src/plugin/index.ts — `for ([_, fn] of Object.entries(mod)) await fn(input)`);
 // the previous `{ id, server }` object shape failed with
 // `TypeError: fn is not a function` in 1.2.x.
-export default async ({ directory, platform: hostPlatform = process.platform, env = process.env }) => {
+export default async ({ directory, client, platform: hostPlatform = process.platform, env = process.env }) => {
   const ctx = new MemerigContext(directory)
   debugLog("inject", "Plugin loaded, directory:", directory)
 
@@ -453,6 +453,12 @@ export default async ({ directory, platform: hostPlatform = process.platform, en
           if (toolName === "bash") {
             if (injectMemerigContextIntoBash(ctx, input, output, hostPlatform, env)) {
               debugLog("inject", "Injected MEMERIG_CONTEXT_ID into Bash command")
+            }
+            const key = getBashCommandKey(output?.args)
+            if (key && output.args[key].trim() && await ctx.isChildSession(client, input)) {
+              const marker = hostPlatform === "win32" && !isWindowsPosixShell(env)
+                ? "$env:MEMERIG_SUBAGENT_CHILD = '1'; " : "export MEMERIG_SUBAGENT_CHILD=1; "
+              output.args[key] = marker + output.args[key]
             }
             return
           }

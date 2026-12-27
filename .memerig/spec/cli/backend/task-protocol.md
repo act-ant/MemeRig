@@ -311,6 +311,10 @@ python .memerig/scripts/task.py execution summary
 
 Replace A, B and C with existing task selectors. Only dispatch authorized work with its own plan and checks. Launch returns `taskId`, `runId`, `agentId` and `logPath` once the supervisor has claimed the task. Checkout and command failures after that point produce a failed receipt. Each worker starts from committed `HEAD` in `.memerig/worktrees/<runId>` and receives `MEMERIG_TASK_OWNER`, `MEMERIG_TASK_ID`, `MEMERIG_RUN_ID` and a run-scoped `MEMERIG_CONTEXT_ID`. Use the owner's `task.py current --json` if the checkout predates the task. Worktrees isolate files. Coordinate shared services, ports, databases and conflicting edits separately.
 
+Managed workers and identified children can read their assigned task but cannot change focus, manage runs or handle the controller's receipts. Creating a task leaves their binding intact. In a managed checkout, `current` returns an absolute task directory after validating the owner's live claim, so the worker can open documents that were never committed to its branch. The supervisor waits for a busy store only within the remaining lease and validates the claim again under the lock.
+
+Execution commands ignore short-lived shell tickets. A shell without an exact host identity must supply `MEMERIG_CONTEXT_ID` for focus. A stable agent label alone suffices for background execution and the inbox.
+
 ### Decide what to do this turn
 
 `execution status` returns JSON by default. The status read takes the task store lock and never consumes work.
@@ -318,6 +322,7 @@ Replace A, B and C with existing task selectors. Only dispatch authorized work w
 | Field | Meaning |
 | --- | --- |
 | `agentId`, `focus` | Resolved controller and the session's task summary, either of which can be null |
+| `inboxRevision` | Version of the controller’s saved decisions. Supply it with every batch containing a deferral |
 | `executions` | Owned live claims with run ID, worktree, lease expiry, progress and checks |
 | `recoveryRequired` | Owned active pointers with no valid live claim. Inspect and use `execution recover TASK` before retrying |
 | `pending` | Unacknowledged results grouped by task in service order. Each receipt carries the exact run ID, outcome, finish time and optional deferral reason |
@@ -328,11 +333,13 @@ Replace A, B and C with existing task selectors. Only dispatch authorized work w
 Read `task.py show TASK --json` and `runs/<runId>.json` under the returned task path for details. Start with the head of `pending`, then use the same turn to handle other independent work. Consider user priorities, dependencies, shared files and available resources. Inspect failures before restarting. Use the current candidate and named evidence for review. An approved result still needs the delivery checks in section 11. Re-read status after processing a batch.
 
 ```sh
-python .memerig/scripts/task.py execution triage --defer A RUN_A "waiting for CI" --ack B RUN_B --ack C RUN_C
+python .memerig/scripts/task.py execution triage --revision N --defer A RUN_A "waiting for CI" --ack B RUN_B --ack C RUN_C
 python .memerig/scripts/task.py execution ack A RUN_A
 ```
 
 Each repeatable option names one observed receipt. `ack` accepts several run IDs for one task. Invalid, conflicting or foreign decisions abort the entire batch. Deferral retains the receipt with its reason. A later acknowledgement clears that reason. An old batch cannot reopen an acknowledged receipt. Neither operation changes approval, focus, running work or task status.
+
+Replace `N` with the observed `inboxRevision`. A committed decision advances the revision. A retry carrying an old revision leaves all decisions and the cursor intact. Refresh status before deciding again. New arrivals do not change the revision. An acknowledgement-only batch can omit it because repeated acknowledgements have no effect. If required checks change after approval, `followUps` requests review again when evidence no longer covers them.
 
 ### Durability and fairness
 

@@ -34,6 +34,8 @@ Refresh on each main turn. Repeated transformations of one message may reuse its
 
 Bound the number of entries per section and escape task data. Include unread counts and outcomes, running work, recovery needs, open reviews or deliveries and recent project metadata. Keep raw commands, worker logs and task documents out of the prompt. The projection cannot start, acknowledge, review or deliver work. Use [execution status](task-protocol.md#12-one-agent-with-concurrent-tasks) to inspect all entries and obtain exact IDs. The host must schedule another turn for the agent to act.
 
+Look up main-turn focus by exact session. OMP refreshes the phase after a focus or status change without re-reading receipts on tool continuations. Pi restores the current summary to the model view after compaction. OpenCode uses session parentage to identify native children, including custom agents. Child shells inherit their role and managed shells preserve their run key.
+
 ## Marker syntax
 
 Each breadcrumb body lives in a managed block of `.memerig/workflow.md`:

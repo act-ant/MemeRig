@@ -24,6 +24,8 @@ For batch service, let the order be A, B, C. The agent can defer A and finish C 
 
 ## Relation to the runtime
 
+Each batch transition represents one committed inspection. To enforce that assumption, the CLI rejects stale revisions for deferrals. The integration test replays a lost response after restart with A and C deferred and verifies that B stays next. A fresh inspection with the same reason can still advance the cursor.
+
 The model's abstract receipt prefix represents what a turn has seen. The CLI acknowledges exact `(taskId, runId)` pairs, so it can also process a non-contiguous subset. A task version is an opaque equality token. The project summary rereads current records and displays a bounded subset. Use `execution status` for the full view. The one-refresh property concerns rereading state, not displaying every project task in every prompt.
 
 The bounds assume a continuing host, a finite task set, a controller that services the head and successful writes. They do not bound elapsed time or require a blocked dependency to finish. These checks cover abstract transitions. They do not verify Python, process isolation, filesystem durability or host scheduling. The CLI integration tests exercise those interfaces with temporary projects, actual child processes, leases, receipts and Git worktrees.

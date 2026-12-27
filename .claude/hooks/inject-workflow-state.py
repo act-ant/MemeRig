@@ -191,7 +191,18 @@ def get_active_task(
     that state needs a diagnostic breadcrumb rather than the normal ``no_task``
     prompt.
     """
-    active = _resolve_active_task(root, input_data)
+    if os.environ.get("MEMERIG_RUN_ID"):
+        try:
+            from common.agent_tasks import worker_context  # type: ignore[import-not-found]
+            from common.task_protocol import TaskProtocolError  # type: ignore[import-not-found]
+        except ImportError:
+            return None
+        try:
+            root, active = worker_context()
+        except (OSError, ValueError, TaskProtocolError):
+            return None
+    else:
+        active = _resolve_active_task(root, input_data)
     if not active.task_path:
         return None
 

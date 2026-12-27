@@ -13,7 +13,7 @@ from uuid import uuid4
 
 from . import task_protocol as protocol
 from .file_lock import file_lock
-from .active_task import _context_path
+from .active_task import _context_path, is_delegated
 from .io import write_json
 
 KEY = "memerig.execution"
@@ -244,6 +244,10 @@ def execute(owner: Path, selector: str, command: list[str], agent_id: str | None
     environment = {**os.environ, "MEMERIG_CONTEXT_ID": run_id, "MEMERIG_TASK_OWNER": str(owner),
                    "MEMERIG_TASK_ID": task_id, "MEMERIG_RUN_ID": run_id}
     environment.pop("MEMERIG_AGENT_ID", None)
+    # A slow reader can hold the store beyond the normal command timeout.
+    # Waiting never grants time beyond our last persisted lease.
+    deadline = claim["leaseExpiresAt"]
+    lock_path = protocol.lock_path_for(protocol.tasks_root_for(owner))
     process = None
     commit = None
     error = None
@@ -258,7 +262,7 @@ def execute(owner: Path, selector: str, command: list[str], agent_id: str | None
             (command, worktree),
         ):
             if cwd == worktree:
-                with lock(owner):
+                with file_lock(lock_path, timeout=deadline - time.time()):
                     live_claim(locate(owner, task_id), claim_path, run_id)
             process = subprocess.Popen(argv, cwd=cwd, env=environment,
                                        stdout=sys.stderr if background_run else None)
@@ -267,10 +271,11 @@ def execute(owner: Path, selector: str, command: list[str], agent_id: str | None
                     code = process.wait(timeout=LEASE_SECONDS / 4)
                     break
                 except subprocess.TimeoutExpired:
-                    with lock(owner):
+                    with file_lock(lock_path, timeout=deadline - time.time()):
                         current = live_claim(locate(owner, task_id), claim_path, run_id)
                         current["leaseExpiresAt"] = time.time() + LEASE_SECONDS
                         save(claim_path, current)
+                        deadline = current["leaseExpiresAt"]
             if code:
                 break
         if code == 0:
@@ -285,7 +290,7 @@ def execute(owner: Path, selector: str, command: list[str], agent_id: str | None
             process.kill()
             process.wait()
 
-    with lock(owner):
+    with file_lock(lock_path, timeout=deadline - time.time()):
         location = locate(owner, task_id)
         current = live_claim(location, claim_path, run_id)
         record = {
@@ -303,6 +308,17 @@ def execute(owner: Path, selector: str, command: list[str], agent_id: str | None
     return 0 if code == 0 else 1
 
 
+def checks_cover_task(location: protocol.TaskLocation, checks: list) -> bool:
+    required = location.data.get("meta", {}).get("requiredChecks", "")
+    if not isinstance(required, str):
+        raise ValueError("meta.requiredChecks must be a comma-separated string")
+    if not checks or any(not isinstance(check, dict) or check.get("status") != "passed"
+                         or not isinstance(check.get("name"), str) or not check["name"] for check in checks):
+        return False
+    passed = {check["name"] for check in checks}
+    return all(name.strip() in passed for name in required.split(",") if name.strip())
+
+
 def review(owner, args):
     with lock(owner):
         location = locate(owner, args.task)
@@ -316,14 +332,7 @@ def review(owner, args):
             if not separator or not name or status not in {"passed", "failed", "not_run"}:
                 raise ValueError("Use --check NAME=passed|failed|not_run")
             checks.append({"name": name, "status": status})
-        required_checks = location.data.get("meta", {}).get("requiredChecks", "")
-        if not isinstance(required_checks, str):
-            raise ValueError("meta.requiredChecks must be a comma-separated string")
-        required = {name.strip() for name in required_checks.split(",") if name.strip()}
-        passed = {check["name"] for check in checks if check["status"] == "passed"}
-        if args.decision == "approved" and (
-            not passed or not required.issubset(passed) or any(c["status"] != "passed" for c in checks)
-        ):
+        if not checks_cover_task(location, checks) and args.decision == "approved":
             raise ValueError("Approval requires passing evidence for every required check")
         review_id = str(uuid4())
         record = {"schemaVersion": 1, "taskId": location.data["id"], "runId": args.run,
@@ -350,15 +359,8 @@ def deliver(owner, args):
         if record["runId"] != run_id or record["decision"] != "approved":
             raise ValueError("Current execution has not been approved")
         run = load(receipt(location.directory, "runs", run_id))
-        required_checks = location.data.get("meta", {}).get("requiredChecks", "")
-        if not isinstance(required_checks, str):
-            raise ValueError("meta.requiredChecks must be a comma-separated string")
-        required = {name.strip() for name in required_checks.split(",") if name.strip()}
-        checks = record["checks"]
-        if (run["outcome"] != "succeeded" or run["commit"] != record["commit"] or not checks
-                or any(not isinstance(check, dict) or check.get("status") != "passed"
-                       or not isinstance(check.get("name"), str) for check in checks)
-                or not required.issubset({check["name"] for check in checks})):
+        if (run["outcome"] != "succeeded" or run["commit"] != record["commit"]
+                or not checks_cover_task(location, record["checks"])):
             raise ValueError("Review no longer covers the current candidate and required checks")
         if args.artifact_file:
             return deliver_document(owner, location, execution, record, run, args)
@@ -463,6 +465,7 @@ def main(argv):
     ack.add_argument("task")
     ack.add_argument("runs", nargs="+")
     triage = commands.add_parser("triage", help="Process multiple receipts in one transaction", allow_abbrev=False)
+    triage.add_argument("--revision", type=int, help="Observed inboxRevision from status, required with --defer")
     triage.add_argument("--ack", nargs=2, metavar=("TASK", "RUN"), action="append", default=[])
     triage.add_argument("--defer", nargs=3, metavar=("TASK", "RUN", "REASON"), action="append", default=[])
     focus = commands.add_parser("focus")
@@ -496,6 +499,8 @@ def main(argv):
         print(json.dumps(receipt_schema(args.kind), indent=2))
         return 0
     try:
+        if is_delegated() and args.action not in {"status", "summary", "session", "evidence"}:
+            raise ValueError("Only the controller can manage executions, change focus or process receipts")
         owner = protocol.resolve_owner()
         if args.action in {"status", "summary", "ack", "focus", "triage"}:
             from .agent_tasks import handle_agent_command

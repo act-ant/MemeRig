@@ -1183,6 +1183,45 @@ describe("opencode messages.transform injection (issue #553)", () => {
     expect(messages[0].parts).toBe(original);
   });
 
+  it("uses exact main focus and isolates native children by their parent session", async () => {
+    const calls = installSummaryProbe(dir);
+    writeSessionFile(dir, "worker", ".memerig/tasks/demo-task");
+    writeFileSync(
+      join(dir, ".memerig/tasks/demo-task/task.json"),
+      JSON.stringify({ status: "in_progress", id: "worker-task" }),
+    );
+    const client = {
+      session: {
+        get: async ({ path }: { path: { id: string } }) => ({
+          data: {
+            id: path.id,
+            parentID: path.id === "child" ? "main-session" : undefined,
+          },
+        }),
+      },
+    };
+    const options = { directory: dir, client, platform: "linux", env: {} };
+    const hooks = (await injectWorkflowStatePlugin(options)) as TransformHooks;
+    const bash = (await injectSubagentContextPlugin(
+      options,
+    )) as OpenCodeInjectHooks;
+    const main = [userTurn("resume")];
+    await hooks[MESSAGES_TRANSFORM_HOOK]({}, { messages: main });
+    expect(ephemeralTexts(main[0]).join(" ")).toContain("Status: no_task");
+    const child = [
+      userTurn("inspect", { sessionID: "child", agent: "explore" }),
+    ];
+    await hooks[MESSAGES_TRANSFORM_HOOK]({}, { messages: child });
+    expect(ephemeralTexts(child[0])).toEqual([]);
+    expect(calls()).toEqual(["opencode_main-session"]);
+    const output = { args: { command: "task.py execution status" } };
+    await bash["tool.execute.before"](
+      { tool: "bash", sessionID: "child" },
+      output,
+    );
+    expect(output.args.command).toContain("export MEMERIG_SUBAGENT_CHILD=1;");
+  });
+
   it("refreshes agent tasks once per user message across tool continuations", async () => {
     const calls = installSummaryProbe(dir);
     const hooks = await loadWorkflowHooks();

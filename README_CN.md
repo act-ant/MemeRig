@@ -79,7 +79,7 @@ python .memerig/scripts/task.py execution focus docs
 python .memerig/scripts/task.py execution status
 ```
 
-每个执行进程都从项目已提交的 `HEAD` 开始，结束时需要留下交付提交且工作树干净。切换焦点或执行 `task.py finish` 不会停止后台进程。每轮可以处理多项结果，记录阻塞原因，继续推进其他独立任务。重启后仍能找回未处理的回执。确认已读、评审和交付各自独立。详见[命令、恢复方法与适用边界](.memerig/spec/cli/backend/task-protocol.md#12-one-agent-with-concurrent-tasks)。
+每个执行进程都从项目已提交的 `HEAD` 开始，结束时需要留下交付提交且工作树干净。切换焦点或执行 `task.py finish` 不会停止后台进程。每轮可以处理多项结果，记录阻塞原因，继续推进其他独立任务。重启后仍能找回未处理的回执。确认已读、评审和交付各自独立。详见[命令、恢复方法与适用边界](https://github.com/act-ant/MemeRig/blob/main/.memerig/spec/cli/backend/task-protocol.md#12-one-agent-with-concurrent-tasks)。
 
 ## 开发 MemeRig
 

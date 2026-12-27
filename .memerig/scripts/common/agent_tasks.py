@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import argparse
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 import hashlib
 import html
 import json
@@ -13,13 +13,15 @@ from typing import Any
 
 from . import task_execution as execution
 from . import task_protocol as protocol
-from .active_task import ActiveTask, resolve_active_task, resolve_context_key, set_active_task
+from .active_task import ActiveTask, is_delegated, resolve_active_task, resolve_context_key, set_active_task
 from .file_lock import file_lock
 from .io import JSON_READ_MISSING, read_json_checked, write_json
 
 
 def resolve_agent_id(context_key: str | None = None) -> str | None:
     """Use a stable operator-supplied label or the exact session, never a fallback window."""
+    if is_delegated():
+        return None
     label = os.environ.get("MEMERIG_AGENT_ID", "").strip()
     if label:
         if len(label) > 160 or not label.isprintable():
@@ -50,7 +52,7 @@ def worker_context() -> tuple[Path, ActiveTask]:
         active = resolve_active_task(owner)
         if Path(claim["worktree"]).resolve() != expected or active.task_path != location.relative_path:
             raise ValueError("Managed execution context no longer matches the task")
-        return owner, active
+        return owner, replace(active, task_path=str(location.directory.resolve()))
 
 
 def _inbox_path(owner: Path, agent: str) -> Path:
@@ -63,6 +65,7 @@ ReceiptKey = tuple[str, str]
 @dataclass
 class Inbox:
     cursor: str = ""
+    revision: int = 0
     seen: set[ReceiptKey] = field(default_factory=set)
     deferred: dict[ReceiptKey, str] = field(default_factory=dict)
 
@@ -78,11 +81,12 @@ def _read_inbox(owner: Path, agent: str) -> Inbox:
     if data and data.get("agentId") == agent and isinstance(data.get("cursor"), str):
         entries = data.get("acknowledged")
         deferred = data.get("deferred", [])
-        if isinstance(entries, list) and isinstance(deferred, list) and all(
+        revision = data.get("revision", 0)
+        if type(revision) is int and revision >= 0 and isinstance(entries, list) and isinstance(deferred, list) and all(
             isinstance(row, list) and len(row) == size and all(isinstance(x, str) and x for x in row)
             for rows, size in ((entries, 2), (deferred, 3)) for row in rows
         ):
-            return Inbox(data["cursor"], {(t, r) for t, r in entries}, {(t, r): why for t, r, why in deferred})
+            return Inbox(data["cursor"], revision, {(t, r) for t, r in entries}, {(t, r): why for t, r, why in deferred})
     raise ValueError(f"Cannot read controller inbox {path}; refusing to reset it")
 
 
@@ -98,6 +102,11 @@ def _triage(owner: Path, agent: str, args: argparse.Namespace) -> dict:
     decisions: dict[ReceiptKey, str | None] = {}
     with execution.lock(owner):
         inbox = _read_inbox(owner, agent)
+        if args.action == "triage":
+            if args.defer and args.revision is None:
+                raise ValueError("Deferral requires --revision from execution status (inboxRevision)")
+            if args.revision is not None and args.revision != inbox.revision:
+                raise ValueError("Inbox changed. Refresh execution status before deciding again.")
         scan = protocol.scan_task_locations(protocol.tasks_root_for(owner), owner, include_archive=False)
         tasks: dict[str, protocol.TaskLocation] = {}
 
@@ -143,7 +152,8 @@ def _triage(owner: Path, agent: str, args: argparse.Namespace) -> dict:
             path = _inbox_path(owner, agent)
             path.parent.mkdir(parents=True, exist_ok=True)
             if not write_json(path, {
-                "agentId": agent, "cursor": inbox.cursor, "acknowledged": sorted(inbox.seen),
+                "agentId": agent, "cursor": inbox.cursor, "revision": inbox.revision + 1,
+                "acknowledged": sorted(inbox.seen),
                 "deferred": [[t, r, why] for (t, r), why in sorted(inbox.deferred.items())],
             }):
                 raise OSError(f"Could not persist controller inbox {path}")
@@ -162,14 +172,18 @@ def _follow_up(task: protocol.TaskLocation, managed: dict, run: dict) -> dict:
         review = execution.load(execution.receipt(task.directory, "reviews", review_id))
         if review["runId"] != run["runId"] or review["commit"] != run["commit"]:
             raise ValueError("Review does not match the current run and commit")
-        action = "revise" if review["decision"] == "rejected" else "verify-delivery"
+        if review["decision"] == "rejected":
+            action = "revise"
+        elif execution.checks_cover_task(task, review["checks"]):
+            action = "verify-delivery"
     return {"runId": run["runId"], "commit": run["commit"], "reviewId": review_id, "action": action}
 
 
 def _snapshot(owner: Path, agent: str | None, focus: str | None) -> dict[str, Any]:
     inbox = _read_inbox(owner, agent) if agent else Inbox()
     scan = protocol.scan_task_locations(protocol.tasks_root_for(owner), owner, include_archive=False)
-    view: dict[str, Any] = {"agentId": agent, "focus": None, "executions": [], "pending": [],
+    view: dict[str, Any] = {"agentId": agent, "inboxRevision": inbox.revision,
+                            "focus": None, "executions": [], "pending": [],
                             "awareness": [], "recoveryRequired": [], "followUps": [], "problems": scan.problems}
     for task in scan.locations:
         item = {"taskId": task.task_id, "title": str(task.data.get("title") or task.dir_name),
@@ -238,7 +252,7 @@ def _compact(value: str) -> str:
 
 def render_summary(root: Path, context_key: str | None) -> str:
     """Read fresh state for a host turn without moving focus or consuming results."""
-    if os.environ.get("MEMERIG_RUN_ID"):
+    if is_delegated():
         return ""
     owner = protocol.resolve_owner(root)
     tasks = protocol.tasks_root_for(owner)
@@ -271,7 +285,8 @@ def render_summary(root: Path, context_key: str | None) -> str:
         lines.append(f"Unreadable records: {len(view['problems'])}")
     if view["pending"]:
         lines.append("Start with the next pending task, then advance all independent authorized work. "
-                     "Use task.py execution triage to acknowledge processed IDs and defer blocked ones with reasons.")
+                     "Use task.py execution triage to acknowledge processed IDs. "
+                     "For deferrals include --revision from status and a reason.")
     return "\n".join([*lines, "</agent-tasks>"])
 
 
