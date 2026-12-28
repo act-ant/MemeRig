@@ -471,19 +471,18 @@ describe("pi templates", () => {
       expect(compacted.messages).toMatchObject([
         {
           role: "custom",
-          content: "<agent-tasks>任务 2</agent-tasks>",
+          content: expect.stringContaining("<agent-tasks>任务 2</agent-tasks>"),
           display: false,
         },
       ]);
+      expect(JSON.stringify(compacted.messages)).toContain("Status: no_task");
       expect(context?.(compacted, ctx)).toBeUndefined();
       writeFileSync(
         join(root, ".memerig", "config.yaml"),
         "prompt_injection:\n  skip_keyword: quiet\n",
       );
       expect(turn("QUIET").message).toBeUndefined();
-      expect(JSON.stringify(context?.({ messages }, ctx))).not.toContain(
-        "<agent-tasks>",
-      );
+      expect(context?.({ messages }, ctx)).toEqual({ messages: [] });
       expect(calls()).toEqual(["pi_current", "pi_current"]);
     } finally {
       rmSync(root, { recursive: true, force: true });
@@ -550,6 +549,21 @@ describe("pi templates", () => {
       JSON.stringify({ current_task: "tasks/07-07-cache-fix" }),
     );
 
+    const project = (...turns: (typeof first)[]) => {
+      const messages = turns.map(({ message }) => ({
+        role: "custom",
+        ...message,
+      }));
+      const result = handlers.get("context")?.({ messages }, ctx) as
+        | { messages: { content: string }[] }
+        | undefined;
+      return (result?.messages ?? messages)
+        .map((message) => message.content)
+        .join("\n");
+    };
+    // A Bash tool can switch focus before Pi starts another user turn.
+    expect(project(first)).toContain("Task: 07-07-cache-fix (in_progress)");
+    expect(project(first)).not.toContain("Status: no_task");
     const second = fire();
     // systemPrompt keeps the turn-one snapshot byte-for-byte...
     expect(second.systemPrompt).toBe(first.systemPrompt);
@@ -562,6 +576,22 @@ describe("pi templates", () => {
     const third = fire();
     expect(third.systemPrompt).toBe(first.systemPrompt);
     expect(third.message).toBeUndefined();
+    const resumed = project(first, second);
+    expect(resumed.match(/<workflow-state>/g)).toHaveLength(1);
+    expect(resumed).toContain("Task: 07-07-cache-fix (in_progress)");
+    rmSync(
+      join(
+        root,
+        ".memerig",
+        ".runtime",
+        "sessions",
+        "pi_pi-unit-task-update.json",
+      ),
+    );
+    const cleared = project(first, second);
+    expect(cleared.match(/<workflow-state>/g)).toHaveLength(1);
+    expect(cleared).toContain("Status: no_task");
+    expect(cleared).toContain("Stable prefix matters.");
   });
 
   it("keeps a native Pi session isolated from a foreign context key (#512)", () => {

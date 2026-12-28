@@ -1064,20 +1064,21 @@ export default function(pi: ExtensionAPI): void {
       if (obsolete || taskContextChanged) return { messages: projectedMessages };
    });
 
-   // OMP passes Bash event.input through to the tool execution parameters, so
-   // inject the session key through the shell-agnostic env field. An explicit
-   // per-call value wins over the derived key.
+   // OMP validates the returned input before approval and execution. Bash
+   // has no per-call env field, so put the binding in the command itself.
    pi.on("tool_call", (event, ctx) => {
       if (event.toolName !== "bash") return;
+      const { command } = event.input;
+      if (typeof command !== "string" || !command.trim()) return;
       const contextKey = rememberContextKey(ctx);
-      const child = ctx.agent?.kind === "sub";
-      if (!contextKey && !child) return;
-      const input = event.input as { env?: Record<string, string> };
-      input.env = {
-         ...(contextKey ? { MEMERIG_CONTEXT_ID: contextKey } : {}),
-         ...input.env,
-         ...(child ? { MEMERIG_SUBAGENT_CHILD: "1" } : {}),
-      };
+      const explicit = /^\s*(?:(?:export|env)\s+)?MEMERIG_CONTEXT_ID=/.test(command);
+      const bindings: string[] = [];
+      if (contextKey && !explicit) {
+         bindings.push(`MEMERIG_CONTEXT_ID='${contextKey.replace(/'/g, "'\\''")}'`);
+      }
+      if (ctx.agent?.kind === "sub") bindings.push("MEMERIG_SUBAGENT_CHILD=1");
+      if (!bindings.length) return;
+      return { input: { ...event.input, command: `export ${bindings.join(" ")}; ${command}` } };
    });
 
    pi.on("input", async (event, ctx) => {

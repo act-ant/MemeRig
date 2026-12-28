@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -180,66 +181,62 @@ describe("omp templates", () => {
     expect(extension).not.toContain("currentContextKey");
   });
 
-  it("keeps managed shell identity and marks in-process child calls", () => {
-    const sessionManager = { getSessionId: () => "host" };
+  it("passes the correct identity through the Bash command that OMP executes", () => {
+    const bash =
+      process.platform === "win32"
+        ? path.resolve(
+            execFileSync("git", ["--exec-path"], { encoding: "utf8" }).trim(),
+            "../../../bin/bash.exe",
+          )
+        : "bash";
+    const inspect = (env: NodeJS.ProcessEnv, child = false) => {
+      const handler = captureOmpHandlers(env).get("tool_call");
+      const command = `printf '%s/%s' "$MEMERIG_CONTEXT_ID" "$MEMERIG_SUBAGENT_CHILD"`;
+      const input = Object.freeze({ command, timeout: 5 });
+      const revised = handler?.(
+        { toolName: "bash", input },
+        {
+          agent: { kind: child ? "sub" : "main" },
+          sessionManager: { getSessionId: () => "session/a" },
+        },
+      ) as { input: typeof input } | undefined;
+      const actual = revised?.input ?? input;
+      expect(actual.timeout).toBe(5);
+      return execFileSync(
+        bash,
+        ["--noprofile", "--norc", "-c", actual.command],
+        {
+          encoding: "utf8",
+          env: {
+            ...process.env,
+            MEMERIG_CONTEXT_ID: "",
+            MEMERIG_SUBAGENT_CHILD: "",
+          },
+        },
+      );
+    };
+    expect(inspect({})).toBe("omp_session_a/");
+    expect(inspect({ MEMERIG_AGENT_ID: "controller" }, true)).toBe(
+      "omp_session_a/1",
+    );
     const run = "08a87e79-159f-4d2b-a425-29830e39f718";
-    const params = { command: "task.py current", env: {} };
-    captureOmpHandlers({ MEMERIG_RUN_ID: run, MEMERIG_CONTEXT_ID: run }).get(
-      "tool_call",
-    )?.({ toolName: "bash", input: params }, { sessionManager });
-    expect(params.env).toMatchObject({ MEMERIG_CONTEXT_ID: run });
-    const child = { command: "task.py execution status", env: {} };
-    captureOmpHandlers({ MEMERIG_AGENT_ID: "controller" }).get("tool_call")?.(
-      { toolName: "bash", input: child },
-      { agent: { kind: "sub" }, sessionManager },
+    expect(inspect({ MEMERIG_RUN_ID: run, MEMERIG_CONTEXT_ID: run })).toBe(
+      `${run}/`,
     );
-    expect(child.env).toMatchObject({ MEMERIG_SUBAGENT_CHILD: "1" });
   });
 
-  it("injects the derived context key into the original Bash params", () => {
+  it("leaves explicit Bash context assignments untouched", () => {
     const handler = captureOmpHandlers().get("tool_call");
-    if (!handler) throw new Error("OMP extension did not register tool_call");
-    const params: { command: string; env?: Record<string, string> } = {
-      command: "python3 ./.memerig/scripts/task.py current",
-      env: { EXISTING: "kept" },
-    };
-
-    handler(
-      {
-        type: "tool_call",
-        toolName: "bash",
-        toolCallId: "call-1",
-        input: params,
-      },
-      { sessionManager: { getSessionId: () => "session/a" } },
-    );
-
-    expect(params.env?.MEMERIG_CONTEXT_ID).toBe("omp_session_a");
-    expect(params.env?.EXISTING).toBe("kept");
-  });
-
-  it("preserves an explicit Bash env override and leaves inline assignments untouched", () => {
-    const handler = captureOmpHandlers().get("tool_call");
-    if (!handler) throw new Error("OMP extension did not register tool_call");
-    const command =
-      "MEMERIG_CONTEXT_ID=inline python3 ./.memerig/scripts/task.py current";
-    const params: { command: string; env?: Record<string, string> } = {
-      command,
-      env: { MEMERIG_CONTEXT_ID: "explicit" },
-    };
-
-    handler(
-      {
-        type: "tool_call",
-        toolName: "bash",
-        toolCallId: "call-2",
-        input: params,
-      },
-      { sessionManager: { getSessionId: () => "session/b" } },
-    );
-
-    expect(params.command).toBe(command);
-    expect(params.env?.MEMERIG_CONTEXT_ID).toBe("explicit");
+    const sessionManager = { getSessionId: () => "host" };
+    for (const command of [
+      "MEMERIG_CONTEXT_ID=inline python task.py current",
+      "export MEMERIG_CONTEXT_ID=inline; python task.py current",
+    ]) {
+      const input = Object.freeze({ command });
+      expect(
+        handler?.({ toolName: "bash", input }, { sessionManager }),
+      ).toBeUndefined();
+    }
   });
 
   it("does not mutate non-Bash tool params", () => {

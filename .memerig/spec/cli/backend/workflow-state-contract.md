@@ -34,7 +34,9 @@ Refresh on each main turn. Repeated transformations of one message may reuse its
 
 Bound the number of entries per section and escape task data. Include unread counts and outcomes, running work, recovery needs, open reviews or deliveries and recent project metadata. Keep raw commands, worker logs and task documents out of the prompt. The projection cannot start, acknowledge, review or deliver work. Use [execution status](task-protocol.md#12-one-agent-with-concurrent-tasks) to inspect all entries and obtain exact IDs. The host must schedule another turn for the agent to act.
 
-Look up main-turn focus by exact session. OMP refreshes the phase after a focus or status change without re-reading receipts on tool continuations. Pi restores the current summary to the model view after compaction. OpenCode uses session parentage to identify native children, including custom agents. Child shells inherit their role and managed shells preserve their run key.
+Look up main-turn focus by exact session. OMP refreshes the phase after a focus or status change without re-reading receipts on tool continuations. Pi projects one current summary and breadcrumb after resumption or compaction. Tool continuations refresh the main session's breadcrumb without fetching receipts again. Preserve task document updates that share a message with a superseded snapshot. OpenCode uses session parentage to identify native children, including custom agents. Child shells inherit their role and managed shells preserve their run key.
+
+OMP 19.8.14 accepts a replacement Bash command in the `tool_call` handler's returned `input`. Its Bash schema has no `env` field. Preserve existing options and explicit inline context assignments. Verify the context and child role inside the executed shell.
 
 ## Marker syntax
 
