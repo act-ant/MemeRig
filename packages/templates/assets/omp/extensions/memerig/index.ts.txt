@@ -41,6 +41,7 @@ function buildContextKey(platformName: string, kind: string, value: string): str
 }
 
 function deriveContextKey(ctx?: { sessionManager?: { getSessionId?: () => string | undefined; getSessionFile?: () => string | undefined } }): string | null {
+   if (process.env.MEMERIG_RUN_ID) return process.env.MEMERIG_CONTEXT_ID ?? null;
    const sessionId = ctx?.sessionManager?.getSessionId?.();
    if (sessionId) {
       return buildContextKey("omp", "session", sessionId);
@@ -203,6 +204,13 @@ function resolveActiveTaskStatus(
    projectRoot: string,
    contextKey: string | null,
 ): { status: string; taskDir: string | null; taskTitle: string | null } {
+   if (process.env.MEMERIG_RUN_ID) {
+      const dir = runContextScript(projectRoot, contextKey, "task.py", "current");
+      const owner = process.env.MEMERIG_TASK_OWNER;
+      const taskDir = dir && owner ? resolveProjectFile(owner, dir, []) : null;
+      if (!taskDir) return { status: "no_task", taskDir: null, taskTitle: null };
+      return readTaskStatus(taskDir);
+   }
    const sessionsDir = join(projectRoot, ".memerig", ".runtime", "sessions");
    if (!existsSync(sessionsDir)) return { status: "no_task", taskDir: null, taskTitle: null };
 
@@ -250,6 +258,10 @@ function resolveActiveTaskStatus(
    // closed the writer.
    const taskDir = resolveProjectFile(projectRoot, currentTask, resolveTrustedRoots(projectRoot));
    if (!taskDir) return { status: "no_task", taskDir: null, taskTitle: null };
+   return readTaskStatus(taskDir);
+}
+
+function readTaskStatus(taskDir: string): { status: string; taskDir: string | null; taskTitle: string | null } {
    const taskJsonPath = join(taskDir, "task.json");
    if (!existsSync(taskJsonPath)) return { status: "no_task", taskDir: null, taskTitle: null };
 
@@ -273,27 +285,28 @@ function resolveActiveTaskStatus(
 
 const SESSION_CONTEXT_TIMEOUT_MS = 5000;
 
-function buildSessionContext(projectRoot: string, contextKey: string | null): string {
-   const script = join(projectRoot, ".memerig", "scripts", "get_context.py");
+function runContextScript(projectRoot: string, contextKey: string | null, name: string, ...args: string[]): string {
+   const root = process.env.MEMERIG_RUN_ID && process.env.MEMERIG_TASK_OWNER || projectRoot;
+   const script = join(root, ".memerig", "scripts", name);
    if (!existsSync(script)) return "";
-
    try {
-      const result = spawnSync("python3", [script], {
+      const python = process.platform === "win32" ? "python" : "python3";
+      const result = spawnSync(python, [script, ...args], {
          cwd: projectRoot,
          encoding: "utf-8",
-         env: contextKey
-            ? { ...process.env, MEMERIG_CONTEXT_ID: contextKey }
-            : process.env,
+         env: { ...process.env, MEMERIG_CONTEXT_ID: contextKey ?? "", PYTHONUTF8: "1" },
          timeout: SESSION_CONTEXT_TIMEOUT_MS,
          windowsHide: true,
       });
-      if (result.status !== 0 || !result.stdout?.trim()) {
-         return "";
-      }
-      return `<session-context>\n${result.stdout.trim()}\n</session-context>`;
+      return result.status === 0 ? result.stdout.trim() : "";
    } catch {
       return "";
    }
+}
+
+function buildSessionContext(projectRoot: string, contextKey: string | null): string {
+   const context = runContextScript(projectRoot, contextKey, "get_context.py");
+   return context ? `<session-context>\n${context}\n</session-context>` : "";
 }
 
 // ---------------------------------------------------------------------------
@@ -795,30 +808,22 @@ const SESSION_OVERVIEW_TEXT =
 
 class TurnContextCache {
    private key: string | null = null;
-   private timestamp = 0;
    private workflowMsg = "";
+   private phase = "";
+   private summary = "";
    private skipThisTurn = false;
-   private static readonly TTL_MS = 1500;
 
-   // Called once per user turn (input event) with the skip decision for that
-   // turn; invalidates the cache so every reader in the cascade
-   // (before_agent_start, context) resolves the same turn state.
+   // Tool continuations and compaction reuse this snapshot until the next turn.
    beginTurn(skipThisTurn: boolean): void {
       this.skipThisTurn = skipThisTurn;
       this.key = null;
    }
 
-   get(projectRoot: string, contextKey: string | null): { workflowMsg: string } {
-      const now = Date.now();
-      const cacheKey = `${projectRoot}:${contextKey ?? ""}`;
-      if (
-         this.key === cacheKey &&
-         now - this.timestamp < TurnContextCache.TTL_MS
-      ) {
-         return { workflowMsg: this.workflowMsg };
-      }
-
-      const { status } = resolveActiveTaskStatus(projectRoot, contextKey);
+   get(projectRoot: string, contextKey: string | null, isolated: boolean, currentStatus?: string): string {
+      if (this.skipThisTurn) return "";
+      const cacheKey = `${projectRoot}:${contextKey ?? ""}:${isolated}`;
+      const status = currentStatus ?? resolveActiveTaskStatus(projectRoot, contextKey).status;
+      if (this.key === cacheKey && this.phase === status) return this.workflowMsg;
 
       const workflowPath = join(projectRoot, ".memerig", "workflow.md");
       let workflowMd = "";
@@ -836,14 +841,16 @@ class TurnContextCache {
          workflowBody = "Refer to workflow.md for current step.";
       }
 
-      // When skip keyword is present, skip workflow state injection this turn
-      this.workflowMsg = this.skipThisTurn
-         ? ""
-         : `<workflow-state>\n${workflowBody}\n</workflow-state>\n\n<session-overview>\n${SESSION_OVERVIEW_TEXT}\n</session-overview>`;
-
+      if (this.key !== cacheKey) {
+         this.summary = isolated || process.env.MEMERIG_HOOKS === "0" || process.env.MEMERIG_DISABLE_HOOKS === "1"
+            ? ""
+            : runContextScript(projectRoot, contextKey, "task.py", "execution", "summary");
+      }
+      this.phase = status;
+      this.workflowMsg = `<workflow-state>\n${workflowBody}\n</workflow-state>\n\n<session-overview>\n${SESSION_OVERVIEW_TEXT}\n</session-overview>`;
+      if (this.summary) this.workflowMsg += `\n\n${this.summary}`;
       this.key = cacheKey;
-      this.timestamp = now;
-      return { workflowMsg: this.workflowMsg };
+      return this.workflowMsg;
    }
 }
 
@@ -900,13 +907,15 @@ export default function(pi: ExtensionAPI): void {
    let projectRoot: string | null = null;
    const turnCache = new TurnContextCache();
    const agentType = detectAgentType();
-   const isSubAgent = agentType !== null;
+   // OMP rebinds extensions in-process for native subagents. Older hosts
+   // identify a child only through the inherited environment.
+   const isolated = (ctx: { agent?: { kind?: string } }): boolean =>
+      ctx.agent?.kind === "sub" || !!process.env.PI_BLOCKED_AGENT ||
+      process.env.PI_SUBAGENT_CHILD === "1" || process.env.MEMERIG_SUBAGENT_CHILD === "1" ||
+      !!process.env.MEMERIG_RUN_ID;
    let taskContextCache: TaskContextCache | null = null;
 
-   // Tracks compaction boundaries — context handler skips scanning when no
-   // compaction has occurred since last injection.
-   let lastCompactionTs = 0;
-   let lastInjectionTs = 0;
+   let pendingSkip: boolean | undefined;
 
    const rememberContextKey = (ctx?: { sessionManager?: { getSessionId?: () => string | undefined; getSessionFile?: () => string | undefined } }): string | null => {
       const key = deriveContextKey(ctx);
@@ -915,6 +924,7 @@ export default function(pi: ExtensionAPI): void {
    };
 
    const getTaskContext = (taskDir: string, root: string): string => {
+      if (process.env.MEMERIG_RUN_ID && process.env.MEMERIG_TASK_OWNER) root = process.env.MEMERIG_TASK_OWNER;
       const signature = taskContextSignature(root, taskDir, agentType);
       if (taskContextCache?.projectRoot === root && taskContextCache.taskDir === taskDir && taskContextCache.agentType === agentType && taskContextCache.signature === signature) {
          return taskContextCache.content;
@@ -930,7 +940,7 @@ export default function(pi: ExtensionAPI): void {
 
       if (!projectRoot) return;
 
-      if (isSubAgent) {
+      if (isolated(ctx)) {
          // Sub-agent: inject precise task context once
          const { taskDir } = resolveActiveTaskStatus(projectRoot, contextKey);
          if (taskDir) {
@@ -970,28 +980,25 @@ export default function(pi: ExtensionAPI): void {
       }
    });
 
-   pi.on("session_before_compact", async () => {
-      lastCompactionTs = Date.now();
-   });
-
-   pi.on("before_agent_start", async (_event, ctx) => {
+   pi.on("before_agent_start", async (event, ctx) => {
       if (!projectRoot) {
          projectRoot = findProjectRoot(ctx.cwd);
       }
       if (!projectRoot) return;
       const contextKey = rememberContextKey(ctx);
 
-      // Persistent injection: workflow state for this turn
-      const cached = turnCache.get(projectRoot, contextKey);
-      lastInjectionTs = Date.now();
-
-      // Skip turn: inject nothing (escape hatch)
-      if (!cached.workflowMsg) return;
+      // Some host paths start an agent without first emitting input.
+      if (pendingSkip === undefined) {
+         turnCache.beginTurn(shouldSkipWorkflowState(event.prompt ?? "", readPromptInjectionSkipKeyword(projectRoot)));
+      }
+      pendingSkip = undefined;
+      const workflowMsg = turnCache.get(projectRoot, contextKey, isolated(ctx));
+      if (!workflowMsg) return;
 
       return {
          message: {
             customType: "memerig-workflow-state",
-            content: cached.workflowMsg,
+            content: workflowMsg,
             display: false,
          },
       };
@@ -1005,7 +1012,7 @@ export default function(pi: ExtensionAPI): void {
       const contextKey = rememberContextKey(ctx);
 
       const messages = event.messages as { role?: string; customType?: string; content?: string }[];
-      const { taskDir } = resolveActiveTaskStatus(projectRoot, contextKey);
+      const { taskDir, status } = resolveActiveTaskStatus(projectRoot, contextKey);
       const currentTaskContext = taskDir ? getTaskContext(taskDir, projectRoot) : "";
       const taskContextIndexes = messages
          .map((message, index) => message.customType === "memerig-task-context" ? index : -1)
@@ -1029,77 +1036,57 @@ export default function(pi: ExtensionAPI): void {
          if (replacement && !replaced) projectedMessages.push(replacement);
       }
 
-      // Resolve the turn state before the fast path: a skip turn must still
-      // run breadcrumb cleanup even when nothing else changed.
-      const cached = turnCache.get(projectRoot, contextKey);
-      const skipping = !cached.workflowMsg;
-
-      // Fast path: no task change, no compaction, not skipping — all persisted context is current.
-      if (!taskContextChanged && !skipping && lastInjectionTs > lastCompactionTs) return;
-
-      if (skipping) {
-         // Skip turn (escape hatch): drop any persisted breadcrumb from an
-         // earlier turn so the skip actually takes effect.
-         const withoutBreadcrumb = projectedMessages.filter(
-            (message) => !(message.role === "custom" && message.customType === "memerig-workflow-state"),
-         );
-         if (withoutBreadcrumb.length === projectedMessages.length && !taskContextChanged) return;
-         lastInjectionTs = Date.now();
-         return { messages: withoutBreadcrumb };
-      }
-
-      // Post-compaction: reverse-scan to confirm absence before injecting
+      // Keep exactly the latest snapshot in the model payload, including
+      // after compaction or a fork that inherited the parent's messages.
+      const workflowMsg = turnCache.get(projectRoot, contextKey, isolated(ctx), status);
+      const isWorkflow = (message: typeof messages[number]) =>
+         message.role === "custom" && message.customType === "memerig-workflow-state";
+      let keep = -1;
+      let obsolete = false;
       for (let i = projectedMessages.length - 1; i >= 0; i--) {
-         if (projectedMessages[i].role === "custom" && projectedMessages[i].customType === "memerig-workflow-state") {
-            lastInjectionTs = Date.now();
-            return taskContextChanged ? { messages: projectedMessages } : undefined;
-         }
+         const message = projectedMessages[i];
+         if (!isWorkflow(message)) continue;
+         if (keep < 0 && workflowMsg && message.content === workflowMsg) keep = i;
+         else obsolete = true;
       }
-
-      lastInjectionTs = Date.now();
-      return {
-         messages: [
-            ...projectedMessages,
-            {
-               role: "custom" as const,
-               customType: "memerig-workflow-state",
-               content: cached.workflowMsg,
-               display: false,
-               timestamp: Date.now(),
-            },
-         ],
-      };
+      if (obsolete) {
+         projectedMessages = projectedMessages.filter((message, i) => i === keep || !isWorkflow(message));
+      }
+      if (workflowMsg && keep < 0) {
+         return { messages: [...projectedMessages, {
+            role: "custom" as const,
+            customType: "memerig-workflow-state",
+            content: workflowMsg,
+            display: false,
+            timestamp: Date.now(),
+         }] };
+      }
+      if (obsolete || taskContextChanged) return { messages: projectedMessages };
    });
 
-   // OMP passes Bash event.input through to the tool execution parameters, so
-   // inject the session key through the shell-agnostic env field. An explicit
-   // per-call value wins over the derived key.
+   // OMP validates the returned input before approval and execution. Bash
+   // has no per-call env field, so put the binding in the command itself.
    pi.on("tool_call", (event, ctx) => {
       if (event.toolName !== "bash") return;
+      const { command } = event.input;
+      if (typeof command !== "string" || !command.trim()) return;
       const contextKey = rememberContextKey(ctx);
-      if (!contextKey) return;
-      const input = event.input as { env?: Record<string, string> };
-      input.env = {
-         MEMERIG_CONTEXT_ID: contextKey,
-         ...input.env,
-      };
+      const explicit = /^\s*(?:(?:export|env)\s+)?MEMERIG_CONTEXT_ID=/.test(command);
+      const bindings: string[] = [];
+      if (contextKey && !explicit) {
+         bindings.push(`MEMERIG_CONTEXT_ID='${contextKey.replace(/'/g, "'\\''")}'`);
+      }
+      if (ctx.agent?.kind === "sub") bindings.push("MEMERIG_SUBAGENT_CHILD=1");
+      if (!bindings.length) return;
+      return { input: { ...event.input, command: `export ${bindings.join(" ")}; ${command}` } };
    });
 
    pi.on("input", async (event, ctx) => {
       if (!projectRoot) {
          projectRoot = findProjectRoot(ctx.cwd);
       }
-      // Resolve projectRoot on first input if session_start missed it
       if (!projectRoot) return;
-      const contextKey = rememberContextKey(ctx);
-
-      // Check if this turn should skip workflow state injection
-      const skipKeyword = readPromptInjectionSkipKeyword(projectRoot);
-      const skipThisTurn = shouldSkipWorkflowState(event.text ?? "", skipKeyword);
-
-      // Record the turn's skip decision and pre-warm the cache so
-      // before_agent_start and context can use it
-      turnCache.beginTurn(skipThisTurn);
-      turnCache.get(projectRoot, contextKey);
+      pendingSkip = shouldSkipWorkflowState(event.text ?? "", readPromptInjectionSkipKeyword(projectRoot));
+      turnCache.beginTurn(pendingSkip);
    });
 }

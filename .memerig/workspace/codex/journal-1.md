@@ -307,3 +307,36 @@ Added an explicit audit and approval workflow for stale, ambiguous, conflicting 
 ### Status
 
 [OK] **Completed**
+
+
+## Session 13: Concurrent managed tasks per agent
+<!-- memerig-session: v=2 fp=9dffbd5a36175df3 -->
+
+**Date**: 2026-12-28
+**Task**: Concurrent managed tasks per agent
+**Package**: cli
+**Branch**: `feat/agent-multitask`
+
+### Summary
+
+Separate conversational focus from concurrent task runs, durable result handling and project awareness. Preserve lease fencing, review coverage and per-session identity across host adapters.
+
+### Main Changes
+
+- Added background execution and persistent batch decisions with revision-checked deferral, recovery and outstanding review actions.
+- Documented the controller contract, installed and shipped workflows, four bounded models and counterexamples.
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `ee9b58ea15e8641f39874b8935299b152d738469` | feat(cli): support concurrent managed tasks per agent |
+
+### Testing
+
+- [OK] 249 integration and template checks and 116 selected regressions passed. Exercised two packaged CLI workers, a third focus task, restart and stale batch rejection.
+- [OK] All four model checks passed with expected counterexamples. CLI build, type checks, scoped lint and Python script parity passed.
+
+### Status
+
+[OK] **Completed**

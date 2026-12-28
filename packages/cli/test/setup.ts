@@ -2,6 +2,8 @@
 // resolvers under test fall through to platform-input-derived keys
 // instead of picking up whatever the dev's terminal happens to export.
 delete process.env.MEMERIG_CONTEXT_ID;
+delete process.env.MEMERIG_AGENT_ID;
+delete process.env.MEMERIG_RUN_ID;
 delete process.env.PI_SESSION_ID;
 delete process.env.PI_SESSIONID;
 delete process.env.MEMERIG_DEVELOPER;

@@ -4,7 +4,7 @@
 No researched platform exports a session id into its shell tool's child
 process, but every hook-capable one puts that id on hook stdin. So the hook
 that fires just before a shell command writes a short-lived runtime ticket
-whenever the pending command calls `task.py start/current/finish`, and the
+whenever the pending command calls a session-aware `task.py` action, and the
 task script consumes it when it has no native session environment.
 
 Registered on whichever pre-shell event the host provides — Cursor's
@@ -174,6 +174,9 @@ def _extract_task_subcommands(command: str) -> list[dict[str, str]]:
         if Path(token.strip("\"'")).name != "task.py":
             continue
         name = tokens[index + 1]
+        if name == "execution":
+            # Neither lend a window identity nor ticket a nested worker command.
+            return []
         if name not in SESSION_SUBCOMMANDS:
             continue
         item = {"name": name}

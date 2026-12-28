@@ -179,6 +179,11 @@ class ActiveTask:
         return self.source_type
 
 
+def is_delegated() -> bool:
+    """An inherited context permits task reads but grants no controller role."""
+    return bool(os.environ.get("MEMERIG_RUN_ID") or os.environ.get("PI_BLOCKED_AGENT")
+                or os.environ.get("MEMERIG_SUBAGENT_CHILD") == "1" or os.environ.get("PI_SUBAGENT_CHILD") == "1")
+
 def normalize_task_ref(task_ref: str) -> str:
     """Normalize a task ref for stable storage and comparison."""
     normalized = task_ref.strip()

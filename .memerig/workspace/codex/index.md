@@ -8,8 +8,8 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 10
-- **Last Active**: 2026-12-14
+- **Total Sessions**: 13
+- **Last Active**: 2026-12-28
 <!-- @@@/auto:current-status -->
 
 ---
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~309 | Active |
+| `journal-1.md` | ~342 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 13 | 2026-12-28 | Concurrent managed tasks per agent | `ee9b58ea15e8641f39874b8935299b152d738469` | `feat/agent-multitask` |
 | 10 | 2026-12-14 | Ship context-cleanup for written guidance and host configuration | `fc3bbe4954` | `main` |
 | 9 | 2026-12-06 | Automate task planning and trim default workflow skills | `ad75393945` | `main` |
 | 8 | 2026-11-25 | Refine attractor intent preservation and verify actual tool behavior | `0930776280e4986f504835ccb41fff361bb54d96` | `main` |

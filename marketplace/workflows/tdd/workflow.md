@@ -7,7 +7,7 @@
 1. **Plan before code** — figure out what to do before you start
 2. **Specs injected, not remembered** — guidelines are injected via hook/skill, not recalled from memory
 3. **Persist everything** — research, decisions, and lessons all go to files; conversations get compacted, files don't
-4. **Incremental development** — one task at a time
+4. **Concurrent tasks** — isolate each execution and keep one conversation focus
 5. **Capture learnings** — after each task, review and write new knowledge back to spec
 
 ---
@@ -36,6 +36,19 @@ python3 ./.memerig/scripts/get_context.py --mode packages   # list packages / la
 ```
 
 **When to update spec**: new pattern/convention found · bug-fix prevention to codify · new technical decision.
+
+### Concurrent managed tasks
+
+One agent can run several authorized, independent tasks at once. Keep one conversational focus per session. Dispatch each worker with its own task path, worktree and run identity. Serialize conflicting external resources. A visible project task does not grant permission to start it.
+
+- Use a stable, non-secret `MEMERIG_AGENT_ID` to resume across sessions. Otherwise the exact session identifies the controller. If the shell lacks a native session identity, set `MEMERIG_CONTEXT_ID` for focus. Execution commands ignore shell tickets.
+- Run `task.py execution run --background <task> -- <command> [args]` for each approved task. Keep the returned task and run IDs. The command must leave a clean delivery commit.
+- Use `task.py execution focus <task>` to change topics. `task.py finish` clears the focus. Neither stops the worker.
+- At each main turn or resume, read the summary and inspect `task.py execution status`. Reconcile expired claims with `task.py execution recover <task>`. Check changes in priority, next actions, shared files and reported progress. Read task records before acting on them.
+- Start with the first pending task for fairness. In the same turn advance all other independent, authorized work that is ready. Do not wait for a slow worker or a blocked dependency while other work can proceed. Preserve the user's current topic.
+- Record outcomes with `task.py execution triage --revision N --ack TASK RUN --defer OTHER_TASK OTHER_RUN "waiting for CI"`. Use the `inboxRevision` from status for N whenever deferring. If the revision changed, refresh and reassess. Repeat either option as needed. Revisit blocked receipts on later turns and acknowledge only those actually processed. For one task use `task.py execution ack <task> <run> [run ...]`.
+- Inspect failures and interrupted work before retrying. Follow up current candidates even after acknowledgement. Review successful changes, revise rejected work and verify approved commits on the target branch before delivery. Re-read status after a batch so late results stay visible.
+- For managed runs use `execution review` and `execution deliver` against the current candidate. Keep normal planning and validation gates for each task.
 
 ### Task System
 
@@ -169,7 +182,7 @@ Create new children with `task.py create "<title>" --slug <name> --parent <paren
 <!-- Per-turn breadcrumb: shown when there is no active task (before Phase 1) -->
 
 [workflow-state:no_task]
-No active task. Classify the request using its wording and the conversation.
+No focused task. Background runs and unread receipts may still exist. Check the agent task summary or `task.py execution status`. Classify the request using its wording and the conversation.
 Handle questions, read-only checks, determinate local edits, and explicit requests to skip MemeRig directly without creating a task.
 For clear substantive work, create a planning task and draft the PRD without asking for separate permission. Derive its metadata from the request and repository.
 If the scope remains ambiguous after checking the context, ask one focused question about the intended outcome or scope.

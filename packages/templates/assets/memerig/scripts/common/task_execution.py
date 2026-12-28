@@ -13,7 +13,7 @@ from uuid import uuid4
 
 from . import task_protocol as protocol
 from .file_lock import file_lock
-from .active_task import _context_path
+from .active_task import _context_path, is_delegated
 from .io import write_json
 
 KEY = "memerig.execution"
@@ -49,6 +49,7 @@ def receipt_schema(kind):
     }
     if kind == "runs":
         properties["outcome"]["enum"] = list(OUTCOMES)
+        properties["agentId"] = {"type": ["string", "null"]}
         schema.update({"if": {"properties": {"outcome": {"const": "succeeded"}}},
                        "then": {"required": ["commit"], "properties": {"commit": {"type": "string"}}}})
     elif kind == "reviews":
@@ -67,6 +68,7 @@ def validate_receipt(path, record):
         or record.get("taskId") != task.get("id") or record.get(fields[0]) != path.stem
         or any(not isinstance(record.get(field), list if field in ARRAY_FIELDS else str) for field in fields)
         or (kind == "runs" and record.get("outcome") not in OUTCOMES)
+        or (kind == "runs" and record.get("agentId") is not None and not isinstance(record["agentId"], str))
         or (kind == "runs" and record.get("outcome") == "succeeded" and not isinstance(record.get("commit"), str))
         or (kind == "reviews" and record.get("decision") not in DECISIONS)
     ):
@@ -115,28 +117,59 @@ def lock(owner):
 def receipt(directory, kind, identifier):
     from uuid import UUID
 
-    if str(UUID(identifier)) != identifier:
+    if not isinstance(identifier, str) or str(UUID(identifier)) != identifier:
         raise ValueError("Invalid receipt ID")
     return directory / kind / f"{identifier}.json"
 
 
+def _claim(location: protocol.TaskLocation, path: Path) -> dict:
+    claim = load(path)
+    if (not isinstance(claim, dict) or path.stem != location.task_id or claim.get("taskId") != location.task_id
+            or not isinstance(claim.get("runId"), str)
+            or not isinstance(claim.get("worktree"), str) or not claim["worktree"]
+            or not isinstance(claim.get("startedAt"), str)
+            or not isinstance(claim.get("sessions"), list)
+            or not isinstance(claim.get("checks", {}), dict)
+            or not isinstance(claim.get("progress", []), list)
+            or not isinstance(claim.get("artifacts", []), list)
+            or not isinstance(claim.get("leaseExpiresAt"), (int, float))
+            or (claim.get("agentId") is not None and not isinstance(claim["agentId"], str))):
+        raise ValueError(f"Invalid execution claim: {path}")
+    return claim
+
+
+def live_claim(location: protocol.TaskLocation, path: Path, run_id: str) -> dict:
+    """Fence every writer under the task store lock, including a late worker."""
+    execution = state(location) or {}
+    if location.closed or execution.get("activeRunId") != run_id or not path.exists():
+        raise ValueError("Execution lease lost")
+    claim = _claim(location, path)
+    if (claim["runId"] != run_id or claim.get("agentId") != execution.get("agentId")
+            or not claim["leaseExpiresAt"] > time.time()
+            or receipt(location.directory, "runs", run_id).exists()):
+        raise ValueError("Execution lease lost")
+    return claim
+
+
 def recover(location, claim_path):
     execution = state(location)
+    claim = _claim(location, claim_path) if claim_path.exists() else None
     if not execution or not execution.get("activeRunId"):
-        if claim_path.exists():
-            claim = load(claim_path)
+        if claim:
             receipt(location.directory, "runs", claim["runId"])
             _context_path(claim_path.parents[3], claim["runId"]).unlink(missing_ok=True)
             claim_path.unlink()
         return
     run_id = execution["activeRunId"]
     path = receipt(location.directory, "runs", run_id)
-    claim = load(claim_path) if claim_path.exists() else None
+    if claim and (claim["runId"] != run_id or claim.get("agentId") != execution.get("agentId")):
+        raise ValueError("Claim does not match the active execution")
     if not path.exists():
-        if claim and claim["runId"] == run_id and claim["leaseExpiresAt"] > time.time():
+        if claim and claim["leaseExpiresAt"] > time.time():
             raise ValueError("Task already has an active execution")
         save(path, {
             "schemaVersion": 1, "taskId": location.data["id"], "runId": run_id,
+            "agentId": execution.get("agentId"),
             "outcome": "interrupted", "startedAt": claim["startedAt"] if claim else None,
             "finishedAt": protocol.utc_now(), "sessions": claim["sessions"] if claim else [],
             "commit": None,
@@ -145,17 +178,44 @@ def recover(location, claim_path):
             "progress": claim.get("progress", []) if claim else [],
         })
     run = load(path)
+    if run.get("agentId") != execution.get("agentId"):
+        raise ValueError("Receipt does not match the active controller")
     candidate = run_id if run["outcome"] == "succeeded" else None
     update(location, {"candidateRunId": candidate}, "review" if candidate else "in_progress")
     claim_path.unlink(missing_ok=True)
     _context_path(claim_path.parents[3], run_id).unlink(missing_ok=True)
 
 
-def execute(owner, selector, command):
-    if not command:
-        raise ValueError("An execution command is required")
+def _launch(owner: Path, selector: str, command: list[str], agent_id: str) -> int:
     run_id = str(uuid4())
-    task_id = None
+    log = owner / ".memerig" / ".runtime" / "logs" / f"{run_id}.log"
+    log.parent.mkdir(parents=True, exist_ok=True)
+    worker = Path(__file__).resolve().parents[1] / "execution_worker.py"
+    flags = 0
+    if sys.platform == "win32":
+        flags = subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
+    # Only the initial claim travels over the pipe. All later output, including
+    # the final receipt and diagnostics, goes to this run's own log.
+    with log.open("xb") as stream:
+        process = subprocess.Popen(
+            [sys.executable, str(worker), str(owner), run_id, agent_id, selector, *command],
+            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=stream,
+            start_new_session=os.name == "posix", creationflags=flags,
+        )
+    assert process.stdout is not None
+    with process.stdout:
+        ready = process.stdout.readline()
+    if not ready:
+        process.wait()
+        detail = log.read_text(encoding="utf-8", errors="replace").strip()
+        raise ValueError(detail or f"Execution worker exited before claiming the task: {log}")
+    print(json.dumps({**json.loads(ready), "logPath": str(log)}))
+    return 0
+
+
+def execute(owner: Path, selector: str, command: list[str], agent_id: str | None,
+            background_run: str | None = None) -> int:
+    run_id = background_run or str(uuid4())
     runtime = owner / ".memerig" / ".runtime"
     worktree = owner / ".memerig" / "worktrees" / run_id
     base = git(owner, "rev-parse", "HEAD")
@@ -169,41 +229,53 @@ def execute(owner, selector, command):
         location = locate(owner, task_id)
         if location.closed:
             raise ValueError("Cannot execute a closed task")
-        claim = {"taskId": task_id, "runId": run_id, "contextId": run_id,
+        if receipt(location.directory, "runs", run_id).exists():
+            raise ValueError("Execution run already settled")
+        claim = {"taskId": task_id, "runId": run_id, "contextId": run_id, "agentId": agent_id,
                  "startedAt": started, "sessions": sessions,
                  "worktree": str(worktree), "leaseExpiresAt": time.time() + LEASE_SECONDS}
         save(claim_path, claim)
-        update(location, {"activeRunId": run_id}, "in_progress")
         save(_context_path(owner, run_id), {
             "current_task": location.relative_path, "current_run": run_id,
             "platform": sessions[0]["provider"], "last_seen_at": started,
         })
+        update(location, {"activeRunId": run_id, "agentId": agent_id}, "in_progress")
 
     environment = {**os.environ, "MEMERIG_CONTEXT_ID": run_id, "MEMERIG_TASK_OWNER": str(owner),
                    "MEMERIG_TASK_ID": task_id, "MEMERIG_RUN_ID": run_id}
+    environment.pop("MEMERIG_AGENT_ID", None)
+    # A slow reader can hold the store beyond the normal command timeout.
+    # Waiting never grants time beyond our last persisted lease.
+    deadline = claim["leaseExpiresAt"]
+    lock_path = protocol.lock_path_for(protocol.tasks_root_for(owner))
     process = None
     commit = None
     error = None
     code = 1
     try:
+        if background_run:
+            print(json.dumps({"taskId": task_id, "runId": run_id, "agentId": agent_id}), flush=True)
         worktree.parent.mkdir(parents=True, exist_ok=True)
         # Git setup runs under the same renewable lease as the agent command.
         for argv, cwd in (
             (["git", "worktree", "add", "-b", f"memerig/run/{run_id}", str(worktree), base], owner),
             (command, worktree),
         ):
-            process = subprocess.Popen(argv, cwd=cwd, env=environment)
+            if cwd == worktree:
+                with file_lock(lock_path, timeout=deadline - time.time()):
+                    live_claim(locate(owner, task_id), claim_path, run_id)
+            process = subprocess.Popen(argv, cwd=cwd, env=environment,
+                                       stdout=sys.stderr if background_run else None)
             while True:
                 try:
                     code = process.wait(timeout=LEASE_SECONDS / 4)
                     break
                 except subprocess.TimeoutExpired:
-                    with lock(owner):
-                        current = load(claim_path)
-                        if current["runId"] != run_id or current["leaseExpiresAt"] <= time.time():
-                            raise ValueError("Execution lease lost")
+                    with file_lock(lock_path, timeout=deadline - time.time()):
+                        current = live_claim(locate(owner, task_id), claim_path, run_id)
                         current["leaseExpiresAt"] = time.time() + LEASE_SECONDS
                         save(claim_path, current)
+                        deadline = current["leaseExpiresAt"]
             if code:
                 break
         if code == 0:
@@ -218,24 +290,33 @@ def execute(owner, selector, command):
             process.kill()
             process.wait()
 
-    with lock(owner):
+    with file_lock(lock_path, timeout=deadline - time.time()):
         location = locate(owner, task_id)
-        current = load(claim_path)
-        if current["runId"] != run_id or current["leaseExpiresAt"] <= time.time():
-            raise ValueError("Execution lease lost before settlement")
+        current = live_claim(location, claim_path, run_id)
         record = {
             "schemaVersion": 1, "taskId": task_id, "runId": run_id, "startedAt": started,
             "finishedAt": protocol.utc_now(), "sessions": current["sessions"], "exitCode": code,
             "outcome": "succeeded" if code == 0 else "failed", "commit": commit,
-            "baseCommit": base,
+            "baseCommit": base, "agentId": agent_id,
             "artifacts": current.get("artifacts", []),
             "checks": list(current.get("checks", {}).values()),
             "progress": current.get("progress", []), "error": error,
         }
         save(receipt(location.directory, "runs", run_id), record)
         recover(location, claim_path)
-    print(json.dumps(record))
+    print(json.dumps(record), file=sys.stderr if background_run else sys.stdout)
     return 0 if code == 0 else 1
+
+
+def checks_cover_task(location: protocol.TaskLocation, checks: list) -> bool:
+    required = location.data.get("meta", {}).get("requiredChecks", "")
+    if not isinstance(required, str):
+        raise ValueError("meta.requiredChecks must be a comma-separated string")
+    if not checks or any(not isinstance(check, dict) or check.get("status") != "passed"
+                         or not isinstance(check.get("name"), str) or not check["name"] for check in checks):
+        return False
+    passed = {check["name"] for check in checks}
+    return all(name.strip() in passed for name in required.split(",") if name.strip())
 
 
 def review(owner, args):
@@ -251,14 +332,7 @@ def review(owner, args):
             if not separator or not name or status not in {"passed", "failed", "not_run"}:
                 raise ValueError("Use --check NAME=passed|failed|not_run")
             checks.append({"name": name, "status": status})
-        required_checks = location.data.get("meta", {}).get("requiredChecks", "")
-        if not isinstance(required_checks, str):
-            raise ValueError("meta.requiredChecks must be a comma-separated string")
-        required = {name.strip() for name in required_checks.split(",") if name.strip()}
-        passed = {check["name"] for check in checks if check["status"] == "passed"}
-        if args.decision == "approved" and (
-            not passed or not required.issubset(passed) or any(c["status"] != "passed" for c in checks)
-        ):
+        if not checks_cover_task(location, checks) and args.decision == "approved":
             raise ValueError("Approval requires passing evidence for every required check")
         review_id = str(uuid4())
         record = {"schemaVersion": 1, "taskId": location.data["id"], "runId": args.run,
@@ -285,15 +359,8 @@ def deliver(owner, args):
         if record["runId"] != run_id or record["decision"] != "approved":
             raise ValueError("Current execution has not been approved")
         run = load(receipt(location.directory, "runs", run_id))
-        required_checks = location.data.get("meta", {}).get("requiredChecks", "")
-        if not isinstance(required_checks, str):
-            raise ValueError("meta.requiredChecks must be a comma-separated string")
-        required = {name.strip() for name in required_checks.split(",") if name.strip()}
-        checks = record["checks"]
-        if (run["outcome"] != "succeeded" or run["commit"] != record["commit"] or not checks
-                or any(not isinstance(check, dict) or check.get("status") != "passed"
-                       or not isinstance(check.get("name"), str) for check in checks)
-                or not required.issubset({check["name"] for check in checks})):
+        if (run["outcome"] != "succeeded" or run["commit"] != record["commit"]
+                or not checks_cover_task(location, record["checks"])):
             raise ValueError("Review no longer covers the current candidate and required checks")
         if args.artifact_file:
             return deliver_document(owner, location, execution, record, run, args)
@@ -364,12 +431,8 @@ def record_session(owner, args):
     run_id = os.environ.get("MEMERIG_RUN_ID", "")
     runtime = owner / ".memerig" / ".runtime"
     with lock(owner):
-        # Validation only: locate() raises when the task does not exist.
-        locate(owner, task_id)
         path = receipt(runtime, "claims", task_id)
-        claim = load(path)
-        if claim["runId"] != run_id or claim["leaseExpiresAt"] <= time.time():
-            raise ValueError("Execution lease lost")
+        claim = live_claim(locate(owner, task_id), path, run_id)
         if args.action == "session":
             session = {"provider": args.provider, "ref": args.ref, "role": args.role}
             if session not in claim["sessions"]:
@@ -392,8 +455,21 @@ def main(argv):
     parser = argparse.ArgumentParser(prog="task.py execution")
     commands = parser.add_subparsers(dest="action", required=True)
     run = commands.add_parser("run")
+    run.add_argument("--background", action="store_true", help="Return the claim and log path immediately")
     run.add_argument("task")
     run.add_argument("command", nargs=argparse.REMAINDER)
+    status = commands.add_parser("status")
+    status.add_argument("--json", action="store_true", help="Emit the agent view as JSON (default)")
+    commands.add_parser("summary")
+    ack = commands.add_parser("ack")
+    ack.add_argument("task")
+    ack.add_argument("runs", nargs="+")
+    triage = commands.add_parser("triage", help="Process multiple receipts in one transaction", allow_abbrev=False)
+    triage.add_argument("--revision", type=int, help="Observed inboxRevision from status, required with --defer")
+    triage.add_argument("--ack", nargs=2, metavar=("TASK", "RUN"), action="append", default=[])
+    triage.add_argument("--defer", nargs=3, metavar=("TASK", "RUN", "REASON"), action="append", default=[])
+    focus = commands.add_parser("focus")
+    focus.add_argument("task")
     check = commands.add_parser("review")
     check.add_argument("task")
     check.add_argument("run")
@@ -423,7 +499,13 @@ def main(argv):
         print(json.dumps(receipt_schema(args.kind), indent=2))
         return 0
     try:
+        if is_delegated() and args.action not in {"status", "summary", "session", "evidence"}:
+            raise ValueError("Only the controller can manage executions, change focus or process receipts")
         owner = protocol.resolve_owner()
+        if args.action in {"status", "summary", "ack", "focus", "triage"}:
+            from .agent_tasks import handle_agent_command
+
+            return handle_agent_command(owner, args)
         if args.action in {"session", "evidence"}:
             owner = Path(os.environ.get("MEMERIG_TASK_OWNER", str(owner))).resolve()
             if git(Path.cwd(), "rev-parse", "--path-format=absolute", "--git-common-dir") != git(
@@ -432,8 +514,17 @@ def main(argv):
                 raise ValueError("Execution directory and task owner belong to different repositories")
             return record_session(owner, args)
         if args.action == "run":
-            command = args.command
-            return execute(owner, args.task, command[1:] if command[:1] == ["--"] else command)
+            from .agent_tasks import resolve_agent_id
+
+            command = args.command[1:] if args.command[:1] == ["--"] else args.command
+            if not command:
+                raise ValueError("An execution command is required")
+            agent_id = resolve_agent_id()
+            if args.background:
+                if not agent_id:
+                    raise ValueError("Background execution requires a session or MEMERIG_AGENT_ID")
+                return _launch(owner, args.task, command, agent_id)
+            return execute(owner, args.task, command, agent_id)
         if args.action == "review":
             return review(owner, args)
         if args.action == "recover":

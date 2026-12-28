@@ -57,6 +57,10 @@ function setupRepo(tmp: string): void {
   const scriptsDest = path.join(tmp, ".memerig", "scripts");
   fs.mkdirSync(scriptsDest, { recursive: true });
   fs.cpSync(TEMPLATE_SCRIPTS, scriptsDest, { recursive: true });
+  fs.copyFileSync(
+    path.join(TEMPLATE_SCRIPTS, "..", "gitignore.txt"),
+    path.join(tmp, ".memerig", ".gitignore"),
+  );
 
   // session_auto_commit must be enabled for the archive to commit.
   fs.writeFileSync(
@@ -99,198 +103,183 @@ function runArchive(repo: string, taskName: string): void {
   }
 }
 
-describe.skipIf(!hasPython())(
-  "task.py archive auto-commit",
-  () => {
-    let tmp: string;
+describe.skipIf(!hasPython())("task.py archive auto-commit", () => {
+  let tmp: string;
 
-    beforeEach(() => {
-      tmp = fs.mkdtempSync(path.join(os.tmpdir(), "memerig-archive-test-"));
-      setupRepo(tmp);
-    });
+  beforeEach(() => {
+    tmp = fs.mkdtempSync(path.join(os.tmpdir(), "memerig-archive-test-"));
+    setupRepo(tmp);
+  });
 
-    afterEach(() => {
-      fs.rmSync(tmp, { recursive: true, force: true });
-    });
+  afterEach(() => {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  });
 
-    it("does not bundle dirty changes from other task dirs (scope-creep fix)", () => {
-      makeTask(tmp, "task-a", "task A prd\n");
-      makeTask(tmp, "task-b", "task B prd v1\n");
-      git(tmp, "add", "-A");
-      git(tmp, "commit", "-q", "-m", "initial");
+  it("does not bundle dirty changes from other task dirs (scope-creep fix)", () => {
+    makeTask(tmp, "task-a", "task A prd\n");
+    makeTask(tmp, "task-b", "task B prd v1\n");
+    git(tmp, "add", "-A");
+    git(tmp, "commit", "-q", "-m", "initial");
 
-      // Dirty edit in task-b BEFORE archiving task-a.
-      fs.appendFileSync(
-        path.join(tmp, ".memerig", "tasks", "task-b", "prd.md"),
-        "DIRTY EDIT IN TASK-B SHOULD NOT BE COMMITTED\n",
-      );
-
-      runArchive(tmp, "task-a");
-
-      // Last commit: which files?
-      const lastFiles = git(
-        tmp,
-        "show",
-        "HEAD",
-        "--name-only",
-        "--pretty=format:",
-      )
-        .split("\n")
-        .map((s) => s.trim())
-        .filter(Boolean);
-
-      // task-b paths must NOT appear in the archive commit.
-      const leaked = lastFiles.filter((f) => f.includes("/task-b/"));
-      expect(leaked).toEqual([]);
-
-      // task-b dirty change still in working tree.
-      const status = git(tmp, "status", "--porcelain");
-      expect(status).toMatch(/M\s+\.memerig\/tasks\/task-b\/prd\.md/);
-    });
-
-    it("does not sweep pre-staged unrelated files into the archive commit (#579)", () => {
-      makeTask(tmp, "task-a", "task A prd\n");
-      git(tmp, "add", "-A");
-      git(tmp, "commit", "-q", "-m", "initial");
-
-      // The developer stages an unrelated file BEFORE archiving.
-      fs.writeFileSync(path.join(tmp, "README.md"), "unrelated staged work\n");
-      git(tmp, "add", "README.md");
-
-      runArchive(tmp, "task-a");
-
-      const lastFiles = git(
-        tmp,
-        "show",
-        "HEAD",
-        "--name-only",
-        "--pretty=format:",
-      )
-        .split("\n")
-        .map((s) => s.trim())
-        .filter(Boolean);
-
-      // The archive commit contains only MemeRig-owned paths.
-      expect(lastFiles).not.toContain("README.md");
-      expect(lastFiles.every((f) => f.startsWith(".memerig/"))).toBe(true);
-
-      // The developer's file is still staged, ready for their own commit.
-      const status = git(tmp, "status", "--porcelain");
-      expect(status).toMatch(/^A\s+README\.md/m);
-    });
-
-    it(
-      "stages source-side deletions in the archive commit (phantom-delete fix)",
-      () => {
-        makeTask(tmp, "big", "# big task\n");
-        // Add many files under research/ to mimic the production case that
-        // surfaced the bug.
-        const researchDir = path.join(
-          tmp,
-          ".memerig",
-          "tasks",
-          "big",
-          "research",
-        );
-        fs.mkdirSync(researchDir, { recursive: true });
-        for (let i = 0; i < 100; i++) {
-          fs.writeFileSync(
-            path.join(researchDir, `file-${i}.json`),
-            `{"n":${i}}\n`,
-          );
-        }
-        git(tmp, "add", "-A");
-        git(tmp, "commit", "-q", "-m", "initial");
-
-        runArchive(tmp, "big");
-
-        // Working tree must be clean (no phantom deletes against HEAD).
-        const status = git(tmp, "status", "--porcelain");
-        const meaningful = status
-          .split("\n")
-          .map((s) => s.trim())
-          .filter(Boolean)
-          .filter((s) => !s.includes("__pycache__")); // ignore .pyc noise
-        expect(meaningful).toEqual([]);
-
-        // Archive commit has deletions at the source location.
-        const deletes = git(
-          tmp,
-          "show",
-          "HEAD",
-          "--diff-filter=D",
-          "--name-only",
-          "--pretty=format:",
-        )
-          .split("\n")
-          .map((s) => s.trim())
-          .filter(Boolean);
-        expect(deletes.length).toBeGreaterThan(0);
-        expect(
-          deletes.every((p) => p.startsWith(".memerig/tasks/big/")),
-        ).toBe(true);
-      },
-      30_000, // python startup + 100-file ops can be slow
+    // Dirty edit in task-b BEFORE archiving task-a.
+    fs.appendFileSync(
+      path.join(tmp, ".memerig", "tasks", "task-b", "prd.md"),
+      "DIRTY EDIT IN TASK-B SHOULD NOT BE COMMITTED\n",
     );
 
-    it("refuses to archive a mistyped name that resolves to a real source dir", () => {
-      makeTask(tmp, "real-task", "# real task\n");
-      // A user source directory that is NOT a task.
-      const srcDir = path.join(tmp, "src");
-      fs.mkdirSync(srcDir, { recursive: true });
-      fs.writeFileSync(path.join(srcDir, "index.ts"), "export const x = 1;\n");
-      git(tmp, "add", "-A");
-      git(tmp, "commit", "-q", "-m", "initial");
+    runArchive(tmp, "task-a");
 
-      // Typo: `archive src` instead of a task name. resolve_task_dir falls
-      // back to repo_root/src; without the guard this moves the whole source
-      // dir into .memerig/tasks/archive/.
-      const r = spawnSync(
-        "python3",
-        [".memerig/scripts/task.py", "archive", "src"],
-        { cwd: tmp, encoding: "utf-8" },
-      );
+    // Last commit: which files?
+    const lastFiles = git(
+      tmp,
+      "show",
+      "HEAD",
+      "--name-only",
+      "--pretty=format:",
+    )
+      .split("\n")
+      .map((s) => s.trim())
+      .filter(Boolean);
 
-      expect(r.status).not.toBe(0);
-      expect(r.stderr).toContain("refusing to archive");
-      // src/ untouched, still at its original location with its file.
-      expect(fs.existsSync(path.join(srcDir, "index.ts"))).toBe(true);
-      // No archive dir was created holding a moved src.
-      expect(
-        fs.existsSync(
-          path.join(tmp, ".memerig", "tasks", "archive"),
-        ),
-      ).toBe(false);
-    });
+    // task-b paths must NOT appear in the archive commit.
+    const leaked = lastFiles.filter((f) => f.includes("/task-b/"));
+    expect(leaked).toEqual([]);
 
-    it("fails when archive auto-commit cannot record tracked source deletes", () => {
-      makeTask(tmp, "tracked", "# tracked task\n");
-      git(tmp, "add", "-A");
-      git(tmp, "commit", "-q", "-m", "initial");
+    // task-b dirty change still in working tree.
+    const status = git(tmp, "status", "--porcelain");
+    expect(status).toMatch(/M\s+\.memerig\/tasks\/task-b\/prd\.md/);
+  });
 
-      // Simulate a repo where git can stage the archive move but cannot
-      // create the commit. A failing hook is deterministic even when the
-      // developer machine has global git identity configured.
-      const hookPath = path.join(tmp, ".git", "hooks", "pre-commit");
+  it("does not sweep pre-staged unrelated files into the archive commit (#579)", () => {
+    makeTask(tmp, "task-a", "task A prd\n");
+    git(tmp, "add", "-A");
+    git(tmp, "commit", "-q", "-m", "initial");
+
+    // The developer stages an unrelated file BEFORE archiving.
+    fs.writeFileSync(path.join(tmp, "README.md"), "unrelated staged work\n");
+    git(tmp, "add", "README.md");
+
+    runArchive(tmp, "task-a");
+
+    const lastFiles = git(
+      tmp,
+      "show",
+      "HEAD",
+      "--name-only",
+      "--pretty=format:",
+    )
+      .split("\n")
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    // The archive commit contains only MemeRig-owned paths.
+    expect(lastFiles).not.toContain("README.md");
+    expect(lastFiles.every((f) => f.startsWith(".memerig/"))).toBe(true);
+
+    // The developer's file is still staged, ready for their own commit.
+    const status = git(tmp, "status", "--porcelain");
+    expect(status).toMatch(/^A\s+README\.md/m);
+  });
+
+  it("stages source-side deletions in the archive commit (phantom-delete fix)", () => {
+    makeTask(tmp, "big", "# big task\n");
+    // Add many files under research/ to mimic the production case that
+    // surfaced the bug.
+    const researchDir = path.join(tmp, ".memerig", "tasks", "big", "research");
+    fs.mkdirSync(researchDir, { recursive: true });
+    for (let i = 0; i < 100; i++) {
       fs.writeFileSync(
-        hookPath,
-        "#!/bin/sh\necho archive commit blocked >&2\nexit 1\n",
+        path.join(researchDir, `file-${i}.json`),
+        `{"n":${i}}\n`,
       );
-      fs.chmodSync(hookPath, 0o755);
+    }
+    git(tmp, "add", "-A");
+    git(tmp, "commit", "-q", "-m", "initial");
 
-      const r = spawnSync(
-        "python3",
-        [".memerig/scripts/task.py", "archive", "tracked"],
-        { cwd: tmp, encoding: "utf-8" },
-      );
+    runArchive(tmp, "big");
 
-      expect(r.status).not.toBe(0);
-      expect(r.stderr).toContain("Archive moved on disk");
-      expect(r.stderr).toContain("Auto-commit failed");
+    // Working tree must be clean (no phantom deletes against HEAD).
+    const status = git(tmp, "status", "--porcelain");
+    const meaningful = status
+      .split("\n")
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .filter((s) => !s.includes("__pycache__")); // ignore .pyc noise
+    expect(meaningful).toEqual([]);
 
-      const status = git(tmp, "status", "--porcelain");
-      expect(status).toContain(".memerig/tasks/tracked/");
-      expect(status).toContain(".memerig/tasks/archive/");
-    });
-  },
-);
+    // Archive commit has deletions at the source location.
+    const deletes = git(
+      tmp,
+      "show",
+      "HEAD",
+      "--diff-filter=D",
+      "--name-only",
+      "--pretty=format:",
+    )
+      .split("\n")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    expect(deletes.length).toBeGreaterThan(0);
+    expect(deletes.every((p) => p.startsWith(".memerig/tasks/big/"))).toBe(
+      true,
+    );
+  }, 30_000); // python startup + 100-file ops can be slow
+
+  it("refuses to archive a mistyped name that resolves to a real source dir", () => {
+    makeTask(tmp, "real-task", "# real task\n");
+    // A user source directory that is NOT a task.
+    const srcDir = path.join(tmp, "src");
+    fs.mkdirSync(srcDir, { recursive: true });
+    fs.writeFileSync(path.join(srcDir, "index.ts"), "export const x = 1;\n");
+    git(tmp, "add", "-A");
+    git(tmp, "commit", "-q", "-m", "initial");
+
+    // Typo: `archive src` instead of a task name. resolve_task_dir falls
+    // back to repo_root/src; without the guard this moves the whole source
+    // dir into .memerig/tasks/archive/.
+    const r = spawnSync(
+      "python3",
+      [".memerig/scripts/task.py", "archive", "src"],
+      { cwd: tmp, encoding: "utf-8" },
+    );
+
+    expect(r.status).not.toBe(0);
+    expect(r.stderr).toContain("refusing to archive");
+    // src/ untouched, still at its original location with its file.
+    expect(fs.existsSync(path.join(srcDir, "index.ts"))).toBe(true);
+    // No archive dir was created holding a moved src.
+    expect(fs.existsSync(path.join(tmp, ".memerig", "tasks", "archive"))).toBe(
+      false,
+    );
+  });
+
+  it("fails when archive auto-commit cannot record tracked source deletes", () => {
+    makeTask(tmp, "tracked", "# tracked task\n");
+    git(tmp, "add", "-A");
+    git(tmp, "commit", "-q", "-m", "initial");
+
+    // Simulate a repo where git can stage the archive move but cannot
+    // create the commit. A failing hook is deterministic even when the
+    // developer machine has global git identity configured.
+    const hookPath = path.join(tmp, ".git", "hooks", "pre-commit");
+    fs.writeFileSync(
+      hookPath,
+      "#!/bin/sh\necho archive commit blocked >&2\nexit 1\n",
+    );
+    fs.chmodSync(hookPath, 0o755);
+
+    const r = spawnSync(
+      "python3",
+      [".memerig/scripts/task.py", "archive", "tracked"],
+      { cwd: tmp, encoding: "utf-8" },
+    );
+
+    expect(r.status).not.toBe(0);
+    expect(r.stderr).toContain("Archive moved on disk");
+    expect(r.stderr).toContain("Auto-commit failed");
+
+    const status = git(tmp, "status", "--porcelain");
+    expect(status).toContain(".memerig/tasks/tracked/");
+    expect(status).toContain(".memerig/tasks/archive/");
+  });
+});

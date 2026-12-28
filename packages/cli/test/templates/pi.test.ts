@@ -7,6 +7,7 @@ import { join } from "node:path";
 import vm from "node:vm";
 import ts from "typescript";
 import { collectPiTemplates } from "../../src/configurators/pi.js";
+import { installSummaryProbe } from "./summary-probe.js";
 import {
   getAllAgents,
   getExtensionTemplate,
@@ -279,7 +280,7 @@ describe("pi templates", () => {
     expect(extension).not.toContain('pi.on?.("input"');
     // before_agent_start: preserves system prompt context and persists hidden runtime context
     expect(extension).toContain('pi.on?.("before_agent_start"');
-    // context: preserves the existing context-key establishment behavior only
+    // context: identity and removal of outdated task summaries
     expect(extension).toContain('pi.on?.("context"');
     // tool_call: inject MEMERIG_CONTEXT_ID into bash commands
     expect(extension).toContain('pi.on?.("tool_call"');
@@ -396,6 +397,98 @@ describe("pi templates", () => {
     expect(handlers.has("context")).toBe(true);
   });
 
+  it("keeps the managed run key when a host session opens", () => {
+    const root = createMinimalMemerigRoot();
+    try {
+      const run = "08a87e79-159f-4d2b-a425-29830e39f718";
+      const { memerigExtension } = loadExtensionInternals(root, {
+        MEMERIG_CONTEXT_ID: run,
+        MEMERIG_RUN_ID: run,
+      });
+      const handlers = new Map<
+        string,
+        (event: unknown, ctx?: unknown) => unknown
+      >();
+      memerigExtension({
+        on: (event, handler) => handlers.set(event, handler),
+      });
+      const input = { command: "task.py current" };
+      handlers.get("tool_call")?.(
+        { toolName: "bash", input },
+        { sessionManager: { getSessionId: () => "native" } },
+      );
+      expect(input.command).toBe(
+        `export MEMERIG_CONTEXT_ID='${run}'; task.py current`,
+      );
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("refreshes agent tasks on rapid turns without changing the system prompt", () => {
+    const root = createMinimalMemerigRoot();
+    try {
+      const calls = installSummaryProbe(root);
+      const { memerigExtension } = loadExtensionInternals(root, {
+        MEMERIG_CONTEXT_ID: "foreign",
+        MEMERIG_RUN_ID: "",
+        PI_SUBAGENT_CHILD: "",
+      });
+      const handlers = new Map<
+        string,
+        (event: unknown, ctx?: unknown) => unknown
+      >();
+      memerigExtension({
+        on: (event, handler) => handlers.set(event, handler),
+      });
+      const ctx = { sessionManager: { getSessionId: () => "current" } };
+      const turn = (prompt: string) =>
+        handlers.get("before_agent_start")?.(
+          { prompt, systemPrompt: "BASE" },
+          ctx,
+        ) as { message?: { content: string }; systemPrompt: string };
+      const first = turn("first");
+      expect(first.message?.content).toContain(
+        "<agent-tasks>任务 1</agent-tasks>",
+      );
+      expect(first.systemPrompt).not.toContain("<agent-tasks>");
+      const second = turn("second");
+      expect(second.message?.content).toContain(
+        "<agent-tasks>任务 2</agent-tasks>",
+      );
+      expect(second.systemPrompt).toBe(first.systemPrompt);
+      const messages = [first, second].map(({ message }) => ({
+        role: "custom",
+        ...message,
+      }));
+      const context = handlers.get("context");
+      const projected = context?.({ messages }, ctx) as { messages: unknown[] };
+      expect(JSON.stringify(projected.messages)).not.toContain("任务 1");
+      expect(projected.messages).toContainEqual(messages[1]);
+      const compacted = context?.({ messages: [] }, ctx) as {
+        messages: unknown[];
+      };
+      expect(compacted.messages).toMatchObject([
+        {
+          role: "custom",
+          content: expect.stringContaining("<agent-tasks>任务 2</agent-tasks>"),
+          display: false,
+        },
+      ]);
+      expect(JSON.stringify(compacted.messages)).toContain("Status: no_task");
+      expect(context?.(compacted, ctx)).toBeUndefined();
+      writeFileSync(
+        join(root, ".memerig", "config.yaml"),
+        "prompt_injection:\n  skip_keyword: quiet\n",
+      );
+      expect(turn("QUIET").message).toBeUndefined();
+      expect(context?.({ messages }, ctx)).toEqual({ messages: [] });
+      expect(calls()).toEqual(["pi_current", "pi_current"]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
   it("delivers task context changes as persisted messages, not systemPrompt churn", () => {
     const root = createMinimalMemerigRoot();
     const { memerigExtension } = loadExtensionInternals(root);
@@ -456,6 +549,21 @@ describe("pi templates", () => {
       JSON.stringify({ current_task: "tasks/07-07-cache-fix" }),
     );
 
+    const project = (...turns: (typeof first)[]) => {
+      const messages = turns.map(({ message }) => ({
+        role: "custom",
+        ...message,
+      }));
+      const result = handlers.get("context")?.({ messages }, ctx) as
+        | { messages: { content: string }[] }
+        | undefined;
+      return (result?.messages ?? messages)
+        .map((message) => message.content)
+        .join("\n");
+    };
+    // A Bash tool can switch focus before Pi starts another user turn.
+    expect(project(first)).toContain("Task: 07-07-cache-fix (in_progress)");
+    expect(project(first)).not.toContain("Status: no_task");
     const second = fire();
     // systemPrompt keeps the turn-one snapshot byte-for-byte...
     expect(second.systemPrompt).toBe(first.systemPrompt);
@@ -468,6 +576,22 @@ describe("pi templates", () => {
     const third = fire();
     expect(third.systemPrompt).toBe(first.systemPrompt);
     expect(third.message).toBeUndefined();
+    const resumed = project(first, second);
+    expect(resumed.match(/<workflow-state>/g)).toHaveLength(1);
+    expect(resumed).toContain("Task: 07-07-cache-fix (in_progress)");
+    rmSync(
+      join(
+        root,
+        ".memerig",
+        ".runtime",
+        "sessions",
+        "pi_pi-unit-task-update.json",
+      ),
+    );
+    const cleared = project(first, second);
+    expect(cleared.match(/<workflow-state>/g)).toHaveLength(1);
+    expect(cleared).toContain("Status: no_task");
+    expect(cleared).toContain("Stable prefix matters.");
   });
 
   it("keeps a native Pi session isolated from a foreign context key (#512)", () => {
@@ -1090,6 +1214,7 @@ fallbackModels:
       const { buildChildEnv } = loadExtensionInternals(process.cwd(), {
         PI_SESSION_ID: "parent-session",
         PI_SESSIONID: "parent-session-alt",
+        MEMERIG_AGENT_ID: "parent-controller",
         PATH: "/usr/bin",
       });
 
@@ -1100,6 +1225,7 @@ fallbackModels:
       expect(withParent.PI_SUBAGENT_PARENT_SESSION).toBe("serving-session");
       expect(withParent.PI_SESSION_ID).toBeUndefined();
       expect(withParent.PI_SESSIONID).toBeUndefined();
+      expect(withParent.MEMERIG_AGENT_ID).toBeUndefined();
 
       const noParent = buildChildEnv(null, null);
       expect(noParent.PI_SUBAGENT_CHILD).toBe("1");

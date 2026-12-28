@@ -809,22 +809,15 @@ function unquoteYaml(s: string): string {
   return s;
 }
 
-/** Line-based parser for ONLY the `context_injection:` block of
- * `.memerig/config.yaml`. Not a general YAML parser — mirrors
- * `common.config.get_context_injection_limits()` semantics for this
- * section only (missing keys keep the default; invalid/negative values
- * fall back to the default for that key). */
-function readContextInjectionLimits(repoRoot: string): ContextInjectionLimits {
-  const limits: ContextInjectionLimits = { ...DEFAULT_CONTEXT_INJECTION_LIMITS };
-  const text = readText(join(repoRoot, ".memerig", "config.yaml"));
-  if (!text) return limits;
-
+// Read scalar options from a single .memerig/config.yaml section.
+function* configSection(root: string, section: RegExp): Generator<[string, string]> {
+  const text = readText(join(root, ".memerig", "config.yaml"));
   let inSection = false;
   let sectionIndent = -1;
   for (const rawLine of text.split(/\r?\n/)) {
     const trimmed = rawLine.trim();
     if (!inSection) {
-      if (/^context_injection\s*:\s*(#.*)?$/.test(trimmed)) {
+      if (section.test(trimmed)) {
         inSection = true;
         sectionIndent = rawLine.length - rawLine.trimStart().length;
       }
@@ -834,10 +827,29 @@ function readContextInjectionLimits(repoRoot: string): ContextInjectionLimits {
     const indent = rawLine.length - rawLine.trimStart().length;
     if (indent <= sectionIndent) break;
     const m = trimmed.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*:\s*(.*)$/);
-    if (!m) continue;
-    const key = m[1]!;
+    if (m) yield [m[1]!, stripInlineComment(m[2]!).trim()];
+  }
+}
+
+function skipWorkflowState(root: string, prompt: string): boolean {
+  let keyword = "no-memerig";
+  for (const [key, value] of configSection(root, /^prompt_injection\s*:\s*(#.*)?$/)) {
+    if (key !== "skip_keyword") continue;
+    if (value && !/^(?:~|null|true|false|yes|no|on|off|[-+]?\d+(?:\.\d+)?)$/i.test(value)) {
+      keyword = unquoteYaml(value).trim();
+    }
+    break;
+  }
+  if (!keyword) return false;
+  const escaped = keyword.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(?<![\\w-])${escaped}(?![\\w-])`, "i").test(prompt);
+}
+
+function readContextInjectionLimits(repoRoot: string): ContextInjectionLimits {
+  const limits: ContextInjectionLimits = { ...DEFAULT_CONTEXT_INJECTION_LIMITS };
+  for (const [key, scalar] of configSection(repoRoot, /^context_injection\s*:\s*(#.*)?$/)) {
     if (!(key in limits)) continue;
-    const raw = unquoteYaml(stripInlineComment(m[2]!).trim()).trim();
+    const raw = unquoteYaml(scalar).trim();
     if (!/^-?\d+$/.test(raw)) continue; // invalid -> keep default
     const value = parseInt(raw, 10);
     if (value < 0) continue; // negative -> keep default
@@ -1101,6 +1113,11 @@ function containInRoot(root: string, candidate: string): string | null {
 
 function readTaskDir(root: string, key: string | null): string | null {
   if (!key) return null;
+  if (process.env.MEMERIG_RUN_ID) {
+    const dir = runContextScript(root, key, ["current"], "task.py");
+    const owner = process.env.MEMERIG_TASK_OWNER;
+    return dir && owner ? containInRoot(owner, dir) : null;
+  }
   try {
     const ctx = JSON.parse(
       readText(join(root, ".memerig", ".runtime", "sessions", `${key}.json`)),
@@ -1152,14 +1169,15 @@ function workflowBreadcrumb(root: string, key: string | null): string {
 }
 
 // ── Session Overview ───────────────────────────────────────────────────
-function runContextScript(root: string, key: string | null, args: string[]): string {
-  const script = join(root, ".memerig", "scripts", "get_context.py");
+function runContextScript(root: string, key: string | null, args: string[], name = "get_context.py"): string {
+  const scriptRoot = process.env.MEMERIG_RUN_ID && process.env.MEMERIG_TASK_OWNER || root;
+  const script = join(scriptRoot, ".memerig", "scripts", name);
   if (!exists(script)) return "";
   try {
     const py = process.platform === "win32" ? "python" : "python3";
     const result = spawnSync(py, [script, ...args], {
       cwd: root,
-      env: key ? { ...process.env, MEMERIG_CONTEXT_ID: key } : process.env,
+      env: { ...process.env, MEMERIG_CONTEXT_ID: key ?? "", PYTHONUTF8: "1" },
       encoding: "utf-8",
       timeout: SESSION_OVERVIEW_TIMEOUT_MS,
       windowsHide: true,
@@ -1502,6 +1520,7 @@ function buildChildEnv(
     ...(key ? { MEMERIG_CONTEXT_ID: key } : {}),
     ...(parentSessionId ? { PI_SUBAGENT_PARENT_SESSION: parentSessionId } : {}),
   };
+  delete childEnv.MEMERIG_AGENT_ID;
   delete childEnv.PI_SESSION_ID;
   delete childEnv.PI_SESSIONID;
   return childEnv;
@@ -1791,7 +1810,8 @@ export default function memerigExtension(pi: {
   let curKey: string | null = null;
 
   const getKey = (input?: unknown, ctx?: PiExtensionContext) => {
-    const k = contextKey(input, ctx) ?? curKey ?? procKey;
+    const k = process.env.MEMERIG_RUN_ID && process.env.MEMERIG_CONTEXT_ID
+      ? process.env.MEMERIG_CONTEXT_ID : contextKey(input, ctx) ?? curKey ?? procKey;
     curKey = k;
     return k;
   };
@@ -1800,7 +1820,6 @@ export default function memerigExtension(pi: {
   let turnCache: {
     key: string;
     ts: number;
-    wf: string;
     ov: string;
   } | null = null;
   const getTurnCtx = (k: string | null, ctx?: PiExtensionContext) => {
@@ -1812,7 +1831,6 @@ export default function memerigExtension(pi: {
     turnCache = {
       key: ck,
       ts: now,
-      wf: workflowBreadcrumb(r, k),
       ov: sessionOverview(r, k),
     };
     return turnCache;
@@ -1837,7 +1855,9 @@ export default function memerigExtension(pi: {
   };
   const taskCtxSnapshot = new Map<string, string>();
   const lastSentTaskCtx = new Map<string, string>();
-  const lastSentRuntimeCtx = new Map<string, string>();
+  const lastSentRuntimeCtx = new Map<string, {
+    summary: string; wf: string; ov: string; content: string;
+  }>();
   // Session-level "most recently persisted" project root. The root-scoped
   // lastSent* maps suppress re-emission for an unchanged root, but when a
   // session switches projects (A -> B -> A) the latest persisted update
@@ -2066,8 +2086,10 @@ export default function memerigExtension(pi: {
   pi.on?.("before_agent_start", (event, ctx) => {
     const k = getKey(event, ctx);
     const key = cacheKey(k, ctx);
-    const cur = (event as { systemPrompt?: string }).systemPrompt ?? "";
+    const { systemPrompt: cur = "", prompt = "" } = event as { systemPrompt?: string; prompt?: string };
     const root = resolveRoot(ctx);
+    const skip = process.env.MEMERIG_HOOKS === "0" || process.env.MEMERIG_DISABLE_HOOKS === "1" ||
+      skipWorkflowState(root, prompt);
     const turn = getTurnCtx(k, ctx);
     const startup = getStartupCtx(k, turn, ctx);
     // Task context is snapshotted into systemPrompt once; later on-disk
@@ -2080,20 +2102,26 @@ export default function memerigExtension(pi: {
       lastSentTaskCtx.set(key, freshTaskCtx);
     }
     const updates: string[] = [];
-    const runtimeContext = [turn.wf, turn.ov].filter(Boolean).join("\n\n");
     // Re-assert the current root's context on project switches: when the
     // session returns to an unchanged root, the root-scoped lastSent* maps
     // alone would leave the previous project's persisted update as the most
     // recent one in history.
     const prevRoot = lastPersistedRoot.get(k ?? "default");
     const switchedRoot = prevRoot !== undefined && prevRoot !== root;
-    if (
-      runtimeContext &&
-      (runtimeContext !== lastSentRuntimeCtx.get(key) || switchedRoot)
-    ) {
-      lastSentRuntimeCtx.set(key, runtimeContext);
-      updates.push(runtimeContext);
+    // The overview cache spans rapid turns. Receipts must be read afresh even
+    // then, and only once per prompt, never on tool continuations.
+    const summary = skip || process.env.MEMERIG_RUN_ID || process.env.PI_SUBAGENT_CHILD === "1"
+      ? ""
+      : runContextScript(root, k, ["execution", "summary"], "task.py");
+    // Store the phase and inbox together so a resumed session can replace
+    // the entire snapshot without replaying obsolete instructions.
+    const wf = skip ? "" : workflowBreadcrumb(root, k);
+    const ov = skip ? "" : turn.ov;
+    const runtime = [summary, wf, ov].filter(Boolean).join("\n\n");
+    if (runtime && (runtime !== lastSentRuntimeCtx.get(key)?.content || switchedRoot)) {
+      updates.push(runtime);
     }
+    lastSentRuntimeCtx.set(key, { summary, wf, ov, content: runtime });
     if (
       freshTaskCtx !== lastSentTaskCtx.get(key) ||
       switchedRoot
@@ -2119,6 +2147,43 @@ export default function memerigExtension(pi: {
     };
   });
   pi.on?.("context", (event, ctx) => {
-    getKey(event, ctx);
+    const { messages } = event as { messages?: JsonObject[] };
+    if (!messages) return;
+    const k = getKey(event, ctx);
+    const snapshot = lastSentRuntimeCtx.get(cacheKey(k, ctx));
+    let current = snapshot?.content;
+    if (snapshot && current && !process.env.MEMERIG_RUN_ID) {
+      // A tool can switch focus in this turn. Only re-read local files here.
+      const wf = workflowBreadcrumb(resolveRoot(ctx), k);
+      if (wf !== snapshot.wf) current = [snapshot.summary, wf, snapshot.ov].filter(Boolean).join("\n\n");
+    }
+    // Only project the latest snapshot. Keep any task document update that
+    // was persisted alongside a superseded snapshot, including older formats.
+    let found = false;
+    let projected: JsonObject[] | undefined;
+    let right = messages.length;
+    for (let i = messages.length - 1; i >= 0; i--) {
+      const message = messages[i];
+      if (message.role !== "custom" || message.customType !== "memerig-runtime-context") continue;
+      const text = message.content;
+      if (typeof text !== "string" || !/^<(?:agent-tasks|workflow-state|session-overview)>/.test(text)) continue;
+      const update = text.indexOf("\n\n<memerig-task-context-update>");
+      if (!found && (update < 0 ? text : text.slice(0, update)) === current) {
+        found = true;
+        continue;
+      }
+      projected ??= [];
+      while (right > i + 1) projected.push(messages[--right]);
+      right = i;
+      if (update >= 0) projected.push({ ...message, content: text.slice(update + 2) });
+    }
+    if (current && !found) {
+      projected ??= [];
+      projected.unshift({ role: "custom", customType: "memerig-runtime-context", content: current, display: false, timestamp: Date.now() });
+    }
+    if (projected) {
+      while (right > 0) projected.push(messages[--right]);
+      return { messages: projected.reverse() };
+    }
   });
 }

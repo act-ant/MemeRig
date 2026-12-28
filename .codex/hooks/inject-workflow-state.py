@@ -158,6 +158,29 @@ def _resolve_active_task(root: Path, input_data: dict):
     return resolve_active_task(root, input_data, platform=_detect_platform(input_data))
 
 
+def _agent_tasks(root: Path, input_data: dict, platform: str | None) -> str:
+    # A delegated turn can inherit the controller's environment and session ID.
+    if (
+        os.environ.get("MEMERIG_RUN_ID")
+        or os.environ.get("MEMERIG_SUBAGENT_CHILD") == "1"
+        or input_data.get("agent_id") or input_data.get("agentId")
+        or input_data.get("subagent_type") or input_data.get("subagentType")
+        or input_data.get("parent_session_id") or input_data.get("parentSessionId")
+        or (input_data.get("agent_type") or input_data.get("agentType"))
+        in ("memerig-implement", "memerig-check", "memerig-research")
+    ):
+        return ""
+    try:
+        from common.active_task import resolve_context_key  # type: ignore[import-not-found]
+        from common.agent_tasks import render_summary  # type: ignore[import-not-found]
+
+        context_key = resolve_context_key(input_data, platform=platform)
+        return render_summary(root, context_key)
+    except Exception:
+        # Keep the normal breadcrumb available during partial runtime upgrades.
+        return ""
+
+
 def get_active_task(
     root: Path, input_data: dict
 ) -> tuple[str, str, str] | None:
@@ -168,7 +191,18 @@ def get_active_task(
     that state needs a diagnostic breadcrumb rather than the normal ``no_task``
     prompt.
     """
-    active = _resolve_active_task(root, input_data)
+    if os.environ.get("MEMERIG_RUN_ID"):
+        try:
+            from common.agent_tasks import worker_context  # type: ignore[import-not-found]
+            from common.task_protocol import TaskProtocolError  # type: ignore[import-not-found]
+        except ImportError:
+            return None
+        try:
+            root, active = worker_context()
+        except (OSError, ValueError, TaskProtocolError):
+            return None
+    else:
+        active = _resolve_active_task(root, input_data)
     if not active.task_path:
         return None
 
@@ -458,6 +492,10 @@ def main() -> int:
         parts.append(_codex_mode_banner(config))
         parts.append(breadcrumb)
         breadcrumb = "\n\n".join(parts)
+
+    summary = _agent_tasks(root, data, platform)
+    if summary:
+        breadcrumb += "\n\n" + summary
 
     # Kiro (CLI userPromptSubmit / IDE promptSubmit) adds a hook's stdout
     # directly to the conversation context — no JSON envelope. Emit the bare
